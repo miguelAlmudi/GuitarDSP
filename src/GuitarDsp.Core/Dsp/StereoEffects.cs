@@ -68,9 +68,12 @@ public sealed class StereoEffects
         private int _position;
         public float Read(float delay)
         {
-            float position = _position - Math.Clamp(delay, 1, _samples.Length - 2);
+            // A tiny negative float plus a large capacity can round UP to capacity.
+            // That made the chorus throw even while bypassed (histories stay warm).
+            // Preserve the fractional index in double through circular wrapping.
+            double position = _position - (double)Math.Clamp(delay, 1, _samples.Length - 2);
             if (position < 0) position += _samples.Length;
-            int index = (int)position; float fraction = position - index;
+            int index = (int)position; float fraction = (float)(position - index);
             float a = _samples[index], b = _samples[(index + 1) % _samples.Length];
             return a + fraction * (b - a);
         }

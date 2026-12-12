@@ -50,7 +50,7 @@ public partial class MainWindow : Window
             ReloadDevices(); ReloadLibrary(); ReloadPresets();
             try { ApplyTone(_state.LastTone); } catch (Exception ex) { ShowError(ex); }
             DiagnosticsText.Text = "Biblioteca e presets: " + _store.Root + "\n" +
-                "Entrada e saída devem ter a mesma taxa de amostragem. Modelos NAM devem aceitar essa taxa.\n" +
+                "Conversão automática entre as taxas da entrada, do modelo e da saída. Logs: " + Path.Combine(_store.Root, "Logs") + "\n" +
                 "O período e o buffer informados pelo driver não são uma medição da latência entre entrada e saída.";
             if (_store.LoadWarning != null) StatusText.Text = _store.LoadWarning;
             _loaded = true; UpdateLabels(); _timer.Start();
@@ -97,7 +97,8 @@ public partial class MainWindow : Window
             DelayEnabled.IsChecked == true, (float)DelayTime.Value, (float)DelayFeedback.Value / 100, (float)DelayMix.Value / 100,
             ReverbEnabled.IsChecked == true, (float)ReverbDecay.Value, (float)ReverbMix.Value / 100),
         new(EqEnabledBox.IsChecked == true, (float)BassKnob.Value, (float)MidKnob.Value, (float)TrebleKnob.Value,
-            (float)PresenceKnob.Value, (float)DepthKnob.Value, (float)AmpVolumeKnob.Value, (float)BrightKnob.Value, (float)SagKnob.Value));
+            (float)PresenceKnob.Value, (float)DepthKnob.Value, (float)AmpVolumeKnob.Value, (float)BrightKnob.Value, (float)SagKnob.Value),
+        new(GateEnabled.IsChecked == true, (float)GateThreshold.Value, (float)GateRelease.Value));
     private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
     private AudioSettings? CurrentAudio() => InputBox.SelectedItem is DeviceChoice i && OutputBox.SelectedItem is DeviceChoice o && ChannelBox.SelectedIndex >= 0
         ? new(i.Id, o.Id, ChannelBox.SelectedIndex, int.Parse((string)((ComboBoxItem)BufferBox.SelectedItem).Tag, CultureInfo.InvariantCulture)) : null;
@@ -126,6 +127,8 @@ public partial class MainWindow : Window
         BassKnob.Value = amp.BassDb; MidKnob.Value = amp.MidDb; TrebleKnob.Value = amp.TrebleDb;
         PresenceKnob.Value = amp.PresenceDb; DepthKnob.Value = amp.DepthDb;
         AmpVolumeKnob.Value = amp.VolumeDb; BrightKnob.Value = amp.Bright; SagKnob.Value = amp.Sag;
+        var gate = tone.Gate ?? NoiseGateSettings.Default;
+        GateEnabled.IsChecked = gate.Enabled; GateThreshold.Value = gate.ThresholdDb; GateRelease.Value = gate.ReleaseMs;
         if (_loaded) UpdateLabels();
     }
     private async void ToggleMonitor(object sender, RoutedEventArgs e)
@@ -136,16 +139,18 @@ public partial class MainWindow : Window
         try {
             var settings = CurrentAudio() ?? throw new InvalidOperationException("Selecione entrada, saída e canal.");
             var tone = CurrentTone(); Persist();
+            Log($"START input={(InputBox.SelectedItem as DeviceChoice)}; output={(OutputBox.SelectedItem as DeviceChoice)}; requested={settings.RequestedFrames}; model={tone.Model}; ir={tone.Ir}");
             StatusText.Text = "Preparando o motor e o driver…";
             _engine = new WasapiEngine();
             _engine.SetTunerEnabled(_tunerActive);
             var report = await _engine.StartAsync(settings, tone.Model == null ? null : _store.Resolve(tone.Model, false),
                 tone.Ir == null ? null : _store.Resolve(tone.Ir, true), MonitorControls());
             if (_closing) return;
-            StatusText.Text = $"● MONITOR ATIVO · {report.SampleRate} Hz · {report.ModelNote}";
-            DiagnosticsText.Text = $"Biblioteca: {_store.Root}\n\nENTRADA\n{Describe(report.Input, report.SampleRate)}\n\nSAÍDA\n{Describe(report.Output, report.SampleRate)}\n\n" +
+            StatusText.Text = $"● MONITOR ATIVO · {report.InputSampleRate} → DSP {report.SampleRate} → {report.OutputSampleRate} Hz · {report.ModelNote}";
+            DiagnosticsText.Text = $"Biblioteca: {_store.Root}\nLogs: {Path.Combine(_store.Root, "Logs")}\n\nENTRADA\n{Describe(report.Input, report.InputSampleRate)}\n\nSAÍDA\n{Describe(report.Output, report.OutputSampleRate)}\n\nDSP: {report.SampleRate} Hz; conversão FIR automática e correção suave de relógios independentes.\n" +
                 "Período, capacidade e StreamLatency são dados do driver. Latência total não medida.\n" +
-                "Faltas na fila incluem silêncio inicial; crescimento contínuo indica instabilidade ou relógios diferentes.";
+                "Faltas/descartes crescentes indicam instabilidade. Eventos atrasados são atendidos por consulta periódica; não encerram o monitor sozinhos.";
+            Log("READY " + DiagnosticsText.Text.Replace('\n', ' '));
         } catch (Exception ex) { await StopMonitor(false); ShowError(ex); }
         finally { SetBusy(false); }
     }
@@ -157,7 +162,8 @@ public partial class MainWindow : Window
         SetBusy(true); var engine = _engine; _engine = null;
         if (engine != null) await engine.DisposeAsync();
         InputMeter.Value = OutputMeter.Value = 0; InputDb.Text = OutputDb.Text = "−∞ dBFS";
-        if (showStatus) StatusText.Text = "Monitor parado.";
+        GateStateText.Text = GateEnabled.IsChecked == true ? "PRONTO" : "BYPASS";
+        if (showStatus) { StatusText.Text = "Monitor parado pelo botão."; Log("STOP solicitado pelo botão; " + StatsText.Text); }
         SetBusy(false);
     }
     private void SetBusy(bool busy)
@@ -170,11 +176,15 @@ public partial class MainWindow : Window
         SavePresetButton.IsEnabled = DeletePresetButton.IsEnabled = !busy;
         GainSlider.IsEnabled = MasterSlider.IsEnabled = AmpBypass.IsEnabled = CabBypass.IsEnabled = MuteBox.IsEnabled = !busy;
         EffectsPanel.IsEnabled = !busy;
+        GatePanel.IsEnabled = !busy;
         StartButton.Content = _engine == null ? "INICIAR MONITOR" : "PARAR MONITOR";
         if (_loaded) UpdateLabels();
     }
     private void UpdateLabels()
     {
+        GateThreshold.IsEnabled = GateRelease.IsEnabled = !_busy && GateEnabled.IsChecked == true;
+        GateThreshold.DisabledText = GateRelease.DisabledText = "BYPASS";
+        if (_engine == null) GateStateText.Text = GateEnabled.IsChecked == true ? "PRONTO" : "BYPASS";
         bool builtIn = (ModelBox.SelectedItem as LibraryItem)?.FileName == "";
         bool bypass = AmpBypass.IsChecked == true;
         var support = AmpControlSupport.For(builtIn, bypass, EqEnabledBox.IsChecked == true);
@@ -209,7 +219,14 @@ public partial class MainWindow : Window
             var stats = engine.GetStats();
             SetMeter(InputMeter, InputDb, stats.InputPeak); SetMeter(OutputMeter, OutputDb, stats.OutputPeak);
             StatsText.Text = $"Fila {stats.QueuedFrames} frames · faltas {stats.UnderflowFrames} · descartes {stats.DroppedFrames} · descontinuidades {stats.Discontinuities} · clips {stats.ClippedSamples} · maior bloco DSP {stats.WorstDspMs:0.00} ms";
-            if (engine.FatalError is { } error) { await StopMonitor(false); StatusText.Text = "Monitor interrompido: " + error; }
+            GateStateText.Text = GateEnabled.IsChecked != true ? "BYPASS" : stats.GateReductionDb > 20 ? "FECHADO" : stats.GateReductionDb > 1 ? "FECHANDO" : "ABERTO";
+            GateReductionText.Text = $"{stats.GateReductionDb:0.0} dB de redução";
+            if (engine.FatalError is { } error) {
+                Log("FAULT " + (engine.FailureDetails ?? error) + "; " + StatsText.Text);
+                await StopMonitor(false);
+                StatusText.Text = "Monitor interrompido: " + error;
+                DiagnosticsText.Text += "\n\nÚLTIMA INTERRUPÇÃO: " + error;
+            }
         }
         UpdateTunerReading();
         if (_dirty && (DateTime.UtcNow - _lastSave).TotalSeconds > 1) Perform(Persist);
@@ -261,7 +278,8 @@ public partial class MainWindow : Window
         _dirty = false; _lastSave = DateTime.UtcNow;
     }
     private void Perform(Action action) { try { action(); } catch (Exception ex) { _dirty = false; ShowError(ex); } }
-    private void ShowError(Exception ex) { StatusText.Text = "Erro: " + ex.Message; }
+    private void Log(string message) { if (_store != null) SessionLog.Write(_store.Root, message); }
+    private void ShowError(Exception ex) { StatusText.Text = "Erro: " + ex.Message; Log("ERROR " + ex); }
     private TunerPreferences CurrentTunerPreferences() => new((TuningBox.SelectedItem as TuningPreset)?.Id ?? "standard",
         TunerA4Box.SelectedItem is int hz ? hz : 440, TunerMuteBox.IsChecked == true);
     private DspControls MonitorControls() => TunerMonitorControls(CurrentTone().Controls, _tunerActive, TunerMuteBox.IsChecked == true);
@@ -364,9 +382,11 @@ public partial class MainWindow : Window
         ChorusRate.Value = 1.2; ChorusDepth.Value = 4; ChorusMix.Value = 37;
         DelayTime.Value = 420; DelayFeedback.Value = 45; DelayMix.Value = 24;
         ReverbDecay.Value = 2.4; ReverbMix.Value = 16;
+        GateEnabled.IsChecked = true; GateThreshold.Value = -48; GateRelease.Value = 230;
         var selected = CurrentTone(); LocalStore.ValidateTone(selected);
         PresetName.Text = "UI smoke test"; SavePreset(this, new RoutedEventArgs());
         ChorusEnabled.IsChecked = DelayEnabled.IsChecked = ReverbEnabled.IsChecked = false;
+        GateEnabled.IsChecked = false; GateThreshold.Value = -70; GateRelease.Value = 100;
         PresetBox.SelectedItem = PresetBox.Items.Cast<Preset>().Single(x => x.Name == "UI smoke test");
         LoadPreset(this, new RoutedEventArgs());
         if (CurrentTone() != selected || _store.Load().Presets.Single(x => x.Name == "UI smoke test").Tone != selected)
@@ -374,6 +394,9 @@ public partial class MainWindow : Window
         ApplyTone(original);
         _state.Presets.RemoveAll(p => p.Name == "UI smoke test"); ReloadPresets(); Persist();
         VerifyTunerUiForSmoke();
+        SetTunerActive(false);
+        GateEnabled.IsChecked = true; GateThreshold.Value = -55; GateRelease.Value = 150;
+        StatusText.Text = "Prévia da interface 0.5 · noise gate ativado · sem captura real";
     }
     private void VerifyTunerUiForSmoke()
     {
@@ -424,6 +447,7 @@ public partial class MainWindow : Window
         e.Cancel = true;
         if (_closing) return;
         _closing = true; _timer.Stop();
+        if (_engine != null) Log("STOP fechamento da janela; " + StatsText.Text);
         await StopMonitor(false);
         if (_loaded) Perform(Persist);
         _canClose = true; _ = Dispatcher.BeginInvoke(new Action(Close));

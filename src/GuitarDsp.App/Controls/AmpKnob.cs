@@ -71,7 +71,8 @@ public sealed class AmpKnob : RangeBase
         dc.DrawLine(new Pen(FrozenBrush("#15160F"), 5), Polar(center, 8, angleValue), Polar(center, 24, angleValue));
         dc.DrawLine(new Pen(Ivory, 2.8) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, Polar(center, 10, angleValue), Polar(center, 24, angleValue));
         dc.DrawEllipse(null, new Pen(FrozenBrush("#808274"), .6), center, 24.5, 24.5);
-        var formatted = Unit == "dB" ? Value.ToString("+0.0;-0.0;0.0", CultureInfo.CurrentCulture) + " dB" : Value.ToString("0.0", CultureInfo.CurrentCulture);
+        var formatted = Unit == "dB" ? Value.ToString("+0.0;-0.0;0.0", CultureInfo.CurrentCulture) + " dB"
+            : Value.ToString(Unit == "ms" ? "0" : "0.0", CultureInfo.CurrentCulture) + (string.IsNullOrEmpty(Unit) ? "" : " " + Unit);
         Text(dc, IsEnabled ? formatted : DisabledText, 12, IsEnabled ? Amber : Dim, new(center.X, 113));
         if (IsKeyboardFocused) dc.DrawRoundedRectangle(null, new Pen(Amber, 1), new Rect(2, 0, Math.Max(0, ActualWidth - 4), 138), 5, 5);
         dc.Pop();

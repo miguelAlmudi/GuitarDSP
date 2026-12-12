@@ -14,7 +14,8 @@ Directory.CreateDirectory(scratch);
 int passed = 0, failed = 0;
 void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
 void Near(float actual, double expected, double tolerance = 2e-5) => Check(Math.Abs(actual - expected) <= tolerance, $"{actual} != {expected}");
-void Test(string name, Action body) {
+void Test(string name, Action body, bool hardware = false) {
+    if (args.Contains("--audio-only") && !hardware) return;
     try { body(); passed++; Console.WriteLine("PASS " + name); }
     catch (Exception ex) { failed++; Console.WriteLine("FAIL " + name + ": " + ex); }
 }
@@ -417,12 +418,126 @@ Test("Tuner preferences persist separately from old timbre presets", () => {
     File.WriteAllText(Path.Combine(store.Root,"state.json"),"{\"Version\":1,\"LastTone\":{\"GainDb\":3,\"MasterDb\":-20},\"Presets\":[]}");
     Check(store.Load().Tuner==null && store.Load().LastTone.GainDb==3,"Legacy config");
 });
+Test("Chorus circular interpolation survives float rounding at the buffer boundary", () => {
+    var type=typeof(StereoEffects).GetNestedType("DelayLine",System.Reflection.BindingFlags.NonPublic)!;
+    var line=Activator.CreateInstance(type,new object[]{1924})!;
+    var fields=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+    Array.Fill((float[])type.GetField("_samples",fields)!.GetValue(line)!, .25f);
+    type.GetField("_position",fields)!.SetValue(line,720);
+    float delay=720.00006103515625f;
+    // This is the exact old failure: adding capacity in float rounds to 1924, not a legal index.
+    float oldPosition=720-delay; oldPosition+=1924;
+    Check(oldPosition==1924,"Fixture must reproduce the float rounding boundary");
+    Near((float)type.GetMethod("Read")!.Invoke(line,new object[]{delay})!,.25f,0);
+});
+Test("Streaming FIR preserves pitch/amplitude and rejects downsampling aliases", () => {
+    foreach (var rates in new[] { (44100,48000), (48000,44100), (96000,48000) }) {
+        foreach (double frequency in new[] { 82.406889, 1000, 8000 }) {
+            int inputAt = 0;
+            var converter = new StreamingResampler(rates.Item1, rates.Item2, (out float l, out float r) => {
+                l = (float)(.2 * Math.Sin(2 * Math.PI * frequency * inputAt++ / rates.Item1)); r = -l;
+            });
+            double worst = 0;
+            for (int n = 0; n < rates.Item2 / 4; n++) {
+                converter.Read(out float l, out float r);
+                if (n > 200) worst = Math.Max(worst, Math.Abs(l - .2 * Math.Sin(2 * Math.PI * frequency * n / rates.Item2)));
+                Near(r, -l, 1e-7);
+            }
+            Check(worst < .002, $"FIR {rates} {frequency} Hz error {worst}");
+            Check(Math.Abs(inputAt - rates.Item1 / 4) < 70, "Frame ratio/phase continuity");
+        }
+    }
+    int at = 0; double energy = 0;
+    var down = new StreamingResampler(96000, 48000, (out float l, out float r) => { l = (float)Math.Sin(2*Math.PI*30000*at++/96000); r=l; });
+    for (int n=0;n<12000;n++) { down.Read(out float l,out _); if(n>200) energy+=l*l; }
+    Check(Math.Sqrt(energy/11799)<.001,"30 kHz must not alias into 48 kHz output");
+});
+Test("FIR conversion and gate processing allocate no steady-state memory", () => {
+    var converter = new StreamingResampler(44100,48000,(out float l,out float r)=>{l=.1f;r=-.1f;},adaptive:true);
+    var gate = new NoiseGate(48000); var settings = new NoiseGateSettings(true);
+    var dry = new float[128]; var l = new float[128]; var r = new float[128];
+    for(int n=0;n<1000;n++) converter.Read(out _,out _); gate.Process(dry,l,r,128,settings);
+    long start = GC.GetAllocatedBytesForCurrentThread();
+    for(int n=0;n<10000;n++) { converter.SetClockCorrection(.001); converter.Read(out _,out _); }
+    for(int n=0;n<100;n++) gate.Process(dry,l,r,128,settings);
+    Check(GC.GetAllocatedBytesForCurrentThread()==start,"Audio loop allocated");
+});
+Test("Independent device clocks +/-1000 ppm stay bounded for 180 simulated seconds", () => {
+    foreach (var rates in new[]{(44100,48000),(48000,44100),(48000,48000)}) foreach(double drift in new[]{-.001,.001}) {
+        int inputRate=rates.Item1,outputRate=rates.Item2;
+        var controls=new DspControls(Muted:true,AmpBypass:true,CabBypass:true,Gate:new(true));
+        using var chain=new DspChain(null,null,48000,controls);
+        int target=(int)Math.Ceiling(inputRate*.01+256.0*inputRate/48000)+128;
+        var queue=new MonoQueue(target*8);
+        var pipeline=new AudioPipeline(queue,chain,inputRate,48000,outputRate,target,controls);
+        double captureRemainder=0;
+        for(int tick=0;tick<18000;tick++) {
+            captureRemainder+=inputRate*.01*(1+drift); int frames=(int)captureRemainder; captureRemainder-=frames;
+            for(int n=0;n<frames;n++) queue.Push(.02f);
+            pipeline.BeginRender(controls,outputRate/100);
+            for(int n=0;n<outputRate/100;n++) { pipeline.Read(out float l,out float r); if(l!=0||r!=0) throw new Exception("Mute leak"); }
+        }
+        Console.WriteLine($"  {inputRate}->{outputRate} drift {drift*1e6:0} ppm: correction {pipeline.DriftPpm:0}, queue {queue.Count}, missing {pipeline.Underflows}, dropped {queue.Dropped}");
+        Check(pipeline.Primed && pipeline.Underflows==0 && queue.Dropped==0,"Unbounded drift/starvation");
+        Check(Math.Abs(pipeline.DriftPpm-drift*1e6)<250,"Clock tracking did not converge");
+    }
+});
+Test("Startup waits for an entire render buffer including converter lookahead", () => {
+    var controls=new DspControls(Muted:true,AmpBypass:true,CabBypass:true);
+    using var chain=new DspChain(null,null,48000,controls);
+    var queue=new MonoQueue(4096);
+    var pipeline=new AudioPipeline(queue,chain,48000,48000,44100,864,controls);
+    for(int n=0;n<960;n++) queue.Push(.1f);
+    pipeline.BeginRender(controls,970); Check(!pipeline.Primed,"Premature startup");
+    for(int n=0;n<970;n++) pipeline.Read(out _,out _);
+    Check(queue.Count==960 && pipeline.Underflows==0,"Waiting must preserve captured frames");
+    for(int n=0;n<480;n++) queue.Push(.1f);
+    pipeline.BeginRender(controls,970); Check(pipeline.Primed,"Should have enough frames");
+    for(int n=0;n<970;n++) pipeline.Read(out _,out _);
+    Check(pipeline.Underflows==0,"Converter/block lookahead starved first buffer");
+});
+Test("Noise gate closes quiet hum, opens on notes, holds, releases and bypasses exactly", () => {
+    var gate=new NoiseGate(48000); var settings=new NoiseGateSettings(true,-50,100);
+    var dry=new float[128]; var l=new float[128]; var r=new float[128];
+    void Run(float level,int blocks) {
+        for(int b=0;b<blocks;b++) { Array.Fill(dry,level); Array.Fill(l,.3f); Array.Fill(r,-.3f); gate.Process(dry,l,r,128,settings); }
+    }
+    Run(.0002f,500); Check(gate.ReductionDb>80,"Quiet hum not suppressed");
+    Run(.1f,4); Check(gate.ReductionDb<.01f,"Note attack failed");
+    Run(0,10); Check(gate.ReductionDb<.01f,"Hold chopped note");
+    Run(0,400); Check(gate.ReductionDb>70,"Release failed");
+    settings=settings with {Enabled=false}; Run(0,1);
+    foreach(float sample in l) Near(sample,.3f,0); foreach(float sample in r) Near(sample,-.3f,0);
+    Throws(()=>new NoiseGateSettings(true,float.NaN).Validate());
+    Throws(()=>new NoiseGateSettings(true,-120).Validate());
+});
+Test("Gate stays independent of AMP/CAB bypass and preserves delay tails", () => {
+    var controls=new DspControls(MasterDb:0,AmpBypass:true,CabBypass:true,Gate:new(true,-45,30),
+        Effects:new(DelayEnabled:true,DelayTimeMs:350,DelayFeedback:0,DelayMix:.5f));
+    using var chain=new DspChain(null,null,48000,controls);
+    var x=new float[128];var l=new float[128];var r=new float[128]; bool tail=false;
+    for(int b=0;b<230;b++) {
+        Array.Fill(x,b==50?.1f:0); chain.Process(x,l,r,128,controls);
+        if(b>160 && l.Any(v=>Math.Abs(v)>.001f)) tail=true;
+    }
+    Check(tail,"Gate cut delayed note after closing");
+    Check(chain.GateReductionDb>60,"Gate ignored AMP/CAB bypass");
+});
+Test("Gate presets round-trip; legacy presets remain bypassed", () => {
+    var store=new LocalStore(Path.Combine(scratch,"gate"));
+    var tone=new Tone(Gate:new(true,-48,230));
+    store.Save(new(){LastTone=tone,Presets=[new("Gate",tone)]});
+    Check(store.Load().LastTone==tone && store.Load().Presets[0].Tone==tone,"Gate persistence");
+    File.WriteAllText(Path.Combine(store.Root,"state.json"),"{\"Version\":1,\"LastTone\":{},\"Presets\":[]}");
+    Check(store.Load().LastTone.Gate==null && !NoiseGateSettings.Default.Enabled,"Legacy gate must default off");
+    Throws(()=>LocalStore.ValidateTone(tone with {Gate=new(true,-50,0)}));
+});
 if (args.Contains("--devices")) Test("WASAPI endpoint enumeration (no streams started)", () => {
     foreach (var flow in new[] { DataFlow.Capture, DataFlow.Render }) {
         var devices = WasapiEngine.Devices(flow); Console.WriteLine($"  {flow}: {devices.Count} endpoints");
         foreach (var d in devices) Console.WriteLine("  " + d);
     }
-});
+}, hardware:true);
 if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared capture/render, restart x3", () => {
     var inputMatch = Environment.GetEnvironmentVariable("GUITARDSP_TEST_INPUT") ?? throw new Exception("Set GUITARDSP_TEST_INPUT to an endpoint name fragment");
     var outputMatch = Environment.GetEnvironmentVariable("GUITARDSP_TEST_OUTPUT") ?? throw new Exception("Set GUITARDSP_TEST_OUTPUT to an endpoint name fragment");
@@ -430,13 +545,13 @@ if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared ca
     var output = WasapiEngine.Devices(DataFlow.Render).First(d => d.Name.Contains(outputMatch, StringComparison.OrdinalIgnoreCase));
     Console.WriteLine($"  Muted streams: {input.Name} -> {output.Name}");
     foreach (int request in new[] { 0, 128, -1 }) {
-        var engine = new WasapiEngine();
+        var engine = new WasapiEngine(useEventWakeups: request != 128);
         engine.SetTunerEnabled(true);
         try {
             var report = engine.StartAsync(new(input.Id, output.Id, 0, request),
                 Path.Combine(root, "vendor", "NeuralAmpModelerCore", "example_models", "lstm.nam"),
                 Path.Combine(root, "assets", "GuitarDSP-Cab-Demo.wav"), new(Muted: true,
-                    Effects: new(ChorusEnabled: true, DelayEnabled: true, ReverbEnabled: true),
+                    Gate: new(true), Effects: new(ChorusEnabled: true, DelayEnabled: true, ReverbEnabled: true),
                     Amp: new(BassDb: 3, MidDb: -2, TrebleDb: 2, PresenceDb: 1, DepthDb: 2, VolumeDb: -3)))
                 .WaitAsync(TimeSpan.FromSeconds(20)).GetAwaiter().GetResult();
             using var enumerator = new MMDeviceEnumerator();
@@ -448,20 +563,25 @@ if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared ca
             recorder.DataAvailable += (ReadOnlySpan<byte> buffer, AudioClientBufferFlags flags, long pos, long qpc) => Interlocked.Add(ref observedBytes, buffer.Length);
             try {
                 recorder.StartRecording(); player.Init(new ZeroSource(formatClient.MixFormat)); player.Play();
-                Thread.Sleep(1500);
+                int seconds = int.TryParse(Environment.GetEnvironmentVariable("GUITARDSP_TEST_SECONDS"),out var duration) ? Math.Clamp(duration,3,120) : 5;
+                for(int second=0;second<seconds;second++) {
+                    Thread.Sleep(1000); Check(engine.FatalError==null,engine.FatalError??"engine");
+                }
                 Check(engine.FatalError == null, engine.FatalError ?? "engine");
                 var stats = engine.GetStats(); Check(stats.WorstDspMs > 0 && stats.OutputPeak == 0, "DSP running with zero output");
                 Check(Interlocked.Read(ref observedBytes) > 0, "Second capture received buffers");
                 Console.WriteLine($"  Request {request}: input {report.Input.Mode}, period {report.Input.PeriodFrames}, buffer {report.Input.BufferFrames}; output {report.Output.Mode}, period {report.Output.PeriodFrames}, buffer {report.Output.BufferFrames}");
                 Console.WriteLine($"  Fallback: IN {report.Input.FallbackReason ?? "none"}; OUT {report.Output.FallbackReason ?? "none"}");
-                Console.WriteLine($"  Stats: underflow {stats.UnderflowFrames}, dropped {stats.DroppedFrames}, discontinuities {stats.Discontinuities}; secondary capture bytes {observedBytes}");
+                Console.WriteLine($"  Rates: {report.InputSampleRate} -> DSP {report.SampleRate} -> {report.OutputSampleRate}; duration {seconds}s; events {request!=128}");
+                Console.WriteLine($"  Stats: underflow {stats.UnderflowFrames}, dropped {stats.DroppedFrames}, discontinuities {stats.Discontinuities}; secondary capture bytes {observedBytes}; timer polls {stats.TimerPolls}");
+                if(request==128) Check(stats.TimerPolls>0,"Timer-only fallback was not exercised");
             } finally {
                 player.DisposeAsync().AsTask().GetAwaiter().GetResult();
                 recorder.DisposeAsync().AsTask().GetAwaiter().GetResult();
             }
         } finally { engine.DisposeAsync().AsTask().GetAwaiter().GetResult(); }
     }
-});
+}, hardware:true);
 Console.WriteLine($"RESULT: {passed} passed, {failed} failed. Fixtures: {scratch}");
 return failed == 0 ? 0 : 1;
 

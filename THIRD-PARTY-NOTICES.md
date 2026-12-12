@@ -1,5 +1,7 @@
 # Componentes e licenças
 
+Na versão 0.5, o conversor de taxa FIR sinc/Blackman, sincronização de relógios, noise gate e seu botão WPF são implementações próprias MIT. Não há nova dependência nem código de efeitos Tank-G. As licenças dos modelos e IRs externos continuam separadas, conforme abaixo.
+
 O código próprio e o IR sintético de demonstração são MIT (LICENSE). Não foram usadas imagens, capturas de amplificadores ou marcas da Tank-G/AmpliTube. A inspiração é apenas a disposição simples de controles. Não há suporte a arquivos proprietários Tank-G.
 
 * NAudio.Core e NAudio.Wasapi **3.3.0**, MIT, Mark Heath e contribuidores. [Código da versão](https://github.com/naudio/NAudio/tree/v3.3.0), commit `4f8889e2bd34c3978a25652c6c172fa1502ccba3`. Texto em `licenses/NAudio-MIT.txt`. Pacotes restaurados via NuGet; manifests `packages.lock.json` fixam versões e hashes.

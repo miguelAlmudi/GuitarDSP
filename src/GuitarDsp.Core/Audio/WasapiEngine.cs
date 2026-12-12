@@ -9,6 +9,9 @@ namespace GuitarDsp.Core.Audio;
 
 public sealed class WasapiEngine : IAsyncDisposable
 {
+    private readonly bool _useEventWakeups;
+    // Timer-only mode is also useful for diagnosing a driver that fails to signal events.
+    public WasapiEngine(bool useEventWakeups = true) => _useEventWakeups = useEventWakeups;
     private readonly EventWaitHandle _stop = new(false, EventResetMode.ManualReset);
     private readonly TaskCompletionSource<EngineReport> _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _finished = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -19,6 +22,11 @@ public sealed class WasapiEngine : IAsyncDisposable
     private int _queued;
     private double _worstDsp;
     private string? _fatalError;
+    private string? _failureDetails;
+    public string? FailureDetails => Volatile.Read(ref _failureDetails);
+    private float _gateReduction;
+    private double _driftPpm;
+    private long _timerPolls;
     private readonly object _tunerSync = new();
     private LiveTuner? _tuner;
     private bool _tunerEnabled;
@@ -30,13 +38,15 @@ public sealed class WasapiEngine : IAsyncDisposable
     {
         value.Effects?.Validate();
         value.Amp?.Validate();
+        value.Gate?.Validate();
         if (!float.IsFinite(value.GainDb) || !float.IsFinite(value.MasterDb) || value.GainDb is < -24 or > 36 || value.MasterDb is < -60 or > 6)
             throw new ArgumentOutOfRangeException(nameof(value));
         Volatile.Write(ref _controls, value);
     }
     public EngineStats GetStats() => new(Volatile.Read(ref _inputPeak), Volatile.Read(ref _outputPeak),
         Interlocked.Read(ref _underflows), Interlocked.Read(ref _dropped), Interlocked.Read(ref _discontinuities),
-        Interlocked.Read(ref _clipped), Volatile.Read(ref _queued), Volatile.Read(ref _worstDsp));
+        Interlocked.Read(ref _clipped), Volatile.Read(ref _queued), Volatile.Read(ref _worstDsp),
+        Volatile.Read(ref _gateReduction), Volatile.Read(ref _driftPpm), Interlocked.Read(ref _timerPolls));
 
     public static IReadOnlyList<DeviceChoice> Devices(DataFlow flow)
     {
@@ -74,27 +84,41 @@ public sealed class WasapiEngine : IAsyncDisposable
             using var input = Endpoint.Open(inputDevice, captureEvent, settings.RequestedFrames);
             using var output = Endpoint.Open(outputDevice, renderEvent, settings.RequestedFrames);
             var inFormat = input.Format; var outFormat = output.Format;
-            if (inFormat.SampleRate != outFormat.SampleRate)
-                throw new InvalidOperationException($"Entrada: {inFormat.SampleRate} Hz; saída: {outFormat.SampleRate} Hz. Configure ambas com a mesma taxa nas propriedades de som do Windows.");
             if (settings.InputChannel < 0 || settings.InputChannel >= inFormat.Channels)
                 throw new InvalidOperationException("Canal de entrada indisponível. Atualize os dispositivos.");
             if (outFormat.Channels > 8) throw new NotSupportedException("Este MVP suporta saída de até 8 canais; usa L/R nos dois primeiros.");
             var decoder = new SampleCodec(inFormat); var encoder = new SampleCodec(outFormat);
-            using var chain = new DspChain(model, ir, inFormat.SampleRate, Volatile.Read(ref _controls));
+            // A model's declared rate takes priority over the endpoints. Legacy NAMs and the
+            // built-in drive use 48 kHz, the rate at which the factory pack was validated.
+            int dspRate = 48000;
+            if (model != null) {
+                using var probe = NativeModel.Open(model, 0, DspChain.BlockSize, false);
+                if (probe.ExpectedRate > 0) dspRate = checked((int)Math.Round(probe.ExpectedRate));
+            }
+            using var chain = new DspChain(model, ir, dspRate, Volatile.Read(ref _controls));
             using var tuner = new LiveTuner(inFormat.SampleRate);
             lock (_tunerSync) { _tuner = tuner; tuner.SetEnabled(_tunerEnabled); }
-            var queue = new MonoQueue(Math.Max(2048, 4 * Math.Max(input.Client.BufferSize, output.Client.BufferSize)));
-            var block = new float[DspChain.BlockSize]; var left = new float[block.Length]; var right = new float[block.Length];
+            int target = Math.Max(input.Report.PeriodFrames,
+                (int)Math.Ceiling((double)output.Report.PeriodFrames * inFormat.SampleRate / outFormat.SampleRate))
+                + (int)Math.Ceiling(2.0 * DspChain.BlockSize * inFormat.SampleRate / dspRate) + 128;
+            var queue = new MonoQueue(Math.Max(4096, 8 * target));
+            var pipeline = new AudioPipeline(queue, chain, inFormat.SampleRate, dspRate, outFormat.SampleRate, target, Volatile.Read(ref _controls));
             var capture = input.Client.AudioCaptureClient; var render = output.Client.AudioRenderClient;
-            var waits = new WaitHandle[] { _stop, captureEvent, renderEvent };
+            var waits = _useEventWakeups ? new WaitHandle[] { _stop, captureEvent, renderEvent } : [_stop];
             mmcss = AvSetMmThreadCharacteristics("Pro Audio", out _);
             try {
                 input.Client.Start(); output.Client.Start();
-                _ready.TrySetResult(new(inFormat.SampleRate, input.Report, output.Report, chain.ModelNote));
+                _ready.TrySetResult(new(dspRate, input.Report, output.Report, chain.ModelNote, inFormat.SampleRate, outFormat.SampleRate));
+                // Events are a wake-up hint, not proof of device health. Poll on a bounded
+                // timeout as well; silent capture packets still count as progress.
+                int pollMs = Math.Clamp((int)Math.Ceiling(1000.0 * Math.Min(
+                    (double)input.Report.PeriodFrames / inFormat.SampleRate,
+                    (double)output.Report.PeriodFrames / outFormat.SampleRate)), 1, 10);
+                long lastCapture = Stopwatch.GetTimestamp(), lastRender = lastCapture;
                 while (!_stop.WaitOne(0)) {
-                    var signaled = WaitHandle.WaitAny(waits, 2000);
+                    var signaled = WaitHandle.WaitAny(waits, pollMs);
                     if (signaled == 0) break;
-                    if (signaled == WaitHandle.WaitTimeout) throw new IOException("O driver parou de fornecer eventos de áudio. Reconecte a interface e reinicie.");
+                    if (signaled == WaitHandle.WaitTimeout) _timerPolls++;
                     while (capture.GetNextPacketSize() > 0) {
                         var ptr = capture.GetBuffer(out var frames, out var flags);
                         try {
@@ -110,34 +134,40 @@ public sealed class WasapiEngine : IAsyncDisposable
                                 _inputPeak = Math.Max(peak, _inputPeak * .9f);
                             }
                         } finally { capture.ReleaseBuffer(frames); }
+                        lastCapture = Stopwatch.GetTimestamp();
                     }
                     int available = output.Client.BufferSize - output.Client.CurrentPadding;
                     if (available > 0) {
                         using var lease = render.GetBufferLease(available, outFormat.BlockAlign);
                         var bytes = lease.Buffer; bytes.Clear();
+                        pipeline.BeginRender(Volatile.Read(ref _controls), available);
                         float peak = 0;
-                        for (int offset = 0; offset < available; offset += block.Length) {
-                            int count = Math.Min(block.Length, available - offset);
-                            for (int n = 0; n < count; n++) if (!queue.TryPop(out block[n])) _underflows++;
-                            long started = Stopwatch.GetTimestamp();
-                            chain.Process(block, left, right, count, Volatile.Read(ref _controls));
-                            _worstDsp = Math.Max(_worstDsp, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
-                            for (int n = 0; n < count; n++) {
-                                int at = (offset + n) * outFormat.BlockAlign;
-                                encoder.Write(bytes.Slice(at, encoder.Bytes), outFormat.Channels == 1 ? (left[n] + right[n]) * .5f : left[n]);
-                                if (outFormat.Channels > 1) encoder.Write(bytes.Slice(at + encoder.Bytes, encoder.Bytes), right[n]);
-                                peak = Math.Max(peak, Math.Max(Math.Abs(left[n]), Math.Abs(right[n])));
-                            }
+                        for (int offset = 0; offset < available; offset++) {
+                            pipeline.Read(out float left, out float right);
+                            int at = offset * outFormat.BlockAlign;
+                            // The FIR converter may overshoot a bounded input; protect the final endpoint too.
+                            left = Math.Clamp(left, -.98f, .98f); right = Math.Clamp(right, -.98f, .98f);
+                            encoder.Write(bytes.Slice(at, encoder.Bytes), outFormat.Channels == 1 ? (left + right) * .5f : left);
+                            if (outFormat.Channels > 1) encoder.Write(bytes.Slice(at + encoder.Bytes, encoder.Bytes), right);
+                            peak = Math.Max(peak, Math.Max(Math.Abs(left), Math.Abs(right)));
                         }
                         lease.Release(); _outputPeak = Math.Max(peak, _outputPeak * .9f);
+                        lastRender = Stopwatch.GetTimestamp();
                     }
                     _dropped = queue.Dropped; _queued = queue.Count; _clipped = chain.Clipped;
+                    _underflows = pipeline.Underflows; _worstDsp = pipeline.WorstDspMs;
+                    _gateReduction = chain.GateReductionDb; _driftPpm = pipeline.DriftPpm;
+                    if (Stopwatch.GetElapsedTime(lastCapture).TotalSeconds > 10)
+                        throw new IOException("Entrada sem entregar buffers por 10 s. Confira a conexão USB e reinicie o monitor.");
+                    if (Stopwatch.GetElapsedTime(lastRender).TotalSeconds > 10)
+                        throw new IOException("Saída sem consumir buffers por 10 s. Confira o dispositivo e reinicie o monitor.");
                 }
             } finally {
                 try { output.Client.Stop(); } catch { }
                 try { input.Client.Stop(); } catch { }
             }
         } catch (Exception ex) {
+            Volatile.Write(ref _failureDetails, ex.ToString());
             Volatile.Write(ref _fatalError, $"{ex.Message} (0x{ex.HResult:X8})");
             _ready.TrySetException(ex);
         } finally {

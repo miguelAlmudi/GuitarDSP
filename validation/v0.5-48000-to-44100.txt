@@ -1,0 +1,15 @@
+  Muted streams: Microfone (3- USB Audio Device) -> Alto-falantes (2- USB-Audio)
+  Request 0: input IAudioClient3 compartilhado, period 480, buffer 1056; output IAudioClient3 compartilhado, period 441, buffer 970
+  Fallback: IN none; OUT none
+  Rates: 48000 -> DSP 48000 -> 44100; duration 10s; events True
+  Stats: underflow 191, dropped 0, discontinuities 3; secondary capture bytes 1939200; timer polls 2
+  Request 128: input IAudioClient3 compartilhado, period 480, buffer 1056; output IAudioClient3 compartilhado, period 441, buffer 970
+  Fallback: IN none; OUT none
+  Rates: 48000 -> DSP 48000 -> 44100; duration 10s; events False
+  Stats: underflow 0, dropped 0, discontinuities 42; secondary capture bytes 1939200; timer polls 608
+  Request -1: input IAudioClient3 compartilhado, period 480, buffer 1056; output IAudioClient3 compartilhado, period 441, buffer 970
+  Fallback: IN none; OUT none
+  Rates: 48000 -> DSP 48000 -> 44100; duration 10s; events True
+  Stats: underflow 0, dropped 0, discontinuities 1; secondary capture bytes 1939200; timer polls 0
+PASS Muted WASAPI duplex + second shared capture/render, restart x3
+RESULT: 1 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\c7d3448d717c4656a19781eb5448c482

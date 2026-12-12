@@ -1,0 +1,28 @@
+  Capture: 4 endpoints
+  Microfone (3- USB Audio Device) · 48 kHz / 1 ch
+  Microfone (2- USB-Audio) · 44,1 kHz / 2 ch
+  Microfone (Realtek High Definition Audio) · 48 kHz / 2 ch
+  Microfone (Steam Streaming Microphone) · 44,1 kHz / 1 ch
+  Render: 6 endpoints
+  Alto-falantes (Realtek High Definition Audio) · 48 kHz / 2 ch
+  Alto-falantes (Steam Streaming Speakers) · 48 kHz / 2 ch
+  3 - T27C310 (AMD High Definition Audio Device) · 48 kHz / 2 ch
+  Alto-falantes (3- USB Audio Device) · 48 kHz / 2 ch
+  Alto-falantes (2- USB-Audio) · 44,1 kHz / 2 ch
+  Alto-falantes (Steam Streaming Microphone) · 48 kHz / 2 ch
+PASS WASAPI endpoint enumeration (no streams started)
+  Muted streams: Microfone (2- USB-Audio) -> 3 - T27C310 (AMD High Definition Audio Device)
+  Request 0: input IAudioClient3 compartilhado, period 441, buffer 970; output IAudioClient3 compartilhado, period 480, buffer 1056
+  Fallback: IN none; OUT none
+  Rates: 44100 -> DSP 48000 -> 48000; duration 10s; events True
+  Stats: underflow 0, dropped 0, discontinuities 3; secondary capture bytes 3563280; timer polls 2
+  Request 128: input IAudioClient3 compartilhado, period 441, buffer 970; output IAudioClient3 compartilhado, period 480, buffer 1056
+  Fallback: IN none; OUT none
+  Rates: 44100 -> DSP 48000 -> 48000; duration 10s; events False
+  Stats: underflow 0, dropped 0, discontinuities 9; secondary capture bytes 3559752; timer polls 641
+  Request -1: input IAudioClient3 compartilhado, period 441, buffer 970; output IAudioClient3 compartilhado, period 480, buffer 1056
+  Fallback: IN none; OUT none
+  Rates: 44100 -> DSP 48000 -> 48000; duration 10s; events True
+  Stats: underflow 0, dropped 0, discontinuities 1; secondary capture bytes 3573864; timer polls 0
+PASS Muted WASAPI duplex + second shared capture/render, restart x3
+RESULT: 2 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\2c19646e60294a799d94eab3e0eb9b0b

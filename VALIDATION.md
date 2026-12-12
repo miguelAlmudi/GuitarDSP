@@ -1,3 +1,47 @@
+# Validação da versão 0.5
+
+Data: **12 de dezembro de 2026**. Build Release com **0 avisos e 0 erros**. **41 testes sem hardware aprovados**, mais enumeração e coexistência WASAPI (**43 verificações distintas**, 0 falhas), além do smoke WPF. Logs: `validation/v0.5-build.txt`, `v0.5-tankg-44100-to-48000.txt`, `v0.5-48000-to-44100.txt`. A DLL NAM, os quatro modelos e os quatro IRs continuam os mesmos da 0.4.
+
+## Interrupção por índice fora do array
+
+O ensaio prolongado da cadeia reproduziu uma `IndexOutOfRangeException` em `StereoEffects.Process` antes da correção. O problema era a soma em float de uma posição negativa fracionária ao tamanho da linha de atraso do chorus. Uma regressão específica usa buffer de 1924 amostras, posição 720 e atraso `720.00006103515625f`: o cálculo anterior produz índice 1924, fora do array. A versão corrigida interpola corretamente e mantém sinal constante. O histórico era atualizado mesmo com chorus desligado, portanto desligar o efeito não evitava o defeito.
+
+Depois da correção, seis simulações de **180 segundos cada** (18 minutos de áudio simulado ao todo) passaram, sem faltas nem descartes: 44,1→48, 48→44,1 e 48→48 kHz, com relógio de entrada −1000 e +1000 ppm. A correção convergiu a aproximadamente ±1000 ppm. Isso não equivale a 18 minutos de teste físico com guitarra.
+
+## Conversão e gate
+
+* Conversão FIR exercitada em 44,1→48, 48→44,1 e 96→48 kHz, com senoides de 82,4 Hz, 1 kHz e 8 kHz; erro absoluto abaixo de 0,002 para amplitude 0,2, fora da borda inicial. Razão de frames, fase contínua e oposição L/R verificadas. Senoide de 30 kHz em 96 kHz atenuada abaixo de RMS 0,001 ao converter para 48 kHz.
+* Caminho do conversor e processamento repetido do gate: **0 bytes gerenciados alocados na thread medida após preparação**. Isso não mede todo o consumo de memória do processo ou da API WASAPI.
+* Preenchimento inicial verificado com render buffer de 970 frames em 44,1 kHz e entrada em 48 kHz: não inicia sem entrada suficiente para o buffer completo, blocos DSP e lookahead FIR.
+* Gate: ruído sintético baixo atenuado em mais de 80 dB, abertura de nota, hold, release e bypass exatamente neutro verificados. Funciona com AMP/CAB em bypass; eco de delay persiste depois que o gate fecha. Valores inválidos rejeitados. Presets novos preservam ajustes; antigos ficam com gate desligado.
+* Smoke **WPF real** aprovado: potenciômetros, capacidades de AMP, teclas/roda, preset com gate/FX/EQ, afinador e geração de imagem da interface. Dados de teste em diretório isolado; sem capturar áudio nem alterar presets pessoais.
+
+## Dispositivos físicos
+
+Seis sessões de **10 segundos**, três por sentido, com NAM LSTM, IR, EQ, chorus/delay/reverb, gate e afinador ativos, mantendo **saída matemática do app em zero**. Um segundo cliente compartilhou a captura e outro compartilhou a reprodução. As sessões foram paradas e reiniciadas com pedidos de período 0, 128 e −1. No pedido 128, o motor ignorou os eventos para testar exclusivamente o fallback por consulta periódica; continuou funcionando por 10 s (o timeout antigo encerrava após 2 s sem evento).
+
+| Caminho | Períodos reais entrada/saída | Faltas por sessão | Descartes | Descontinuidades por sessão |
+|---|---|---|---|---|
+| USB-Audio 44,1 kHz → T27C310/AMD 48 kHz | 441 / 480 frames | 0 / 0 / 0 | 0 / 0 / 0 | 3 / 9 / 1 |
+| USB Audio Device 48 kHz → USB-Audio 44,1 kHz | 480 / 441 frames | 191 / 0 / 0 | 0 / 0 / 0 | 3 / 42 / 1 |
+
+Buffers reais: 970 frames em 44,1 kHz e 1056 em 48 kHz. O pedido de 128 frames foi limitado ao mínimo real do driver, sem inventar suporte a 128. Não foi necessário o fallback de inicialização WASAPI padrão nesses endpoints. O segundo cliente recebeu dados em todas as sessões. Não houve exceção nem encerramento espontâneo.
+
+**Limites:** o caminho inverso ainda apresentou 191 frames sem entrada em uma das sessões; houve flags de descontinuidade do driver em ambos os sentidos, especialmente no modo de teste sem eventos. Portanto estes resultados não comprovam áudio sem estalos ou jitter. Não houve audição/execução de guitarra, medição de latência total, gravação real no BandLab, teste físico de horas, suspensão/retomada ou desconexão/reconexão USB. O gate não elimina ruído durante uma nota nem torna dry um sinal USB já processado pela pedaleira.
+
+Para repetir apenas a parte física, após compilar:
+
+```powershell
+$env:GUITARDSP_TEST_INPUT = '2- USB-Audio'
+$env:GUITARDSP_TEST_OUTPUT = 'T27C310'
+$env:GUITARDSP_TEST_SECONDS = '10'
+dotnet run --project tests/GuitarDsp.Tests -c Release --no-build -- . --audio-smoke --audio-only --devices
+```
+
+Os relatórios das versões anteriores abaixo descrevem o comportamento daquelas versões; a 0.5 substitui a exigência de taxas iguais e acrescenta compensação de relógios.
+
+---
+
 # Validação da versão 0.4
 
 Data: **12 de dezembro de 2026**. Build Release com **0 avisos e 0 erros**. Mesma DLL NAM e mesmos oito arquivos de timbres. Logs em `validation/v0.4-tests.txt` e `validation/v0.4-audio-smoke.txt`. Validações anteriores preservadas abaixo.

@@ -9,6 +9,7 @@ public sealed class DspChain : IDisposable
     private readonly StereoEffects _effects;
     private readonly ToneStack _tone;
     private readonly BasicDrive _basicDrive;
+    private readonly NoiseGate _gate;
     private readonly float[] _driven = new float[BlockSize], _ampL = new float[BlockSize], _ampR = new float[BlockSize];
     private readonly float[] _cabL = new float[BlockSize], _cabR = new float[BlockSize];
     private readonly float _smooth;
@@ -16,11 +17,14 @@ public sealed class DspChain : IDisposable
     private readonly float _fadeStep;
     public string ModelNote { get; }
     public long Clipped { get; private set; }
+    public float GateReductionDb => _gate.ReductionDb;
 
     public DspChain(string? modelPath, string? irPath, int sampleRate, DspControls controls)
     {
         var ampSettings = controls.Amp ?? AmpSettings.Default;
         ampSettings.Validate();
+        controls.Gate?.Validate();
+        _gate = new(sampleRate);
         _tone = new(sampleRate, ampSettings);
         _basicDrive = new(sampleRate, ampSettings);
         _ampVolume = controls.AmpBypass ? 1 : MathF.Pow(10, ampSettings.VolumeDb / 20);
@@ -32,7 +36,7 @@ public sealed class DspChain : IDisposable
             if (modelPath != null) _amp = NativeModel.Open(modelPath, sampleRate, BlockSize, false);
             if (irPath != null) _cab = NativeModel.Open(irPath, sampleRate, BlockSize, true);
             ModelNote = _amp == null ? "Drive básico · saturação algorítmica" : _amp.ExpectedRate <= 0
-                ? "NAM sem sample_rate: executando na taxa do dispositivo; timbre precisa ser conferido."
+                ? $"NAM sem sample_rate: usando {sampleRate} Hz; taxa de treino desconhecida."
                 : $"NAM · taxa de treino {_amp.ExpectedRate:0} Hz";
         } catch { Dispose(); throw; }
     }
@@ -61,6 +65,7 @@ public sealed class DspChain : IDisposable
             left[n] = _cab == null || controls.CabBypass ? _ampL[n] : _cabL[n];
             right[n] = _cab == null || controls.CabBypass ? _ampL[n] : _cabR[n];
         }
+        _gate.Process(input, left, right, count, controls.Gate ?? NoiseGateSettings.Default);
         _effects.Process(left, right, count, controls.Effects ?? EffectSettings.Default);
         for (int n = 0; n < count; n++) {
             _master += _smooth * (targetMaster - _master); _fade = Math.Min(1, _fade + _fadeStep);

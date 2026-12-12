@@ -2,16 +2,19 @@ namespace GuitarDsp.Core.Audio;
 
 public sealed record AudioSettings(string InputId, string OutputId, int InputChannel, int RequestedFrames);
 public sealed record DspControls(float GainDb = 0, float MasterDb = -18, bool AmpBypass = false, bool CabBypass = false, bool Muted = false,
-    GuitarDsp.Core.Dsp.EffectSettings? Effects = null, GuitarDsp.Core.Dsp.AmpSettings? Amp = null);
+    GuitarDsp.Core.Dsp.EffectSettings? Effects = null, GuitarDsp.Core.Dsp.AmpSettings? Amp = null,
+    GuitarDsp.Core.Dsp.NoiseGateSettings? Gate = null);
 public sealed record DeviceChoice(string Id, string Name, int Channels, int SampleRate)
 {
     public override string ToString() => $"{Name} · {SampleRate / 1000.0:0.#} kHz / {Channels} ch";
 }
 public sealed record EndpointReport(string Format, string Mode, int PeriodFrames, int BufferFrames,
     double ReportedStreamMs, string? FallbackReason, string SupportedPeriods);
-public sealed record EngineReport(int SampleRate, EndpointReport Input, EndpointReport Output, string ModelNote);
+public sealed record EngineReport(int SampleRate, EndpointReport Input, EndpointReport Output, string ModelNote,
+    int InputSampleRate = 0, int OutputSampleRate = 0);
 public sealed record EngineStats(float InputPeak, float OutputPeak, long UnderflowFrames,
-    long DroppedFrames, long Discontinuities, long ClippedSamples, int QueuedFrames, double WorstDspMs);
+    long DroppedFrames, long Discontinuities, long ClippedSamples, int QueuedFrames, double WorstDspMs,
+    float GateReductionDb = 0, double DriftPpm = 0, long TimerPolls = 0);
 
 public static class PeriodSelection
 {
