@@ -1,0 +1,34 @@
+PASS Driver periods respect minimum, maximum and fundamental
+PASS Sample codecs PCM16/24/32 + float32 and non-finite input
+PASS Bounded queue drops oldest and never grows indefinitely
+PASS Native CAB short FIR / stereo matches reference convolution
+PASS Native partitioned FFT IR matches direct oracle across blocks
+PASS IR sample-rate adaptation produces finite reproducible output
+PASS Real NAM LSTM, WaveNet A1 and A2 load and process
+PASS NAM rate mismatch / invalid models rejected with managed error
+PASS Independent AMP/CAB bypass, gain/master, output guard
+PASS Library hash import, duplicate detection, Unicode and preset persistence
+PASS Malformed WAV and oversized IR rejected during import
+  Capture: 3 endpoints
+  Microfone (3- USB Audio Device) · 48 kHz / 1 ch
+  Microfone (Realtek High Definition Audio) · 48 kHz / 2 ch
+  Microfone (Steam Streaming Microphone) · 44,1 kHz / 1 ch
+  Render: 5 endpoints
+  Alto-falantes (Realtek High Definition Audio) · 48 kHz / 2 ch
+  Alto-falantes (Steam Streaming Speakers) · 48 kHz / 2 ch
+  3 - T27C310 (AMD High Definition Audio Device) · 48 kHz / 2 ch
+  Alto-falantes (3- USB Audio Device) · 48 kHz / 2 ch
+  Alto-falantes (Steam Streaming Microphone) · 48 kHz / 2 ch
+PASS WASAPI endpoint enumeration (no streams started)
+  Muted streams: Microfone (3- USB Audio Device) -> Alto-falantes (3- USB Audio Device)
+  Request 0: input IAudioClient3 compartilhado, period 480, buffer 1056; output IAudioClient3 compartilhado, period 480, buffer 1056
+  Fallback: IN none; OUT none
+  Stats: underflow 1536, dropped 0, discontinuities 3; secondary capture bytes 291840
+  Request 128: input IAudioClient3 compartilhado, period 480, buffer 1056; output IAudioClient3 compartilhado, period 480, buffer 1056
+  Fallback: IN none; OUT none
+  Stats: underflow 2016, dropped 0, discontinuities 1; secondary capture bytes 288000
+  Request -1: input IAudioClient3 compartilhado, period 480, buffer 1056; output IAudioClient3 compartilhado, period 480, buffer 1056
+  Fallback: IN none; OUT none
+  Stats: underflow 1536, dropped 0, discontinuities 1; secondary capture bytes 289920
+PASS Muted WASAPI duplex + second shared capture/render, restart x3
+RESULT: 13 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP\artifacts\test-data\74dfc227c7bf405dab1548c198dfd999

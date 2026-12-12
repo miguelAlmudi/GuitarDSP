@@ -1,0 +1,87 @@
+# GuitarDSP 0.1 — Windows x64
+
+[Baixar a versão v0.1.0 para Windows](https://github.com/miguelAlmudi/GuitarDSP/releases/tag/v0.1.0) · [Resultados dos testes](VALIDATION.md)
+
+![Interface do GuitarDSP](GuitarDSP-interface.png)
+
+Monitor de guitarra independente: entrada física → Gain → AMP NAM/drive básico → CAB IR → Master → saída física. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
+
+## Executar
+
+Na distribuição pronta `GuitarDSP-win-x64`, extraia **a pasta inteira** e abra `GuitarDSP.exe`. Instale o [.NET Desktop Runtime 10 x64](https://dotnet.microsoft.com/download/dotnet/10.0) se solicitado. Não precisa de Visual Studio para usar a distribuição. A DLL nativa e `assets/` devem ficar junto do app. O executável é de desenvolvimento, sem assinatura digital e sem instalador.
+
+1. Conecte a guitarra a uma entrada **instrument/Hi-Z** de uma interface. Selecione essa entrada física, o canal correto e a saída dos seus fones no app. Prefira entrada e saída da mesma interface.
+2. Em **Configurações de som do Windows → Mais configurações de som → propriedades → Avançado**, escolha a **mesma taxa** para gravação e reprodução, normalmente 48.000 Hz. Use a taxa de treino do NAM desejado; este MVP recusa incompatibilidades conhecidas em modelos que não adaptam a taxa. Feche/reabra os programas após mudar o formato.
+3. Comece com `Drive básico · integrado` e `GuitarDSP-Cab-Demo`. O drive é um saturador simples; o IR é um filtro sintético próprio, não uma captura de caixa comercial. Master inicial −18 dB; mantenha volume dos fones baixo ao testar.
+4. Deixe `Mínimo do driver`, clique em **INICIAR MONITOR** e toque. Aumente o Master gradualmente. AMP e CAB têm bypass separado; Gain e Master são independentes. `MUDO` zera a saída sem encerrar os streams. O botão principal para o monitor.
+5. No BandLab, selecione a **mesma entrada física** para a pista e **desligue o monitoramento da pista**. Grave: o arquivo da pista continua dry; você ouve o wet do GuitarDSP junto da backing track. Desligue também o direct monitor da interface para evitar dry duplicado. Se o navegador pedir acesso ao microfone, permita para o BandLab.
+
+Os dois aplicativos precisam usar dispositivos compartilháveis. Não use ASIO exclusivo, WASAPI exclusivo ou outro programa monopolizando a interface. A possibilidade de dois clientes capturarem depende do driver, do Windows e do navegador. O BandLab pode aplicar suas próprias configurações/processamentos; confira o dry gravado sem plugins. Não foi realizada uma sessão real de gravação no BandLab nesta entrega.
+
+## Buffer e latência
+
+O app usa o **mix format real** de cada endpoint e eventos WASAPI em uma thread MTA dedicada, com tentativa de prioridade MMCSS `Pro Audio`. Consulta `IAudioClient3.GetSharedModeEnginePeriod`, respeita mínimo/máximo/passo e solicita um período válido via `InitializeSharedAudioStream`. `64/128/256/512 frames` são solicitações: por exemplo, um driver com mínimo de 480 frames não permite escolher 128. A solicitação é arredondada e limitada ao que foi reportado por cada endpoint. Entrada e saída podem receber períodos diferentes.
+
+Se a inicialização de baixa latência falhar, o app recria o cliente em **WASAPI compartilhado padrão**, mostra o motivo e usa o buffer padrão fornecido pelo Windows. Não abre modo exclusivo automaticamente. Escolher um período maior só ajuda quando o driver oferece essa opção. Se mínimo e máximo forem iguais, os valores da lista não reduzem a latência.
+
+Expanda **Diagnóstico do driver e biblioteca** para ver formatos, períodos aceitos, capacidade dos buffers e `StreamLatency` reportado. Esses valores **não são latência total medida**. A latência inclui conversores, driver, motor Windows, filas e processamento; o desempenho do AmpliTube não garante o mesmo resultado aqui, pois ele pode usar outro backend.
+
+Contadores: `faltas` são frames substituídos por zero quando não havia entrada disponível; incluem o início da sessão. `descartes` indicam fila cheia (o áudio mais antigo é descartado para limitar atraso), `descontinuidades` vêm do driver e `clips` contam pares de amostras acima do limite de saída. `maior bloco DSP` é tempo de CPU observado por bloco, não latência de áudio. A fila permanece limitada. Ainda não há sincronização adaptativa de relógios: interfaces distintas podem produzir falhas/descarte em sessões longas.
+
+## Modelos, IRs e presets
+
+* **+ NAM** aceita `.nam` mono de arquiteturas suportadas pelo NAM Core 0.6.2. Foram executados exemplos oficiais LSTM, WaveNet A1 e A2. Isso não garante todo arquivo NAM existente/futuro. Arquivos inválidos e modelos multicanal são recusados; limite de 64 MB. Um NAM sem `sample_rate` é executado na taxa do dispositivo com aviso de timbre não verificado. Não há calibração automática em dBu ou normalização de loudness.
+* **+ IR** aceita RIFF/WAVE mono ou estéreo PCM 16/24/32 bits ou IEEE float32, incluindo formatos extensíveis reconhecidos pelo motor. Até 1 segundo e 4 MB. O NAM Core usa convolução direta/FFT particionada automaticamente e adapta o IR à taxa de áudio. Não normaliza nem recorta a resposta. Para máxima previsibilidade, importe um IR já na taxa do dispositivo.
+* Arquivos são **copiados**, verificados pelo motor e identificados por SHA-256; duplicatas de conteúdo não são copiadas de novo. Nomes Unicode são suportados. Importação em lote permite escolher vários arquivos. Se um arquivo falhar, os anteriores já importados permanecem na biblioteca.
+* Pare o monitor para trocar modelo, IR, dispositivo, período ou carregar preset. Ganhos, bypasses e mudo funcionam durante o monitoramento. Ganhos têm suavização e há fade de 20 ms na abertura; os bypasses/mudo são comutações imediatas e podem gerar clique. Ambos os modelos continuam processando durante bypass para preservar o histórico.
+* Digite um nome e clique **Salvar**. O mesmo nome substitui o preset. **Carregar** restaura timbre; **Excluir** remove apenas o preset. Biblioteca, última configuração e presets ficam em `%LOCALAPPDATA%\GuitarDSP` (`Models/`, `IRs/`, `state.json`). Salvamento usa arquivo temporário e backup `.bak`; JSON corrompido é preservado como `.corrupt-*`. Nenhuma sessão começa automaticamente ao abrir.
+* `GUITARDSP_DATA_DIR` permite escolher outro diretório para dados (útil em testes). Presets referenciam os arquivos copiados; para migrar, copie toda essa pasta. Ausência de um arquivo é informada, sem carregar silenciosamente outro modelo para aquele preset.
+
+O limiter de segurança é um **hard clamp em ±0,98**, não um limiter transparente. Se `clips` cresce, abaixe Gain/Master. Ele não detecta saturação que já ocorreu no conversor de entrada.
+
+## Compilar
+
+Pré-requisitos: Windows 10/11 x64, .NET **SDK 10 ou superior** (não apenas runtime), PowerShell 5.1+; para recompilar C++, Visual Studio 2022/2026 com **Desenvolvimento para desktop com C++**, Windows SDK e CMake/Ninja, ou [w64devkit 2.12.0 x64](https://github.com/skeeto/w64devkit/releases/tag/v2.12.0). Internet apenas para restaurar NuGet e obter toolchain, se necessário. Os fontes NAM/Eigen/json já estão em `vendor/`.
+
+Na pasta do projeto:
+
+```powershell
+# Recompila tudo com CMake + Visual Studio
+.\Build.ps1
+
+# Ou com o w64devkit extraído em uma pasta à sua escolha
+.\Build.ps1 -ToolchainDir C:\dev\w64devkit
+
+# Usa a DLL x64 fornecida, compila .NET, testa e publica
+.\Build.ps1 -SkipNative
+
+# Distribuição maior que inclui o runtime .NET
+.\Build.ps1 -SkipNative -SelfContained
+```
+
+Se a política local bloquear scripts, use uma política apenas para o processo, conforme as regras da sua máquina: `powershell -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1 -SkipNative`. Não é necessário executar como administrador.
+
+Saída: `artifacts/GuitarDSP-win-x64/GuitarDSP.exe`. Solução `GuitarDSP.sln` também pode ser aberta no Visual Studio. Antes do primeiro build .NET, compile a DLL ou preserve `native/bin/x64/Release/GuitarDsp.Native.dll` fornecida. A ponte C exporta ABI 1, usa `float32`/cdecl e handles com destruição determinística via `SafeHandle`. Todos os componentes de áudio são x64.
+
+Dependências fixadas: NAudio.Core/WASAPI **3.3.0** (NuGet), NAM Core **0.6.2** commit `c52bc01c510fefeb466b674a6f4441719f690177`, Eigen commit `bc3b39870ecb690a623a3f49149a358b95c5781d`. Ver [licenças e fontes](THIRD-PARTY-NOTICES.md). O comando de restore usa lockfiles. O build MSVC/CMake está fornecido, mas o binário entregue foi compilado e testado com MinGW-w64/GCC, pois a instalação local do Visual Studio estava incompleta.
+
+## Testes
+
+```powershell
+.\Test.ps1
+
+# Opcional: abre streams físicos, mas zera matematicamente toda saída e não salva áudio
+.\Test.ps1 -AudioSmoke -InputMatch 'USB Audio Device' -OutputMatch 'USB Audio Device'
+```
+
+O segundo comando executa três ciclos de início/parada com NAM e IR, junto de outro cliente capturando a mesma entrada e outro reproduzindo silêncio na mesma saída. Não substitui teste no BandLab. Os nomes devem identificar os seus dispositivos.
+
+Teste visual sem iniciar monitor: defina `GUITARDSP_DATA_DIR` para uma pasta de teste e rode `GuitarDSP.exe --smoke-test C:\caminho\interface.png`. Abra/feche normal e confira persistência, importação e controles. Veja [VALIDATION.md](VALIDATION.md) para os resultados desta entrega.
+
+Para medir latência de verdade: faça loopback físico da saída para outra entrada, use um impulso conhecido, grave a referência e o retorno e compare a diferença em amostras, com volume adequado. Esse ensaio não foi executado. Para validar o objetivo final: reproduza a backing no BandLab, grave uma passagem com o monitor da pista desligado e compare a pista dry com o que ouviu wet; teste pelo menos 15 minutos sem crescimento dos contadores após o início.
+
+## Organização e limites do MVP
+
+`src/GuitarDsp.Core/Audio`: WASAPI, codecs PCM/float, negociação e fila; `Dsp`: cadeia e interoperabilidade NAM; `Storage`: importação/presets. `src/GuitarDsp.App`: WPF em português. `native`: ABI C e builds CMake/MSBuild. `tests`: testes numéricos e smoke tests. `tools/Generate-DemoIr.ps1`: reprodução do IR próprio.
+
+Sem plugin VST/ASIO, driver virtual, roteamento wet para DAW, captura/treinamento NAM, arquivos Tank-G proprietários, EQ/gate/reverb, controle MIDI, troca contínua de modelos, recuperação automática de hotplug ou resampling assíncrono entre dispositivos. Desconexão/erro encerra o monitor com mensagem; reconecte, atualize e inicie de novo. Qualidade subjetiva, estabilidade longa e latência dependem de validação com sua guitarra e interface.

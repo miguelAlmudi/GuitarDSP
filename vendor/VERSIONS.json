@@ -1,0 +1,19 @@
+{
+  "NeuralAmpModelerCore": {
+    "repository": "https://github.com/sdatkinson/NeuralAmpModelerCore",
+    "tag": "v0.6.2",
+    "commit": "c52bc01c510fefeb466b674a6f4441719f690177"
+  },
+  "Eigen": {
+    "repository": "https://gitlab.com/libeigen/eigen",
+    "commit": "bc3b39870ecb690a623a3f49149a358b95c5781d"
+  },
+  "nlohmann_json": { "version": "3.12.0", "source": "NAM Dependencies/nlohmann/json.hpp" },
+  "prebuilt_native": {
+    "abi": 1,
+    "architecture": "win-x64",
+    "compiler": "GCC 16.2.0, w64devkit 2.12.0",
+    "toolchain_download_sha256": "1d4842404cc394b15e49978707e8995c8ba29da366bcd2c34561381ddd556d5e",
+    "dll_sha256": "9e1308328ceca2fa12da2a76a469f1621b6bf67ce339421cba17a3b287e691ba"
+  }
+}

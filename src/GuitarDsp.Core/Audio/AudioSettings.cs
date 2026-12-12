@@ -1,0 +1,28 @@
+namespace GuitarDsp.Core.Audio;
+
+public sealed record AudioSettings(string InputId, string OutputId, int InputChannel, int RequestedFrames);
+public sealed record DspControls(float GainDb = 0, float MasterDb = -18, bool AmpBypass = false, bool CabBypass = false, bool Muted = false);
+public sealed record DeviceChoice(string Id, string Name, int Channels, int SampleRate)
+{
+    public override string ToString() => $"{Name} · {SampleRate / 1000.0:0.#} kHz / {Channels} ch";
+}
+public sealed record EndpointReport(string Format, string Mode, int PeriodFrames, int BufferFrames,
+    double ReportedStreamMs, string? FallbackReason, string SupportedPeriods);
+public sealed record EngineReport(int SampleRate, EndpointReport Input, EndpointReport Output, string ModelNote);
+public sealed record EngineStats(float InputPeak, float OutputPeak, long UnderflowFrames,
+    long DroppedFrames, long Discontinuities, long ClippedSamples, int QueuedFrames, double WorstDspMs);
+
+public static class PeriodSelection
+{
+    // 0 = lowest supported, -1 = driver default. Positive values are frame requests.
+    public static uint Choose(uint min, uint max, uint fundamental, uint @default, int requested)
+    {
+        if (fundamental == 0 || min == 0 || min > max) throw new ArgumentException("Invalid driver periods");
+        ulong first = ((ulong)min + fundamental - 1) / fundamental * fundamental;
+        ulong last = (ulong)max / fundamental * fundamental;
+        if (first > last) throw new ArgumentException("No legal driver period");
+        ulong desired = requested == 0 ? first : requested == -1 ? @default : (uint)Math.Max(1, requested);
+        desired = (desired + fundamental - 1) / fundamental * fundamental;
+        return (uint)Math.Clamp(desired, first, last);
+    }
+}

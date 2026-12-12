@@ -1,0 +1,190 @@
+using System.Buffers.Binary;
+using System.Text.Json;
+using GuitarDsp.Core.Audio;
+using GuitarDsp.Core.Dsp;
+using GuitarDsp.Core.Storage;
+using NAudio.CoreAudioApi;
+using NAudio.Wave;
+
+var root = args.FirstOrDefault(a => !a.StartsWith("--")) ?? Directory.GetCurrentDirectory();
+root = Path.GetFullPath(root);
+var scratch = Path.Combine(root, "artifacts", "test-data", Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(scratch);
+int passed = 0, failed = 0;
+void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
+void Near(float actual, double expected, double tolerance = 2e-5) => Check(Math.Abs(actual - expected) <= tolerance, $"{actual} != {expected}");
+void Test(string name, Action body) {
+    try { body(); passed++; Console.WriteLine("PASS " + name); }
+    catch (Exception ex) { failed++; Console.WriteLine("FAIL " + name + ": " + ex); }
+}
+void Throws(Action action) { bool threw = false; try { action(); } catch { threw = true; } Check(threw, "Expected rejection"); }
+void WriteWav(string path, float[][] channels, int rate = 48000) {
+    using var wav = new WaveFileWriter(path, WaveFormat.CreateIeeeFloatWaveFormat(rate, channels.Length));
+    for (int n = 0; n < channels[0].Length; n++) foreach (var ch in channels) wav.WriteSample(ch[n]);
+}
+float[] RunNative(string path, float[] input, bool cab, int block = 128) {
+    using var dsp = NativeModel.Open(path, 48000, 128, cab);
+    var result = new float[input.Length]; var i = new float[128]; var l = new float[128]; var r = new float[128];
+    for (int offset = 0; offset < input.Length; offset += block) {
+        int count = Math.Min(block, input.Length - offset); Array.Copy(input, offset, i, 0, count);
+        dsp.Process(i, l, r, count); Array.Copy(l, 0, result, offset, count);
+        Check(l.Take(count).Concat(r.Take(count)).All(float.IsFinite), "Non-finite output");
+    }
+    return result;
+}
+float[] Convolve(float[] input, float[] impulse) {
+    var result = new float[input.Length];
+    for (int n = 0; n < result.Length; n++) for (int k = 0; k <= n && k < impulse.Length; k++) result[n] += input[n-k] * impulse[k];
+    return result;
+}
+Test("Driver periods respect minimum, maximum and fundamental", () => {
+    Check(PeriodSelection.Choose(48, 448, 4, 448, 0) == 48, "min");
+    Check(PeriodSelection.Choose(48, 448, 4, 448, 98) == 100, "round up");
+    Check(PeriodSelection.Choose(48, 448, 4, 448, 999) == 448, "clamp");
+    Check(PeriodSelection.Choose(48, 448, 4, 448, -1) == 448, "default");
+    Throws(() => PeriodSelection.Choose(48, 100, 0, 100, 0));
+});
+Test("Sample codecs PCM16/24/32 + float32 and non-finite input", () => {
+    foreach (int bits in new[] { 16, 24, 32, 0 }) {
+        var codec = new SampleCodec(bits == 0 ? WaveFormat.CreateIeeeFloatWaveFormat(48000, 2) : new WaveFormat(48000, bits, 2));
+        var bytes = new byte[codec.Bytes];
+        foreach (var v in new[] { -.98f, -.5f, 0, .25f, .98f }) { codec.Write(bytes, v); Near(codec.Read(bytes), v, 7e-5); }
+    }
+    var floating = new SampleCodec(WaveFormat.CreateIeeeFloatWaveFormat(48000, 1));
+    Near(floating.Read(BitConverter.GetBytes(float.NaN)), 0);
+    var pcm24 = new SampleCodec(new WaveFormat(48000, 24, 1));
+    Near(pcm24.Read(new byte[] { 0, 0, 128 }), -1);
+});
+Test("Bounded queue drops oldest and never grows indefinitely", () => {
+    var q = new MonoQueue(3); for (int n = 1; n <= 5; n++) q.Push(n);
+    Check(q.Count == 3 && q.Dropped == 2, "bounded");
+    for (int n = 3; n <= 5; n++) { Check(q.TryPop(out var v), "pop"); Near(v, n); }
+    Check(!q.TryPop(out _), "underflow");
+});
+var rng = new Random(42);
+var stimulus = Enumerable.Range(0, 9001).Select(_ => (float)(rng.NextDouble() * .2 - .1)).ToArray();
+Test("Native CAB short FIR / stereo matches reference convolution", () => {
+    var impulse = new[] { .5f, .25f, -.125f, .0625f };
+    var path = Path.Combine(scratch, "stereo.wav"); WriteWav(path, [impulse, impulse.Select(x => -x).ToArray()]);
+    using var model = NativeModel.Open(path, 48000, 128, true);
+    var expected = Convolve(stimulus, impulse); var input = new float[128]; var l = new float[128]; var r = new float[128];
+    for (int offset = 0; offset < stimulus.Length; offset += 73) {
+        var count = Math.Min(73, stimulus.Length-offset); Array.Copy(stimulus, offset, input, 0, count); model.Process(input, l, r, count);
+        for (int n = 0; n < count; n++) { Near(l[n], expected[offset+n]); Near(r[n], -expected[offset+n]); }
+    }
+});
+Test("Native partitioned FFT IR matches direct oracle across blocks", () => {
+    var impulse = Enumerable.Range(0, 2048).Select(n => (float)(Math.Exp(-n/200.0) * Math.Cos(n*.7) * .01)).ToArray();
+    var path = Path.Combine(scratch, "long.wav"); WriteWav(path, [impulse]);
+    var expected = Convolve(stimulus, impulse); var actual = RunNative(path, stimulus, true, 113);
+    for (int n = 0; n < actual.Length; n++) Near(actual[n], expected[n], 1e-5);
+});
+Test("IR sample-rate adaptation produces finite reproducible output", () => {
+    var path = Path.Combine(scratch, "44100.wav"); WriteWav(path, [[1f, .2f, .1f, .05f]], 44100);
+    using var model = NativeModel.Open(path, 48000, 128, true); Check(model.ExpectedRate == 44100, "source rate");
+    var a = RunNative(path, stimulus, true); var b = RunNative(path, stimulus, true);
+    Check(a.SequenceEqual(b) && a.Any(x => x != 0), "resampling repeatable");
+});
+Test("Real NAM LSTM, WaveNet A1 and A2 load and process", () => {
+    foreach (var name in new[] { "lstm.nam", "wavenet_a1_standard.nam", "A2.nam" }) {
+        var path = Path.Combine(root, "vendor", "NeuralAmpModelerCore", "example_models", name);
+        var output = RunNative(path, stimulus.Take(1024).ToArray(), false);
+        Check(output.Any(x => x != 0), "Expected nonzero " + name);
+        var again = RunNative(path, stimulus.Take(1024).ToArray(), false);
+        Check(output.SequenceEqual(again), "Reproducible " + name);
+    }
+});
+Test("NAM rate mismatch / invalid models rejected with managed error", () => {
+    var path = Path.Combine(root, "vendor", "NeuralAmpModelerCore", "example_models", "lstm.nam");
+    Throws(() => { using var _ = NativeModel.Open(path, 44100, 128, false); });
+    var bad = Path.Combine(scratch, "bad.nam"); File.WriteAllText(bad, "{}");
+    Throws(() => { using var _ = NativeModel.Open(bad, 48000, 128, false); });
+});
+Test("Independent AMP/CAB bypass, gain/master, output guard", () => {
+    var path = Path.Combine(scratch, "half.wav"); WriteWav(path, [[.5f]]);
+    var x = Enumerable.Repeat(.2f, 128).ToArray(); var l = new float[128]; var r = new float[128];
+    foreach (bool ampBypass in new[] { false, true }) foreach (bool cabBypass in new[] { false, true }) {
+        var controls = new DspControls(0, 0, ampBypass, cabBypass);
+        using var chain = new DspChain(null, path, 48000, controls);
+        for (int b = 0; b < 16; b++) chain.Process(x, l, r, 128, controls);
+        var expected = ampBypass ? .2f : MathF.Tanh(.2f*8)*.4f;
+        Near(l[^1], expected*(cabBypass ? 1 : .5)); Near(r[^1], l[^1]);
+    }
+    var loud = new DspControls(36, 6, true, true);
+    using var guarded = new DspChain(null, null, 48000, loud);
+    for (int b = 0; b < 16; b++) guarded.Process(x, l, r, 128, loud);
+    Check(l.All(v => Math.Abs(v) <= .98f) && guarded.Clipped > 0, "Output guard");
+});
+Test("Library hash import, duplicate detection, Unicode and preset persistence", () => {
+    var store = new LocalStore(Path.Combine(scratch, "library"));
+    var original = Path.Combine(scratch, "Caixa ação.wav"); WriteWav(original, [[1f, .5f]]);
+    var first = store.Import(original, true); var second = store.Import(original, true);
+    Check(first.FileName == second.FileName && store.List(true).Count == 1, "deduplicate");
+    using var unicode = NativeModel.Open(store.Resolve(first.FileName, true), 48000, 128, true);
+    var modelSource = Path.Combine(root, "vendor", "NeuralAmpModelerCore", "example_models", "lstm.nam");
+    var importedNam = store.Import(modelSource, false); Check(File.Exists(store.Resolve(importedNam.FileName, false)), "NAM import");
+    var tone = new Tone(importedNam.FileName, first.FileName, 3, -15, true, false);
+    var state = new AppState { LastTone = tone, Presets = [new("Ensaio", tone)] };
+    store.Save(state); var reload = store.Load(); Check(reload.Presets.Single().Tone == tone, "JSON roundtrip");
+    Throws(() => store.Resolve("../outside.wav", true));
+    File.WriteAllText(Path.Combine(store.Root, "state.json"), "broken");
+    Check(store.Load().Presets.Count == 0 && store.LoadWarning != null, "corrupt backup");
+});
+Test("Malformed WAV and oversized IR rejected during import", () => {
+    var store = new LocalStore(Path.Combine(scratch, "rejects"));
+    var path = Path.Combine(scratch, "oversized.wav"); WriteWav(path, [new float[48001]]);
+    Throws(() => store.Import(path, true));
+    var malformed = Path.Combine(scratch, "broken.wav"); File.WriteAllText(malformed, "RIFFbroken");
+    Throws(() => store.Import(malformed, true));
+    Check(store.List(true).Count == 0, "Invalid files not imported");
+});
+if (args.Contains("--devices")) Test("WASAPI endpoint enumeration (no streams started)", () => {
+    foreach (var flow in new[] { DataFlow.Capture, DataFlow.Render }) {
+        var devices = WasapiEngine.Devices(flow); Console.WriteLine($"  {flow}: {devices.Count} endpoints");
+        foreach (var d in devices) Console.WriteLine("  " + d);
+    }
+});
+if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared capture/render, restart x3", () => {
+    var inputMatch = Environment.GetEnvironmentVariable("GUITARDSP_TEST_INPUT") ?? throw new Exception("Set GUITARDSP_TEST_INPUT to an endpoint name fragment");
+    var outputMatch = Environment.GetEnvironmentVariable("GUITARDSP_TEST_OUTPUT") ?? throw new Exception("Set GUITARDSP_TEST_OUTPUT to an endpoint name fragment");
+    var input = WasapiEngine.Devices(DataFlow.Capture).First(d => d.Name.Contains(inputMatch, StringComparison.OrdinalIgnoreCase));
+    var output = WasapiEngine.Devices(DataFlow.Render).First(d => d.Name.Contains(outputMatch, StringComparison.OrdinalIgnoreCase));
+    Console.WriteLine($"  Muted streams: {input.Name} -> {output.Name}");
+    foreach (int request in new[] { 0, 128, -1 }) {
+        var engine = new WasapiEngine();
+        try {
+            var report = engine.StartAsync(new(input.Id, output.Id, 0, request),
+                Path.Combine(root, "vendor", "NeuralAmpModelerCore", "example_models", "lstm.nam"),
+                Path.Combine(root, "assets", "GuitarDSP-Cab-Demo.wav"), new(Muted: true))
+                .WaitAsync(TimeSpan.FromSeconds(20)).GetAwaiter().GetResult();
+            using var enumerator = new MMDeviceEnumerator();
+            using var inDevice = enumerator.GetDevice(input.Id); using var outDevice = enumerator.GetDevice(output.Id);
+            using var formatClient = outDevice.CreateAudioClient();
+            var recorder = new WasapiRecorderBuilder().WithDevice(inDevice).WithSharedMode().WithLowLatency().Build();
+            var player = new WasapiPlayerBuilder().WithDevice(outDevice).WithSharedMode().WithLowLatency().Build();
+            long observedBytes = 0;
+            recorder.DataAvailable += (ReadOnlySpan<byte> buffer, AudioClientBufferFlags flags, long pos, long qpc) => Interlocked.Add(ref observedBytes, buffer.Length);
+            try {
+                recorder.StartRecording(); player.Init(new ZeroSource(formatClient.MixFormat)); player.Play();
+                Thread.Sleep(1500);
+                Check(engine.FatalError == null, engine.FatalError ?? "engine");
+                var stats = engine.GetStats(); Check(stats.WorstDspMs > 0 && stats.OutputPeak == 0, "DSP running with zero output");
+                Check(Interlocked.Read(ref observedBytes) > 0, "Second capture received buffers");
+                Console.WriteLine($"  Request {request}: input {report.Input.Mode}, period {report.Input.PeriodFrames}, buffer {report.Input.BufferFrames}; output {report.Output.Mode}, period {report.Output.PeriodFrames}, buffer {report.Output.BufferFrames}");
+                Console.WriteLine($"  Fallback: IN {report.Input.FallbackReason ?? "none"}; OUT {report.Output.FallbackReason ?? "none"}");
+                Console.WriteLine($"  Stats: underflow {stats.UnderflowFrames}, dropped {stats.DroppedFrames}, discontinuities {stats.Discontinuities}; secondary capture bytes {observedBytes}");
+            } finally {
+                player.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                recorder.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            }
+        } finally { engine.DisposeAsync().AsTask().GetAwaiter().GetResult(); }
+    }
+});
+Console.WriteLine($"RESULT: {passed} passed, {failed} failed. Fixtures: {scratch}");
+return failed == 0 ? 0 : 1;
+
+sealed class ZeroSource(WaveFormat format) : IWaveProvider
+{
+    public WaveFormat WaveFormat => format;
+    public int Read(Span<byte> buffer) { buffer.Clear(); return buffer.Length; }
+}

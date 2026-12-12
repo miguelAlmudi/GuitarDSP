@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GuitarDsp.Core", "src\GuitarDsp.Core\GuitarDsp.Core.csproj", "{697CC86D-362E-42B9-AF14-3DE87F392ED0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GuitarDsp.App", "src\GuitarDsp.App\GuitarDsp.App.csproj", "{8D58ADAB-FFB8-49D3-A9F8-48BF8B2DBAD7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GuitarDsp.Tests", "tests\GuitarDsp.Tests\GuitarDsp.Tests.csproj", "{C6D1273D-5147-41F4-9DC0-61A24B336A26}"
+EndProject
+Global
+ GlobalSection(ProjectConfigurationPlatforms) = postSolution
+  {697CC86D-362E-42B9-AF14-3DE87F392ED0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+  {697CC86D-362E-42B9-AF14-3DE87F392ED0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+  {697CC86D-362E-42B9-AF14-3DE87F392ED0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+  {697CC86D-362E-42B9-AF14-3DE87F392ED0}.Release|Any CPU.Build.0 = Release|Any CPU
+  {8D58ADAB-FFB8-49D3-A9F8-48BF8B2DBAD7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+  {8D58ADAB-FFB8-49D3-A9F8-48BF8B2DBAD7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+  {8D58ADAB-FFB8-49D3-A9F8-48BF8B2DBAD7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+  {8D58ADAB-FFB8-49D3-A9F8-48BF8B2DBAD7}.Release|Any CPU.Build.0 = Release|Any CPU
+  {C6D1273D-5147-41F4-9DC0-61A24B336A26}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+  {C6D1273D-5147-41F4-9DC0-61A24B336A26}.Debug|Any CPU.Build.0 = Debug|Any CPU
+  {C6D1273D-5147-41F4-9DC0-61A24B336A26}.Release|Any CPU.ActiveCfg = Release|Any CPU
+  {C6D1273D-5147-41F4-9DC0-61A24B336A26}.Release|Any CPU.Build.0 = Release|Any CPU
+ EndGlobalSection
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

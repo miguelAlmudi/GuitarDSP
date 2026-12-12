@@ -1,0 +1,123 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using GuitarDsp.Core.Audio;
+using GuitarDsp.Core.Dsp;
+using NAudio.Wave;
+
+namespace GuitarDsp.Core.Storage;
+
+public sealed record LibraryItem(string FileName, string Name)
+{
+    public override string ToString() => Name;
+}
+public sealed record Tone(string? Model = null, string? Ir = null, float GainDb = 0, float MasterDb = -18,
+    bool AmpBypass = false, bool CabBypass = false, bool Muted = false)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public DspControls Controls => new(GainDb, MasterDb, AmpBypass, CabBypass, Muted);
+}
+public sealed record Preset(string Name, Tone Tone)
+{
+    public override string ToString() => Name;
+}
+public sealed class AppState
+{
+    public int Version { get; set; } = 1;
+    public Tone LastTone { get; set; } = new();
+    public AudioSettings? LastAudio { get; set; }
+    public List<Preset> Presets { get; set; } = [];
+}
+
+public sealed class LocalStore
+{
+    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
+    public string Root { get; }
+    public string? LoadWarning { get; private set; }
+    public LocalStore(string? root = null)
+    {
+        Root = root ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GuitarDSP");
+        Directory.CreateDirectory(Root);
+        Directory.CreateDirectory(Path.Combine(Root, "Models"));
+        Directory.CreateDirectory(Path.Combine(Root, "IRs"));
+    }
+    private string Folder(bool cab) => Path.Combine(Root, cab ? "IRs" : "Models");
+    public string Resolve(string fileName, bool cab)
+    {
+        if (string.IsNullOrWhiteSpace(fileName) || Path.GetFileName(fileName) != fileName ||
+            fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || fileName.Contains(':') ||
+            !Path.GetExtension(fileName).Equals(cab ? ".wav" : ".nam", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Referência de biblioteca inválida.");
+        var path = Path.Combine(Folder(cab), fileName);
+        if (!File.Exists(path)) throw new FileNotFoundException("Arquivo do preset ausente na biblioteca. Importe novamente.", path);
+        return path;
+    }
+    public IReadOnlyList<LibraryItem> List(bool cab) => Directory.EnumerateFiles(Folder(cab), cab ? "*.wav" : "*.nam")
+        .Select(p => new LibraryItem(Path.GetFileName(p), DisplayName(Path.GetFileNameWithoutExtension(p))))
+        .OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
+    private static string DisplayName(string name) => name.Length > 65 && name[64] == '-' ? name[65..] : name;
+
+    public LibraryItem Import(string source, bool cab)
+    {
+        if (!Path.GetExtension(source).Equals(cab ? ".wav" : ".nam", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException(cab ? "Escolha um IR .wav." : "Escolha um modelo .nam.");
+        var info = new FileInfo(source);
+        if (info.Length < 1 || info.Length > (cab ? 4L : 64L) * 1024 * 1024)
+            throw new InvalidDataException("Limite: 64 MB para NAM e 4 MB para IR.");
+        var temporary = Path.Combine(Root, Guid.NewGuid() + (cab ? ".wav" : ".nam"));
+        try {
+            File.Copy(source, temporary);
+            if (cab) {
+                using var wav = new WaveFileReader(temporary);
+                if (wav.WaveFormat.Channels is < 1 or > 2 || wav.TotalTime.TotalSeconds > 1)
+                    throw new InvalidDataException("IR deve ser mono ou estéreo com até 1 segundo.");
+            }
+            using (var verified = NativeModel.Open(temporary, 0, DspChain.BlockSize, cab)) { }
+            using var stream = File.OpenRead(temporary);
+            string hash = Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant(); stream.Close();
+            var safeName = new string(Path.GetFileNameWithoutExtension(source).Where(c => !Path.GetInvalidFileNameChars().Contains(c)).Take(48).ToArray());
+            if (safeName.Length == 0) safeName = "Importado";
+            var fileName = hash + "-" + safeName + (cab ? ".wav" : ".nam");
+            var existing = Directory.EnumerateFiles(Folder(cab), hash + "-*").FirstOrDefault();
+            if (existing != null) fileName = Path.GetFileName(existing);
+            else File.Move(temporary, Path.Combine(Folder(cab), fileName));
+            return new(fileName, DisplayName(Path.GetFileNameWithoutExtension(fileName)));
+        } finally { if (File.Exists(temporary)) File.Delete(temporary); }
+    }
+    public void SeedCab(string source)
+    {
+        var target = Path.Combine(Folder(true), "GuitarDSP-Cab-Demo.wav");
+        if (!File.Exists(target)) File.Copy(source, target);
+    }
+    public AppState Load()
+    {
+        var path = Path.Combine(Root, "state.json");
+        if (!File.Exists(path)) return new();
+        try {
+            var state = JsonSerializer.Deserialize<AppState>(File.ReadAllText(path), Json) ?? throw new InvalidDataException("JSON vazio.");
+            if (state.Version != 1 || state.LastTone == null || state.Presets == null ||
+                state.Presets.Any(p => p == null || p.Tone == null || string.IsNullOrWhiteSpace(p.Name)))
+                throw new InvalidDataException("Formato de estado inválido.");
+            ValidateTone(state.LastTone);
+            foreach (var p in state.Presets) ValidateTone(p.Tone);
+            return state;
+        } catch (Exception ex) when (ex is JsonException or InvalidDataException) {
+            File.Copy(path, path + ".corrupt-" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff"), true);
+            LoadWarning = "Configuração inválida preservada em state.json.corrupt-*. Configuração padrão carregada.";
+            return new();
+        }
+    }
+    public static void ValidateTone(Tone tone)
+    {
+        if (!float.IsFinite(tone.GainDb) || !float.IsFinite(tone.MasterDb) || tone.GainDb is < -24 or > 36 || tone.MasterDb is < -60 or > 6)
+            throw new InvalidDataException("Ganho do preset fora dos limites.");
+    }
+    public void Save(AppState state)
+    {
+        ValidateTone(state.LastTone);
+        foreach (var p in state.Presets) ValidateTone(p.Tone);
+        var path = Path.Combine(Root, "state.json"); var tmp = path + ".tmp";
+        File.WriteAllText(tmp, JsonSerializer.Serialize(state, Json));
+        if (File.Exists(path)) File.Copy(path, path + ".bak", true);
+        File.Move(tmp, path, true);
+    }
+}

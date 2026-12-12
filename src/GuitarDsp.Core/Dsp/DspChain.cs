@@ -1,0 +1,55 @@
+using GuitarDsp.Core.Audio;
+
+namespace GuitarDsp.Core.Dsp;
+
+public sealed class DspChain : IDisposable
+{
+    public const int BlockSize = 128;
+    private readonly NativeModel? _amp, _cab;
+    private readonly float[] _driven = new float[BlockSize], _ampL = new float[BlockSize], _ampR = new float[BlockSize];
+    private readonly float[] _cabL = new float[BlockSize], _cabR = new float[BlockSize];
+    private readonly float _smooth;
+    private float _gain = 1, _master, _fade;
+    private readonly float _fadeStep;
+    public string ModelNote { get; }
+    public long Clipped { get; private set; }
+
+    public DspChain(string? modelPath, string? irPath, int sampleRate, DspControls controls)
+    {
+        _smooth = 1 - MathF.Exp(-1f / (.01f * sampleRate));
+        _fadeStep = 1f / (.02f * sampleRate);
+        _gain = MathF.Pow(10, controls.GainDb / 20); _master = MathF.Pow(10, controls.MasterDb / 20);
+        try {
+            if (modelPath != null) _amp = NativeModel.Open(modelPath, sampleRate, BlockSize, false);
+            if (irPath != null) _cab = NativeModel.Open(irPath, sampleRate, BlockSize, true);
+            ModelNote = _amp == null ? "Drive básico · saturação algorítmica" : _amp.ExpectedRate <= 0
+                ? "NAM sem sample_rate: executando na taxa do dispositivo; timbre precisa ser conferido."
+                : $"NAM · taxa de treino {_amp.ExpectedRate:0} Hz";
+        } catch { Dispose(); throw; }
+    }
+
+    public void Process(float[] input, float[] left, float[] right, int count, DspControls controls)
+    {
+        if (count < 0 || count > BlockSize) throw new ArgumentOutOfRangeException(nameof(count));
+        var targetGain = MathF.Pow(10, Math.Clamp(controls.GainDb, -24, 36) / 20);
+        var targetMaster = MathF.Pow(10, Math.Clamp(controls.MasterDb, -60, 6) / 20);
+        for (int n = 0; n < count; n++) {
+            _gain += _smooth * (targetGain - _gain); _driven[n] = input[n] * _gain;
+        }
+        // Keep model histories warm while bypassed. No loading or Reset in the audio loop.
+        if (_amp != null) _amp.Process(_driven, _ampL, _ampR, count);
+        else for (int n = 0; n < count; n++) _ampL[n] = MathF.Tanh(_driven[n] * 8) * .4f;
+        if (controls.AmpBypass) Array.Copy(_driven, _ampL, count);
+        if (_cab != null) _cab.Process(_ampL, _cabL, _cabR, count);
+        for (int n = 0; n < count; n++) {
+            _master += _smooth * (targetMaster - _master); _fade = Math.Min(1, _fade + _fadeStep);
+            var l = (_cab == null || controls.CabBypass ? _ampL[n] : _cabL[n]) * _master * _fade;
+            var r = (_cab == null || controls.CabBypass ? _ampL[n] : _cabR[n]) * _master * _fade;
+            if (!float.IsFinite(l) || !float.IsFinite(r)) throw new InvalidDataException("Modelo produziu áudio não finito.");
+            if (Math.Abs(l) > .98f || Math.Abs(r) > .98f) Clipped++;
+            left[n] = controls.Muted ? 0 : Math.Clamp(l, -.98f, .98f);
+            right[n] = controls.Muted ? 0 : Math.Clamp(r, -.98f, .98f);
+        }
+    }
+    public void Dispose() { _cab?.Dispose(); _amp?.Dispose(); }
+}

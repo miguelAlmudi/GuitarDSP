@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+.vs/
+artifacts/
+native/build*/
+*.user
+
+# Required by Build.ps1 -SkipNative; native sources and licenses are included.
+!native/bin/
+!native/bin/x64/
+!native/bin/x64/Release/
+native/bin/x64/Release/*
+!native/bin/x64/Release/GuitarDsp.Native.dll
