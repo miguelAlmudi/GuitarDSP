@@ -1,10 +1,12 @@
-# GuitarDSP 0.1 — Windows x64
+# GuitarDSP 0.2 — Windows x64
 
-[Baixar a versão v0.1.0 para Windows](https://github.com/miguelAlmudi/GuitarDSP/releases/tag/v0.1.0) · [Resultados dos testes](VALIDATION.md)
+[Timbres e efeitos incluídos](TONES.md) · [Resultados dos testes](VALIDATION.md)
 
 ![Interface do GuitarDSP](GuitarDSP-interface.png)
 
-Monitor de guitarra independente: entrada física → Gain → AMP NAM/drive básico → CAB IR → Master → saída física. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
+Monitor de guitarra independente: entrada física → Gain → AMP NAM/drive básico → CAB IR → Chorus → Delay → Reverb → Master → saída física. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
+
+A versão 0.2 acrescenta quatro modelos NAM (Fender Twin, Vox AC15, JCM2000 e 5150), quatro IRs Jester Dyne e efeitos estéreo próprios. Os timbres aparecem automaticamente nos dropdowns ao abrir; arquivos e presets pessoais são preservados. Os NAMs antigos do pacote não declaram taxa de treino e foram testados em **48 kHz**. Veja [TONES.md](TONES.md) para fontes, licenças e ajustes de partida. Os efeitos ficam desligados ao carregar presets 0.1.
 
 ## Executar
 
@@ -74,7 +76,7 @@ Dependências fixadas: NAudio.Core/WASAPI **3.3.0** (NuGet), NAM Core **0.6.2** 
 .\Test.ps1 -AudioSmoke -InputMatch 'USB Audio Device' -OutputMatch 'USB Audio Device'
 ```
 
-O segundo comando executa três ciclos de início/parada com NAM e IR, junto de outro cliente capturando a mesma entrada e outro reproduzindo silêncio na mesma saída. Não substitui teste no BandLab. Os nomes devem identificar os seus dispositivos.
+O segundo comando executa três ciclos de início/parada com NAM, IR e os três efeitos ativos, junto de outro cliente capturando a mesma entrada e outro reproduzindo silêncio na mesma saída. A saída do GuitarDSP é zerada. Não substitui teste no BandLab. Os nomes devem identificar os seus dispositivos.
 
 Teste visual sem iniciar monitor: defina `GUITARDSP_DATA_DIR` para uma pasta de teste e rode `GuitarDSP.exe --smoke-test C:\caminho\interface.png`. Abra/feche normal e confira persistência, importação e controles. Veja [VALIDATION.md](VALIDATION.md) para os resultados desta entrega.
 
@@ -84,4 +86,4 @@ Para medir latência de verdade: faça loopback físico da saída para outra ent
 
 `src/GuitarDsp.Core/Audio`: WASAPI, codecs PCM/float, negociação e fila; `Dsp`: cadeia e interoperabilidade NAM; `Storage`: importação/presets. `src/GuitarDsp.App`: WPF em português. `native`: ABI C e builds CMake/MSBuild. `tests`: testes numéricos e smoke tests. `tools/Generate-DemoIr.ps1`: reprodução do IR próprio.
 
-Sem plugin VST/ASIO, driver virtual, roteamento wet para DAW, captura/treinamento NAM, arquivos Tank-G proprietários, EQ/gate/reverb, controle MIDI, troca contínua de modelos, recuperação automática de hotplug ou resampling assíncrono entre dispositivos. Desconexão/erro encerra o monitor com mensagem; reconecte, atualize e inicie de novo. Qualidade subjetiva, estabilidade longa e latência dependem de validação com sua guitarra e interface.
+Sem plugin VST/ASIO, driver virtual, roteamento wet para DAW, captura/treinamento NAM, arquivos Tank-G proprietários, EQ/gate, controle MIDI, troca contínua de modelos, recuperação automática de hotplug ou resampling assíncrono entre dispositivos. O reverb é algorítmico Room; não há IR de sala, tap tempo ou sincronização BPM. Desconexão/erro encerra o monitor com mensagem; reconecte, atualize e inicie de novo. Qualidade subjetiva, estabilidade longa e latência dependem de validação com sua guitarra e interface.

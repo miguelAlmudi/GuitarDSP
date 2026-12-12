@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using GuitarDsp.Core.Audio;
+using GuitarDsp.Core.Dsp;
 using GuitarDsp.Core.Storage;
 using Microsoft.Win32;
 using NAudio.CoreAudioApi;
@@ -27,6 +28,7 @@ public partial class MainWindow : Window
             _store = new LocalStore(Environment.GetEnvironmentVariable("GUITARDSP_DATA_DIR"));
             bool firstRun = !File.Exists(Path.Combine(_store.Root, "state.json"));
             _store.SeedCab(Path.Combine(AppContext.BaseDirectory, "assets", "GuitarDSP-Cab-Demo.wav"));
+            _store.SeedFactory(Path.Combine(AppContext.BaseDirectory, "assets", "factory"));
             _state = _store.Load();
             if (firstRun) _state.LastTone = new(Ir: "GuitarDSP-Cab-Demo.wav");
             ReloadDevices(); ReloadLibrary(); ReloadPresets();
@@ -74,7 +76,10 @@ public partial class MainWindow : Window
     }
     private Tone CurrentTone() => new(
         NullIfEmpty((ModelBox.SelectedItem as LibraryItem)?.FileName), NullIfEmpty((IrBox.SelectedItem as LibraryItem)?.FileName),
-        (float)GainSlider.Value, (float)MasterSlider.Value, AmpBypass.IsChecked == true, CabBypass.IsChecked == true, MuteBox.IsChecked == true);
+        (float)GainSlider.Value, (float)MasterSlider.Value, AmpBypass.IsChecked == true, CabBypass.IsChecked == true, MuteBox.IsChecked == true,
+        new(ChorusEnabled.IsChecked == true, (float)ChorusRate.Value, (float)ChorusDepth.Value, (float)ChorusMix.Value / 100,
+            DelayEnabled.IsChecked == true, (float)DelayTime.Value, (float)DelayFeedback.Value / 100, (float)DelayMix.Value / 100,
+            ReverbEnabled.IsChecked == true, (float)ReverbDecay.Value, (float)ReverbMix.Value / 100));
     private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
     private AudioSettings? CurrentAudio() => InputBox.SelectedItem is DeviceChoice i && OutputBox.SelectedItem is DeviceChoice o && ChannelBox.SelectedIndex >= 0
         ? new(i.Id, o.Id, ChannelBox.SelectedIndex, int.Parse((string)((ComboBoxItem)BufferBox.SelectedItem).Tag, CultureInfo.InvariantCulture)) : null;
@@ -91,6 +96,13 @@ public partial class MainWindow : Window
         GainSlider.Value = tone.GainDb; MasterSlider.Value = tone.MasterDb;
         AmpBypass.IsChecked = tone.AmpBypass; CabBypass.IsChecked = tone.CabBypass;
         MuteBox.IsChecked = tone.Muted;
+        var effects = tone.Effects ?? EffectSettings.Default;
+        ChorusEnabled.IsChecked = effects.ChorusEnabled; ChorusRate.Value = effects.ChorusRateHz;
+        ChorusDepth.Value = effects.ChorusDepthMs; ChorusMix.Value = effects.ChorusMix * 100;
+        DelayEnabled.IsChecked = effects.DelayEnabled; DelayTime.Value = effects.DelayTimeMs;
+        DelayFeedback.Value = effects.DelayFeedback * 100; DelayMix.Value = effects.DelayMix * 100;
+        ReverbEnabled.IsChecked = effects.ReverbEnabled; ReverbDecay.Value = effects.ReverbDecaySeconds;
+        ReverbMix.Value = effects.ReverbMix * 100;
     }
     private async void ToggleMonitor(object sender, RoutedEventArgs e)
     {
@@ -131,6 +143,7 @@ public partial class MainWindow : Window
         StartButton.IsEnabled = !busy && !_closing;
         SavePresetButton.IsEnabled = DeletePresetButton.IsEnabled = !busy;
         GainSlider.IsEnabled = MasterSlider.IsEnabled = AmpBypass.IsEnabled = CabBypass.IsEnabled = MuteBox.IsEnabled = !busy;
+        EffectsPanel.IsEnabled = !busy;
         StartButton.Content = _engine == null ? "INICIAR MONITOR" : "PARAR MONITOR";
     }
     private void UpdateLabels()
@@ -203,6 +216,27 @@ public partial class MainWindow : Window
     }
     private void Perform(Action action) { try { action(); } catch (Exception ex) { _dirty = false; ShowError(ex); } }
     private void ShowError(Exception ex) { StatusText.Text = "Erro: " + ex.Message; }
+    internal void VerifyUiForSmoke()
+    {
+        if (!_loaded) throw new InvalidOperationException("A biblioteca não foi carregada.");
+        var original = CurrentTone();
+        ModelBox.SelectedItem = ModelBox.Items.Cast<LibraryItem>().Single(x => x.Name == "Fender Twin clean - Tim R");
+        IrBox.SelectedItem = IrBox.Items.Cast<LibraryItem>().Single(x => x.Name == "Jester Emerald 4x12 - Patch 1");
+        ChorusEnabled.IsChecked = DelayEnabled.IsChecked = ReverbEnabled.IsChecked = true;
+        ChorusRate.Value = 1.2; ChorusDepth.Value = 4; ChorusMix.Value = 37;
+        DelayTime.Value = 420; DelayFeedback.Value = 45; DelayMix.Value = 24;
+        ReverbDecay.Value = 2.4; ReverbMix.Value = 16;
+        var selected = CurrentTone(); LocalStore.ValidateTone(selected);
+        PresetName.Text = "UI smoke test"; SavePreset(this, new RoutedEventArgs());
+        ChorusEnabled.IsChecked = DelayEnabled.IsChecked = ReverbEnabled.IsChecked = false;
+        PresetBox.SelectedItem = PresetBox.Items.Cast<Preset>().Single(x => x.Name == "UI smoke test");
+        LoadPreset(this, new RoutedEventArgs());
+        if (CurrentTone() != selected || _store.Load().Presets.Single(x => x.Name == "UI smoke test").Tone != selected)
+            throw new InvalidOperationException("O preset de efeitos não foi preservado pela interface.");
+        ApplyTone(original);
+        _state.Presets.RemoveAll(p => p.Name == "UI smoke test"); ReloadPresets(); Persist();
+        StatusText.Text = "Pronto · 4 modelos NAM + 4 IRs gratuitos na biblioteca";
+    }
     private async void OnClosing(object? sender, CancelEventArgs e)
     {
         if (_canClose) return;

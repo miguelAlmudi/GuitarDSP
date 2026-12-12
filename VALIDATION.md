@@ -1,4 +1,31 @@
-# Validação da versão 0.1
+# Validação da versão 0.2
+
+Data: **12 de dezembro de 2026**. Build WPF/Release concluído com **0 avisos e 0 erros**. A DLL NAM é a mesma da versão 0.1. Abaixo estão os testes adicionais; a validação histórica de 0.1 foi preservada depois desta seção.
+
+## Novos timbres e efeitos
+
+* Quatro NAMs e quatro IRs do pacote `assets/factory` tiveram SHA-256 verificado, carga nativa e processamento de 9001 amostras em blocos parciais. Todos geraram saída finita e não nula em **48000 Hz**. Os modelos NAM originais são versão 0.5.0/WaveNet e não declaram a taxa de treino. Não foi acrescentado sample_rate nem alterados os pesos. Timbre/afinação e fidelidade ao equipamento original não foram avaliados pelo ouvido.
+* `SeedFactory` foi executado duas vezes em biblioteca temporária: quatro modelos/quatro IRs, sem duplicar opções nem substituir a última configuração ou presets existentes. Créditos e avisos ficam nos tooltips. O IR sintético anterior continua disponível.
+* Efeitos desligados preservam as amostras estéreo exatamente, sem espera adicional de bloco no caminho dry.
+* Delay de 50 ms/feedback 50%/Mix 50%, a 48 kHz: primeiro eco em 2400 amostras e amplitudes verificadas em 0,5 / 0,25 / 0,125 nas repetições. Teste de referência independente, não apenas teste de abertura.
+* Chorus: passagem dry imediata, sinal wet atrasado e diferença de modulação entre L/R verificadas.
+* Reverb: cauda finita e decrescente em 44,1/48/96 kHz, com saídas L/R diferentes. O controle de duração é aproximado; não é medição acústica de RT60.
+* Os três efeitos juntos produziram saída idêntica para blocos de 128 e 31 amostras. Processamento gerenciado dos efeitos alocou **0 bytes** no teste de 1000 blocos após aquecimento; isso não afirma que todo o app ou todos os NAMs nunca aloquem.
+* Presets com efeitos salvos/recarregados; JSON da versão 0.1 sem Effects continua válido, preserva ganhos e assume efeitos desligados. Parâmetros fora dos limites e NaN recusados.
+* Log inicial: `validation/v0.2-tests.txt`, **20 testes aprovados** incluindo enumeração de dispositivos. A janela abriu/fechou com código 0 usando pasta de dados de teste; os oito arquivos foram instalados nela. Não se alterou a biblioteca real do usuário nesses ensaios.
+* O executável publicado também selecionou Fender/Emerald pelos dropdowns, alterou todos os controles de efeitos, salvou um preset pela interface, mudou o estado e recarregou o preset. Os valores restaurados e o JSON foram comparados com a seleção original; código de saída 0. O teste usa `GUITARDSP_DATA_DIR` e não inicia streams nem escreve na biblioteca real. O flag `--smoke-test` agora exige esse diretório explícito.
+
+Os testes não substituem tocar guitarra e ouvir os efeitos. Não há nova medição de round-trip nem sessão real no BandLab. Desempenho prolongado continua pendente.
+
+## WASAPI com efeitos ativos
+
+`validation/v0.2-audio-smoke.txt`: **21 testes aprovados, 0 falhas**, incluindo três ciclos com NAM + IR + chorus + delay + reverb ativos, saída matematicamente zerada e clientes secundários compartilhando captura/reprodução. Interface USB 48 kHz: períodos aceitos de 480 frames e capacidade de 1056 frames em entrada/saída, sem fallback. Pedir 128 frames continuou limitado a 480 pelo driver.
+
+Nos três ciclos curtos, faltas de entrada: 2016/2016/1536 frames; descartes: 0/0/0; descontinuidades: 2/1/1. Bytes observados pelo segundo capturador: 293760/288000/288000. Abertura e eventos de agendamento estão incluídos nos contadores; não se conclui ausência de estalos em uso audível nem estabilidade de longo prazo. Nenhum áudio capturado foi salvo.
+
+---
+
+## Histórico da versão 0.1
 
 Data: **12 de dezembro de 2026**. Windows x64, build 22631; .NET SDK 11.0.100 compilando para .NET 10/WPF; runtime 10.0.15. Esta validação não mede latência entre entrada e saída.
 

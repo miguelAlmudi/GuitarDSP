@@ -138,6 +138,98 @@ Test("Malformed WAV and oversized IR rejected during import", () => {
     Throws(() => store.Import(malformed, true));
     Check(store.List(true).Count == 0, "Invalid files not imported");
 });
+Test("Factory pack: hashes, native compatibility, stereo IRs and idempotent menus", () => {
+    var directory = Path.Combine(root, "assets", "factory");
+    var assets = FactoryPack.Read(directory);
+    Check(assets.Count(a => a.Kind == "model") == 4 && assets.Count(a => a.Kind == "ir") == 4, "Expected four NAMs and four IRs");
+    foreach (var asset in assets) {
+        var path = FactoryPack.Resolve(directory, asset);
+        using var model = NativeModel.Open(path, 48000, 128, asset.Kind == "ir");
+        var processed = RunNative(path, stimulus, asset.Kind == "ir", 113);
+        Check(processed.All(float.IsFinite) && processed.Any(x => Math.Abs(x) > 1e-8f), "Factory audio " + asset.Name);
+        if (asset.Kind == "model") Check(model.ExpectedRate < 0, "Legacy models retain their original unspecified training rate");
+        else {
+            using var wav = new WaveFileReader(path);
+            Check(wav.TotalTime.TotalSeconds <= 1 && wav.WaveFormat.SampleRate == 48000, "IR limits");
+        }
+        Console.WriteLine("  Factory verified: " + asset.Name);
+    }
+    var store = new LocalStore(Path.Combine(scratch, "factory-library"));
+    var previous = new AppState { LastTone = new(GainDb: 7, MasterDb: -23), Presets = [new("Existing", new())] };
+    store.Save(previous);
+    store.SeedFactory(directory); var files = store.List(false).Concat(store.List(true)).ToArray();
+    store.SeedFactory(directory);
+    Check(store.List(false).Count == 4 && store.List(true).Count == 4 && files.All(x => x.Details != null), "Menu items and credits");
+    Check(store.Load().LastTone == previous.LastTone && store.Load().Presets.Count == 1, "Do not replace user settings");
+});
+Test("FX off preserves stereo dry samples exactly, with zero block delay", () => {
+    var fx = new StereoEffects(48000, EffectSettings.Default);
+    var l = stimulus.Take(128).ToArray(); var r = l.Select(x => -x).ToArray();
+    var expectedL = (float[])l.Clone(); var expectedR = (float[])r.Clone();
+    fx.Process(l, r, l.Length, EffectSettings.Default);
+    Check(l.SequenceEqual(expectedL) && r.SequenceEqual(expectedR), "Dry identity");
+});
+float[][] RenderEffects(EffectSettings settings, float[] input, int blockSize = 128, int rate = 48000)
+{
+    var fx = new StereoEffects(rate, settings); var output = new[] { new float[input.Length], new float[input.Length] };
+    var l = new float[blockSize]; var r = new float[blockSize];
+    for (int offset = 0; offset < input.Length; offset += blockSize) {
+        var count = Math.Min(blockSize, input.Length - offset);
+        Array.Copy(input, offset, l, 0, count); Array.Copy(input, offset, r, 0, count);
+        fx.Process(l, r, count, settings); Array.Copy(l, 0, output[0], offset, count); Array.Copy(r, 0, output[1], offset, count);
+    }
+    return output;
+}
+Test("Delay echoes occur at selected time with geometric feedback", () => {
+    var impulse = new float[10000]; impulse[0] = 1;
+    var settings = new EffectSettings(DelayEnabled: true, DelayTimeMs: 50, DelayFeedback: .5f, DelayMix: .5f);
+    var audio = RenderEffects(settings, impulse);
+    Near(audio[0][0], .5); Near(audio[0][2400], .5); Near(audio[0][4800], .25); Near(audio[0][7200], .125);
+    Check(audio[0].SequenceEqual(audio[1]), "Symmetric stereo delay");
+    Check(audio[0].Where((_, n) => n % 2400 != 0).All(x => Math.Abs(x) < 1e-6f), "No unrelated echoes");
+});
+Test("Chorus has immediate dry signal and modulated stereo wet signal", () => {
+    var impulse = new float[6000]; impulse[0] = 1;
+    var output = RenderEffects(new(ChorusEnabled: true), impulse);
+    Near(output[0][0], .75); Near(output[1][0], .75);
+    Check(output[0].Skip(100).Any(x => x != 0), "Delayed wet branch");
+    Check(!output[0].SequenceEqual(output[1]), "Stereo modulation");
+});
+Test("Room reverb has a finite decaying diffuse tail at 44.1/48/96 kHz", () => {
+    foreach (int rate in new[] { 44100, 48000, 96000 }) {
+        var impulse = new float[rate * 5]; impulse[0] = 1;
+        var output = RenderEffects(new(ReverbEnabled: true, ReverbDecaySeconds: 1.2f, ReverbMix: .3f), impulse, rate: rate);
+        double Energy(int start, int count) => output[0].Skip(start).Take(count).Sum(x => (double)x*x);
+        Near(output[0][0], .7); Check(output.SelectMany(x => x).All(float.IsFinite), "Finite tail");
+        Check(Energy(rate/10, rate/2) > 1e-7 && Energy(rate*4, rate/2) < Energy(rate/10, rate/2) * .01, "Decay");
+        Check(!output[0].SequenceEqual(output[1]), "Stereo diffusion");
+    }
+});
+Test("FX output is invariant across partial block sizes", () => {
+    var settings = new EffectSettings(ChorusEnabled: true, DelayEnabled: true, ReverbEnabled: true);
+    var a = RenderEffects(settings, stimulus, 128); var b = RenderEffects(settings, stimulus, 31);
+    Check(a[0].SequenceEqual(b[0]) && a[1].SequenceEqual(b[1]), "Partition independence");
+});
+Test("Realtime FX processing allocates no managed memory after warmup", () => {
+    var settings = new EffectSettings(ChorusEnabled: true, DelayEnabled: true, ReverbEnabled: true);
+    var fx = new StereoEffects(48000, settings); var l = new float[128]; var r = new float[128];
+    for (int n = 0; n < 100; n++) fx.Process(l, r, 128, settings);
+    long before = GC.GetAllocatedBytesForCurrentThread();
+    for (int n = 0; n < 1000; n++) fx.Process(l, r, 128, settings);
+    long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+    Check(bytes == 0, "Allocated bytes: " + bytes);
+});
+Test("FX preset persistence, legacy v0.1 migration and invalid controls", () => {
+    var effects = new EffectSettings(ChorusEnabled: true, DelayEnabled: true, DelayTimeMs: 420, ReverbEnabled: true);
+    var store = new LocalStore(Path.Combine(scratch, "fx-presets"));
+    var tone = new Tone(Effects: effects); store.Save(new() { LastTone = tone, Presets = [new("Atmosphere", tone)] });
+    Check(store.Load().LastTone.Effects == effects && store.Load().Presets[0].Tone.Effects == effects, "FX JSON roundtrip");
+    File.WriteAllText(Path.Combine(store.Root, "state.json"), "{\"Version\":1,\"LastTone\":{\"GainDb\":4,\"MasterDb\":-15},\"Presets\":[]}");
+    var legacy = store.Load(); Check(legacy.LastTone.GainDb == 4 && legacy.LastTone.Effects == null, "Legacy unchanged; FX default to off");
+    Throws(() => new EffectSettings(DelayFeedback: .99f).Validate());
+    Throws(() => new EffectSettings(ReverbMix: float.NaN).Validate());
+    Throws(() => LocalStore.ValidateTone(new(Effects: new(ChorusRateHz: 99))));
+});
 if (args.Contains("--devices")) Test("WASAPI endpoint enumeration (no streams started)", () => {
     foreach (var flow in new[] { DataFlow.Capture, DataFlow.Render }) {
         var devices = WasapiEngine.Devices(flow); Console.WriteLine($"  {flow}: {devices.Count} endpoints");
@@ -155,7 +247,8 @@ if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared ca
         try {
             var report = engine.StartAsync(new(input.Id, output.Id, 0, request),
                 Path.Combine(root, "vendor", "NeuralAmpModelerCore", "example_models", "lstm.nam"),
-                Path.Combine(root, "assets", "GuitarDSP-Cab-Demo.wav"), new(Muted: true))
+                Path.Combine(root, "assets", "GuitarDSP-Cab-Demo.wav"), new(Muted: true,
+                    Effects: new(ChorusEnabled: true, DelayEnabled: true, ReverbEnabled: true)))
                 .WaitAsync(TimeSpan.FromSeconds(20)).GetAwaiter().GetResult();
             using var enumerator = new MMDeviceEnumerator();
             using var inDevice = enumerator.GetDevice(input.Id); using var outDevice = enumerator.GetDevice(output.Id);

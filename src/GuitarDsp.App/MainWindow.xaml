@@ -1,11 +1,12 @@
 <Window x:Class="GuitarDsp.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="GuitarDSP · Wet Monitor" Width="1100" Height="940" MinWidth="880" MinHeight="700" Background="#141619" Foreground="#F1F0ED" FontFamily="Segoe UI" FontSize="14" Loaded="OnLoaded" Closing="OnClosing">
+ Title="GuitarDSP 0.2 · Wet Monitor" Width="1100" Height="940" MinWidth="880" MinHeight="700" Background="#141619" Foreground="#F1F0ED" FontFamily="Segoe UI" FontSize="14" Loaded="OnLoaded" Closing="OnClosing">
  <ScrollViewer VerticalScrollBarVisibility="Auto" Background="#141619">
  <StackPanel Margin="30,24">
   <DockPanel Margin="0,0,0,22">
    <Button x:Name="StartButton" DockPanel.Dock="Right" Content="INICIAR MONITOR" Click="ToggleMonitor" Background="#EFB35B" Foreground="#16191D" FontWeight="Bold" MinWidth="205"/>
-   <StackPanel><TextBlock FontSize="29" FontWeight="Bold" Text="GUITAR DSP"/><TextBlock Text="WET MONITOR   /   AMP → CAB → FONES" Foreground="#EFB35B" FontSize="11" Margin="1,4,0,0"/></StackPanel>
+   <StackPanel><TextBlock FontSize="29" FontWeight="Bold" Text="GUITAR DSP"/><TextBlock Text="WET MONITOR   /   AMP → CAB → CHORUS → DELAY → REVERB" Foreground="#EFB35B" FontSize="11" Margin="1,4,0,0"/></StackPanel>
   </DockPanel>
+  <TextBlock x:Name="StatusText" Text="Pronto para conectar." Foreground="#EFB35B" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,16"/>
   <Border Style="{StaticResource Card}" Margin="0,0,0,16">
    <StackPanel>
     <DockPanel Margin="0,0,0,12"><Button x:Name="RefreshButton" DockPanel.Dock="Right" Content="Atualizar" Click="RefreshDevices" Padding="12,5"/><TextBlock Text="01   ÁUDIO COMPARTILHADO" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
@@ -25,7 +26,7 @@
     <StackPanel>
      <DockPanel><CheckBox x:Name="AmpBypass" DockPanel.Dock="Right" Content="BYPASS AMP" Checked="ControlsChanged" Unchecked="ControlsChanged"/><TextBlock Text="02   AMPLIFICADOR" FontWeight="Bold" VerticalAlignment="Center"/></DockPanel>
      <TextBlock Text="NAM / DRIVE BÁSICO" Style="{StaticResource Label}" Margin="0,14,0,7"/>
-     <DockPanel><Button x:Name="ImportModelButton" DockPanel.Dock="Right" Content="+ NAM" Click="ImportModel" Padding="12,6" Margin="8,0,0,0"/><ComboBox x:Name="ModelBox" SelectionChanged="LibraryChanged"/></DockPanel>
+     <DockPanel><Button x:Name="ImportModelButton" DockPanel.Dock="Right" Content="+ NAM" Click="ImportModel" Padding="12,6" Margin="8,0,0,0"/><ComboBox x:Name="ModelBox" SelectionChanged="LibraryChanged" ToolTip="{Binding SelectedItem.Details, RelativeSource={RelativeSource Self}}"/></DockPanel>
      <DockPanel Margin="0,24,0,0"><TextBlock x:Name="GainText" DockPanel.Dock="Right" Foreground="#EFB35B" FontSize="23" Text="0.0 dB"/><TextBlock Text="GAIN" VerticalAlignment="Center" FontWeight="SemiBold"/></DockPanel>
      <Slider x:Name="GainSlider" Minimum="-24" Maximum="36" Value="0" TickFrequency="1" SmallChange="0.5" ValueChanged="SliderChanged"/>
      <TextBlock Text="Nível que alimenta o amplificador" Foreground="#A4ACB5" FontSize="12"/>
@@ -35,13 +36,46 @@
     <StackPanel>
      <DockPanel><CheckBox x:Name="CabBypass" DockPanel.Dock="Right" Content="BYPASS CAB" Checked="ControlsChanged" Unchecked="ControlsChanged"/><TextBlock Text="03   CAIXA / IR" FontWeight="Bold" VerticalAlignment="Center"/></DockPanel>
      <TextBlock Text="CONVOLUÇÃO WAV · MONO / ESTÉREO" Style="{StaticResource Label}" Margin="0,14,0,7"/>
-     <DockPanel><Button x:Name="ImportIrButton" DockPanel.Dock="Right" Content="+ IR" Click="ImportIr" Padding="12,6" Margin="8,0,0,0"/><ComboBox x:Name="IrBox" SelectionChanged="LibraryChanged"/></DockPanel>
+     <DockPanel><Button x:Name="ImportIrButton" DockPanel.Dock="Right" Content="+ IR" Click="ImportIr" Padding="12,6" Margin="8,0,0,0"/><ComboBox x:Name="IrBox" SelectionChanged="LibraryChanged" ToolTip="{Binding SelectedItem.Details, RelativeSource={RelativeSource Self}}"/></DockPanel>
      <DockPanel Margin="0,24,0,0"><TextBlock x:Name="MasterText" DockPanel.Dock="Right" Foreground="#EFB35B" FontSize="23" Text="-18.0 dB"/><TextBlock Text="MASTER" VerticalAlignment="Center" FontWeight="SemiBold"/></DockPanel>
      <Slider x:Name="MasterSlider" Minimum="-60" Maximum="6" Value="-18" TickFrequency="1" SmallChange="0.5" ValueChanged="SliderChanged"/>
      <TextBlock Text="Volume do monitor · saída limitada a ±0,98" Foreground="#A4ACB5" FontSize="12"/>
     </StackPanel>
    </Border>
   </Grid>
+  <Border Style="{StaticResource Card}" Margin="0,0,0,16" Padding="18,14">
+   <Expander Header="04   CHORUS / DELAY / REVERB" Foreground="#F1F0ED" IsExpanded="True">
+    <Grid x:Name="EffectsPanel" Margin="0,16,0,0">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="24"/><ColumnDefinition Width="*"/><ColumnDefinition Width="24"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <StackPanel>
+      <CheckBox x:Name="ChorusEnabled" Content="CHORUS" Checked="ControlsChanged" Unchecked="ControlsChanged" FontWeight="SemiBold"/>
+      <TextBlock Foreground="#A4ACB5" FontSize="12" Margin="0,12,0,0" Text="{Binding ElementName=ChorusRate, Path=Value, StringFormat=Velocidade: {0:0.0} Hz}"/>
+      <Slider x:Name="ChorusRate" Minimum="0.1" Maximum="5" Value="0.8" ValueChanged="SliderChanged" Margin="0,5,0,8"/>
+      <TextBlock Foreground="#A4ACB5" FontSize="12" Text="{Binding ElementName=ChorusDepth, Path=Value, StringFormat=Profundidade: {0:0.0} ms}"/>
+      <Slider x:Name="ChorusDepth" Minimum="0.1" Maximum="8" Value="3" ValueChanged="SliderChanged" Margin="0,5,0,8"/>
+      <TextBlock Foreground="#A4ACB5" FontSize="12" Text="{Binding ElementName=ChorusMix, Path=Value, StringFormat=Mix: {0:0}%}"/>
+      <Slider x:Name="ChorusMix" Minimum="0" Maximum="70" Value="25" ValueChanged="SliderChanged" Margin="0,5,0,0"/>
+     </StackPanel>
+     <StackPanel Grid.Column="2">
+      <CheckBox x:Name="DelayEnabled" Content="DELAY" Checked="ControlsChanged" Unchecked="ControlsChanged" FontWeight="SemiBold"/>
+      <TextBlock Foreground="#A4ACB5" FontSize="12" Margin="0,12,0,0" Text="{Binding ElementName=DelayTime, Path=Value, StringFormat=Tempo: {0:0} ms}"/>
+      <Slider x:Name="DelayTime" Minimum="40" Maximum="1200" Value="350" ValueChanged="SliderChanged" Margin="0,5,0,8"/>
+      <TextBlock Foreground="#A4ACB5" FontSize="12" Text="{Binding ElementName=DelayFeedback, Path=Value, StringFormat=Repetições: {0:0}%}"/>
+      <Slider x:Name="DelayFeedback" Minimum="0" Maximum="85" Value="30" ValueChanged="SliderChanged" Margin="0,5,0,8"/>
+      <TextBlock Foreground="#A4ACB5" FontSize="12" Text="{Binding ElementName=DelayMix, Path=Value, StringFormat=Mix: {0:0}%}"/>
+      <Slider x:Name="DelayMix" Minimum="0" Maximum="70" Value="22" ValueChanged="SliderChanged" Margin="0,5,0,0"/>
+     </StackPanel>
+     <StackPanel Grid.Column="4">
+      <CheckBox x:Name="ReverbEnabled" Content="REVERB · ROOM" Checked="ControlsChanged" Unchecked="ControlsChanged" FontWeight="SemiBold"/>
+      <TextBlock Foreground="#A4ACB5" FontSize="12" Margin="0,12,0,0" Text="{Binding ElementName=ReverbDecay, Path=Value, StringFormat=Cauda: {0:0.0} s}"/>
+      <Slider x:Name="ReverbDecay" Minimum="0.3" Maximum="6" Value="1.8" ValueChanged="SliderChanged" Margin="0,5,0,8"/>
+      <TextBlock Foreground="#A4ACB5" FontSize="12" Text="{Binding ElementName=ReverbMix, Path=Value, StringFormat=Mix: {0:0}%}"/>
+      <Slider x:Name="ReverbMix" Minimum="0" Maximum="70" Value="18" ValueChanged="SliderChanged" Margin="0,5,0,8"/>
+      <TextBlock Foreground="#7F8994" FontSize="11" TextWrapping="Wrap" Text="Ative cada efeito na caixa acima. Controles funcionam durante o monitor e ficam no preset."/>
+     </StackPanel>
+    </Grid>
+   </Expander>
+  </Border>
   <Border Style="{StaticResource Card}" Margin="0,0,0,16">
    <Grid>
     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="25"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -51,7 +85,7 @@
   </Border>
   <Border Style="{StaticResource Card}" Margin="0,0,0,16">
    <StackPanel>
-    <TextBlock Text="04   PRESETS LOCAIS" FontWeight="SemiBold" Margin="0,0,0,12"/>
+    <TextBlock Text="05   PRESETS LOCAIS" FontWeight="SemiBold" Margin="0,0,0,12"/>
     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <ComboBox x:Name="PresetBox" MinWidth="180"/>
      <Button x:Name="LoadPresetButton" Grid.Column="1" Content="Carregar" Click="LoadPreset" Margin="8,0,0,0"/>
@@ -61,7 +95,6 @@
     </Grid>
    </StackPanel>
   </Border>
-  <TextBlock x:Name="StatusText" Text="Pronto para conectar." Foreground="#EFB35B" FontWeight="SemiBold" TextWrapping="Wrap"/>
   <TextBlock x:Name="StatsText" Text="Medidores e contadores aparecem durante o monitoramento." Foreground="#A4ACB5" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
   <Expander Header="Diagnóstico do driver e biblioteca" Foreground="#CDD2D8" Margin="0,12,0,0"><TextBox x:Name="DiagnosticsText" IsReadOnly="True" TextWrapping="Wrap" Margin="0,8,0,0" MaxHeight="220" VerticalScrollBarVisibility="Auto"/></Expander>
   <TextBlock Text="Use fones e comece com volume baixo. Não há driver virtual nem gravação de áudio neste aplicativo." Foreground="#7F8994" FontSize="11" Margin="0,15,0,0" TextWrapping="Wrap"/>

@@ -1,0 +1,39 @@
+PASS Driver periods respect minimum, maximum and fundamental
+PASS Sample codecs PCM16/24/32 + float32 and non-finite input
+PASS Bounded queue drops oldest and never grows indefinitely
+PASS Native CAB short FIR / stereo matches reference convolution
+PASS Native partitioned FFT IR matches direct oracle across blocks
+PASS IR sample-rate adaptation produces finite reproducible output
+PASS Real NAM LSTM, WaveNet A1 and A2 load and process
+PASS NAM rate mismatch / invalid models rejected with managed error
+PASS Independent AMP/CAB bypass, gain/master, output guard
+PASS Library hash import, duplicate detection, Unicode and preset persistence
+PASS Malformed WAV and oversized IR rejected during import
+  Factory verified: Fender Twin clean - Tim R
+  Factory verified: Vox AC15 Top Boost - Phillipe P
+  Factory verified: Marshall JCM2000 crunch - Tim R
+  Factory verified: 5150 high gain - Helga B
+  Factory verified: Jester Brutal 4x12 - Patch 1
+  Factory verified: Jester Brutal 4x12 - Patch 2
+  Factory verified: Jester Brutal 4x12 - Blend 6
+  Factory verified: Jester Emerald 4x12 - Patch 1
+PASS Factory pack: hashes, native compatibility, stereo IRs and idempotent menus
+PASS FX off preserves stereo dry samples exactly, with zero block delay
+PASS Delay echoes occur at selected time with geometric feedback
+PASS Chorus has immediate dry signal and modulated stereo wet signal
+PASS Room reverb has a finite decaying diffuse tail at 44.1/48/96 kHz
+PASS FX output is invariant across partial block sizes
+PASS Realtime FX processing allocates no managed memory after warmup
+PASS FX preset persistence, legacy v0.1 migration and invalid controls
+  Capture: 3 endpoints
+  Microfone (3- USB Audio Device) · 48 kHz / 1 ch
+  Microfone (Realtek High Definition Audio) · 48 kHz / 2 ch
+  Microfone (Steam Streaming Microphone) · 44,1 kHz / 1 ch
+  Render: 5 endpoints
+  Alto-falantes (Realtek High Definition Audio) · 48 kHz / 2 ch
+  Alto-falantes (Steam Streaming Speakers) · 48 kHz / 2 ch
+  3 - T27C310 (AMD High Definition Audio Device) · 48 kHz / 2 ch
+  Alto-falantes (3- USB Audio Device) · 48 kHz / 2 ch
+  Alto-falantes (Steam Streaming Microphone) · 48 kHz / 2 ch
+PASS WASAPI endpoint enumeration (no streams started)
+RESULT: 20 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\8d4b2268b3e7488390efcac1023631ff

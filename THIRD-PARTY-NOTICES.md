@@ -11,3 +11,9 @@ O código próprio e o IR sintético de demonstração são MIT (LICENSE). Não 
 * System.Numerics.Tensors **9.0.0**, dependência transitiva do NAudio.Core, MIT, .NET Foundation e contribuidores. Licença e avisos fornecidos pelo pacote em `licenses/System.Numerics.Tensors-*`. Versão e hash fixados nos lockfiles.
 
 Modelos NAM e IRs importados mantêm as licenças de seus autores. Este projeto não concede direitos sobre arquivos importados e não baixa modelos comerciais ou de terceiros automaticamente. AudioDSPTools aparece no snapshot upstream, mas não é compilado nem utilizado pela DLL.
+
+## Pacote de timbres da versão 0.2
+
+* Quatro modelos de `pelennor2170/NAM_models`, revisão `944ca6718581c60cc5365586d2f378d740e181f3`, sob **GPL-3.0**: Tim R (Fender Twin e JCM2000), Phillipe P (Vox AC15) e Helga B (5150). São arquivos de dados `.nam` externos, carregados em runtime, com seus próprios termos. Os bytes originais são preservados; nomes locais foram simplificados. Fonte preferida `.nam`, nomes originais, URLs e hashes estão em `assets/factory/manifest.json`; texto integral GPL e declaração upstream em `assets/factory/licenses/`. Essa licença dos modelos é separada da licença MIT do código próprio.
+* Quatro IRs de **Bastian Karschewski / Jester Dyne Productions**, **CC0-1.0**, pacotes Brutal/Emerald. Obtidos do espelho BellyDSP, revisão `6100f85509d9cb4f4e352b0f6551c9857bd09c85`, com corte/fade para até 1 s documentados por esse espelho. Não houve processamento adicional de áudio no GuitarDSP. Manifesto e `Jester-origin.txt` registram os créditos e links; licença CC0 integral acompanha os WAVs. Nenhum código do BellyDSP foi utilizado.
+* Chorus, delay e reverb desta versão são implementações próprias de algoritmos DSP comuns; não incluem plugins VST nem copiam efeitos proprietários. Marcas nos nomes dos modelos apenas identificam a captura descrita pelo contribuidor; não implicam vínculo ou endosso.

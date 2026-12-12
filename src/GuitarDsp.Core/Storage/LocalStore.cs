@@ -6,15 +6,15 @@ using NAudio.Wave;
 
 namespace GuitarDsp.Core.Storage;
 
-public sealed record LibraryItem(string FileName, string Name)
+public sealed record LibraryItem(string FileName, string Name, string? Details = null)
 {
     public override string ToString() => Name;
 }
 public sealed record Tone(string? Model = null, string? Ir = null, float GainDb = 0, float MasterDb = -18,
-    bool AmpBypass = false, bool CabBypass = false, bool Muted = false)
+    bool AmpBypass = false, bool CabBypass = false, bool Muted = false, EffectSettings? Effects = null)
 {
     [System.Text.Json.Serialization.JsonIgnore]
-    public DspControls Controls => new(GainDb, MasterDb, AmpBypass, CabBypass, Muted);
+    public DspControls Controls => new(GainDb, MasterDb, AmpBypass, CabBypass, Muted, Effects);
 }
 public sealed record Preset(string Name, Tone Tone)
 {
@@ -31,6 +31,7 @@ public sealed class AppState
 public sealed class LocalStore
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
+    private readonly Dictionary<string, string> _factoryDetails = new(StringComparer.OrdinalIgnoreCase);
     public string Root { get; }
     public string? LoadWarning { get; private set; }
     public LocalStore(string? root = null)
@@ -52,7 +53,7 @@ public sealed class LocalStore
         return path;
     }
     public IReadOnlyList<LibraryItem> List(bool cab) => Directory.EnumerateFiles(Folder(cab), cab ? "*.wav" : "*.nam")
-        .Select(p => new LibraryItem(Path.GetFileName(p), DisplayName(Path.GetFileNameWithoutExtension(p))))
+        .Select(p => new LibraryItem(Path.GetFileName(p), DisplayName(Path.GetFileNameWithoutExtension(p)), _factoryDetails.GetValueOrDefault(Path.GetFileName(p))))
         .OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
     private static string DisplayName(string name) => name.Length > 65 && name[64] == '-' ? name[65..] : name;
 
@@ -88,6 +89,20 @@ public sealed class LocalStore
         var target = Path.Combine(Folder(true), "GuitarDSP-Cab-Demo.wav");
         if (!File.Exists(target)) File.Copy(source, target);
     }
+    public void SeedFactory(string directory)
+    {
+        foreach (var entry in FactoryPack.Read(directory)) {
+            var name = entry.Sha256.ToLowerInvariant() + "-" + Path.GetFileName(entry.File);
+            var target = Path.Combine(Folder(entry.Kind == "ir"), name);
+            bool valid = false;
+            if (File.Exists(target)) {
+                using var current = File.OpenRead(target);
+                valid = Convert.ToHexString(SHA256.HashData(current)).Equals(entry.Sha256, StringComparison.OrdinalIgnoreCase);
+            }
+            if (!valid) File.Copy(FactoryPack.Resolve(directory, entry), target, true);
+            _factoryDetails[name] = $"{entry.Author} · {entry.License}\nTestado em {entry.TestedSampleRate} Hz\n{entry.Notes}\n{entry.SourceUrl}";
+        }
+    }
     public AppState Load()
     {
         var path = Path.Combine(Root, "state.json");
@@ -108,6 +123,7 @@ public sealed class LocalStore
     }
     public static void ValidateTone(Tone tone)
     {
+        tone.Effects?.Validate();
         if (!float.IsFinite(tone.GainDb) || !float.IsFinite(tone.MasterDb) || tone.GainDb is < -24 or > 36 || tone.MasterDb is < -60 or > 6)
             throw new InvalidDataException("Ganho do preset fora dos limites.");
     }

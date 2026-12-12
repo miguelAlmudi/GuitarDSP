@@ -1,7 +1,8 @@
 namespace GuitarDsp.Core.Audio;
 
 public sealed record AudioSettings(string InputId, string OutputId, int InputChannel, int RequestedFrames);
-public sealed record DspControls(float GainDb = 0, float MasterDb = -18, bool AmpBypass = false, bool CabBypass = false, bool Muted = false);
+public sealed record DspControls(float GainDb = 0, float MasterDb = -18, bool AmpBypass = false, bool CabBypass = false, bool Muted = false,
+    GuitarDsp.Core.Dsp.EffectSettings? Effects = null);
 public sealed record DeviceChoice(string Id, string Name, int Channels, int SampleRate)
 {
     public override string ToString() => $"{Name} · {SampleRate / 1000.0:0.#} kHz / {Channels} ch";

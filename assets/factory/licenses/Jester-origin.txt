@@ -1,0 +1,7 @@
+Jester Dyne Productions / Bastian Karschewski: cabinet impulse responses under CC0 1.0.
+Official packs: https://www.jester-dyne-productions.com/brutal-ir-pack/
+https://www.jester-dyne-productions.com/emerald-ir-pack/
+Audio mirror/preparation: Sean Snaider, BellyDSP, revision 6100f85509d9cb4f4e352b0f6551c9857bd09c85.
+Per-file provenance: https://github.com/SeanSnaider/BellyDSP/blob/6100f85509d9cb4f4e352b0f6551c9857bd09c85/content/manifest.json
+Only separately CC0-licensed WAV assets and CC0 license text are used. No BellyDSP program code is used.
+GuitarDSP preserves the downloaded WAV bytes; filenames are changed. SHA-256 and URLs are in ../manifest.json.

@@ -6,6 +6,7 @@ public sealed class DspChain : IDisposable
 {
     public const int BlockSize = 128;
     private readonly NativeModel? _amp, _cab;
+    private readonly StereoEffects _effects;
     private readonly float[] _driven = new float[BlockSize], _ampL = new float[BlockSize], _ampR = new float[BlockSize];
     private readonly float[] _cabL = new float[BlockSize], _cabR = new float[BlockSize];
     private readonly float _smooth;
@@ -16,6 +17,7 @@ public sealed class DspChain : IDisposable
 
     public DspChain(string? modelPath, string? irPath, int sampleRate, DspControls controls)
     {
+        _effects = new(sampleRate, controls.Effects ?? EffectSettings.Default);
         _smooth = 1 - MathF.Exp(-1f / (.01f * sampleRate));
         _fadeStep = 1f / (.02f * sampleRate);
         _gain = MathF.Pow(10, controls.GainDb / 20); _master = MathF.Pow(10, controls.MasterDb / 20);
@@ -42,9 +44,14 @@ public sealed class DspChain : IDisposable
         if (controls.AmpBypass) Array.Copy(_driven, _ampL, count);
         if (_cab != null) _cab.Process(_ampL, _cabL, _cabR, count);
         for (int n = 0; n < count; n++) {
+            left[n] = _cab == null || controls.CabBypass ? _ampL[n] : _cabL[n];
+            right[n] = _cab == null || controls.CabBypass ? _ampL[n] : _cabR[n];
+        }
+        _effects.Process(left, right, count, controls.Effects ?? EffectSettings.Default);
+        for (int n = 0; n < count; n++) {
             _master += _smooth * (targetMaster - _master); _fade = Math.Min(1, _fade + _fadeStep);
-            var l = (_cab == null || controls.CabBypass ? _ampL[n] : _cabL[n]) * _master * _fade;
-            var r = (_cab == null || controls.CabBypass ? _ampL[n] : _cabR[n]) * _master * _fade;
+            var l = left[n] * _master * _fade;
+            var r = right[n] * _master * _fade;
             if (!float.IsFinite(l) || !float.IsFinite(r)) throw new InvalidDataException("Modelo produziu áudio não finito.");
             if (Math.Abs(l) > .98f || Math.Abs(r) > .98f) Clipped++;
             left[n] = controls.Muted ? 0 : Math.Clamp(l, -.98f, .98f);

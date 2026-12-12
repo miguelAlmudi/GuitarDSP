@@ -19,7 +19,13 @@ public sealed class WasapiEngine : IAsyncDisposable
     private double _worstDsp;
     private string? _fatalError;
     public string? FatalError => Volatile.Read(ref _fatalError);
-    public void SetControls(DspControls value) => Volatile.Write(ref _controls, value);
+    public void SetControls(DspControls value)
+    {
+        value.Effects?.Validate();
+        if (!float.IsFinite(value.GainDb) || !float.IsFinite(value.MasterDb) || value.GainDb is < -24 or > 36 || value.MasterDb is < -60 or > 6)
+            throw new ArgumentOutOfRangeException(nameof(value));
+        Volatile.Write(ref _controls, value);
+    }
     public EngineStats GetStats() => new(Volatile.Read(ref _inputPeak), Volatile.Read(ref _outputPeak),
         Interlocked.Read(ref _underflows), Interlocked.Read(ref _dropped), Interlocked.Read(ref _discontinuities),
         Interlocked.Read(ref _clipped), Volatile.Read(ref _queued), Volatile.Read(ref _worstDsp));

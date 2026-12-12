@@ -10,10 +10,13 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        bool smoke = e.Args.Length == 2 && e.Args[0] == "--smoke-test";
+        if (smoke && string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GUITARDSP_DATA_DIR"))) { Shutdown(2); return; }
         var window = new MainWindow(); MainWindow = window; window.Show();
-        if (e.Args.Length == 2 && e.Args[0] == "--smoke-test") {
+        if (smoke) {
             window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => {
                 try {
+                    window.VerifyUiForSmoke();
                     window.UpdateLayout();
                     var content = (FrameworkElement)window.Content;
                     var bitmap = new RenderTargetBitmap((int)content.ActualWidth, (int)content.ActualHeight, 96, 96, PixelFormats.Pbgra32);
@@ -21,7 +24,7 @@ public partial class App : Application
                     var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap));
                     using var file = File.Create(Path.GetFullPath(e.Args[1])); encoder.Save(file);
                     window.Close();
-                } catch { Shutdown(1); }
+                } catch (Exception ex) { File.WriteAllText(Path.GetFullPath(e.Args[1]) + ".error.txt", ex.ToString()); Shutdown(1); }
             }));
         }
     }
