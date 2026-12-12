@@ -1,4 +1,18 @@
-# Áudio e noise gate — versão 0.5
+# Áudio e noise gate — versão 0.5.1
+
+## Cortes de áudio e Reserva do app (0.5.1)
+
+O seletor de frames continua sendo um **pedido ao driver**. Se mínimo e máximo forem 480 frames em 48 kHz, escolher 128 ou 256 não muda o período real de 10 ms. Ao iniciar, o app agora mostra os períodos efetivamente aceitos logo abaixo dos dispositivos.
+
+**Reserva do app** controla uma reserva adicional na fila, independente do driver: 0, 10, 20, 40 ou 80 ms. Padrão 10 ms. Pare o monitor para mudar. Para investigar cortes, tente 20 ms e compare a resposta ao tocar. Quanto maior a reserva, maior o atraso potencial. É um parâmetro da fila, **não uma medição de latência física**. Se o processamento não acompanhar o áudio de forma sustentada, aumentar a reserva apenas adia o esgotamento.
+
+O fallback de consulta periódica usa metade do período do dispositivo, limitado a 1–5 ms, e desconta o tempo de processamento desse intervalo, em vez de acrescentar uma espera completa depois da inferência. Enquanto o monitor roda, solicita resolução de timer de 1 ms com `timeBeginPeriod` e devolve a solicitação com `timeEndPeriod` ao parar. Isso pode aumentar o consumo de energia e não garante prazo de execução no Windows. Veja [a documentação da Microsoft](https://learn.microsoft.com/en-us/windows/win32/api/timeapi/nf-timeapi-timebeginperiod). Eventos WASAPI continuam sendo a forma principal de acordar a thread.
+
+O DSP agora prepara as amostras antes de adquirir o buffer de saída WASAPI, para entregá-lo prontamente. A API real `nam::activations::Activation::enable_lut("Tanh", -8, 8, 65537)` do NAM Core 0.6.2 cria uma tabela densa interpolada, inicializada uma única vez antes de carregar modelos. Não usa o `fast_tanh` mais grosseiro. A tabela introduz aproximação numérica; os resultados sintéticos foram comparados à DLL anterior, mas isso não comprova equivalência perceptual de todos os modelos. Modelos, pesos e arquivos importados não são modificados. Código upstream em `vendor/` permanece sem alterações.
+
+A thread de áudio habilita FTZ/DAZ para evitar custo de valores subnormais e restaura seu estado anterior ao sair. A ponte nativa passou para **ABI 2** e exige a DLL que acompanha esta versão. Não misture executáveis/DLLs de releases diferentes.
+
+O rodapé mostra **DSP médio**: tempo de parede gasto na cadeia dividido pela duração do áudio gerado; não é CPU total e não inclui conversão de taxa/I/O. O máximo por bloco também inclui eventuais interrupções do escalonador. São pistas de diagnóstico, não prova isolada da causa de um corte. Faltas/descartes crescentes são registrados junto à correção de relógios e contagem de frames de entrada/saída a cada 10 s no log local. Uma reserva maior não corrige clipping ou fechamento do gate.
 
 ## Tank-G USB em 44,1 kHz e fones em 48 kHz
 
@@ -28,7 +42,7 @@ O detector recebe a entrada dry **antes de Gain/Input**. A atenuação é aplica
 
 Foi reproduzido `Index was outside the bounds of the array (0x80131508)` no buffer circular do chorus. Um índice fracionário negativo, ao ser somado ao tamanho do buffer em precisão float, podia arredondar para um índice igual ao tamanho do array. Isso também acontecia com o chorus desligado, pois os históricos são mantidos ativos. O cálculo de posição e sua volta circular agora usam precisão double.
 
-Além disso, um atraso no sinal de evento WASAPI não encerra mais o monitor por si só: o trabalhador também consulta captura e espaço de reprodução a cada timeout de 1–10 ms, conforme os períodos reais. Um dispositivo invalidado/desconectado ainda pode encerrar a sessão; ausência real de progresso por 10 s gera uma mensagem específica. O app não tenta trocar de saída nem reconectar automaticamente.
+Além disso, um atraso no sinal de evento WASAPI não encerra mais o monitor por si só: o trabalhador também consulta captura e espaço de reprodução a cada timeout de 1–5 ms, conforme os períodos reais. Um dispositivo invalidado/desconectado ainda pode encerrar a sessão; ausência real de progresso por 10 s gera uma mensagem específica. O app não tenta trocar de saída nem reconectar automaticamente.
 
 Expanda **Diagnóstico do driver e biblioteca**. Erros completos e eventos de início/parada ficam em `%LOCALAPPDATA%\GuitarDSP\Logs\audio-AAAAMMDD.log` (ou na pasta indicada por `GUITARDSP_DATA_DIR`). Os logs contêm configurações de áudio e nomes dos arquivos de timbre, sem áudio gravado. Escrita ocorre na thread de controle, fora do processamento. Uma falha ao escrever o log não interrompe o monitor.
 

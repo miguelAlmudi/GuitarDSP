@@ -14,17 +14,22 @@ public sealed class AudioPipeline
     private readonly double _inputPerDsp;
     private readonly double _dspPerOutput;
     private readonly int _target;
+    private readonly int _dspRate;
+    private double _totalDspMs;
+    private long _processedFrames;
     private int _offset = DspChain.BlockSize;
     private double _correction, _filteredError;
     public bool Primed { get; private set; }
     public long Underflows { get; private set; }
     public double WorstDspMs { get; private set; }
     public double DriftPpm => _correction * 1e6;
+    public double DspLoadPercent => _processedFrames == 0 ? 0 : _totalDspMs * _dspRate / (_processedFrames * 10.0);
 
     public AudioPipeline(MonoQueue queue, DspChain chain, int inputRate, int dspRate, int outputRate,
         int targetInputFrames, DspControls controls)
     {
         _queue = queue; _chain = chain; _controls = controls;
+        _dspRate = dspRate;
         _inputPerDsp = (double)inputRate / dspRate; _dspPerOutput = (double)dspRate / outputRate;
         _target = Math.Max(128, targetInputFrames);
         _input = new(inputRate, dspRate, ReadCapture, adaptive: true);
@@ -65,7 +70,8 @@ public sealed class AudioPipeline
             for (int n = 0; n < _block.Length; n++) _input.Read(out _block[n], out _);
             long start = Stopwatch.GetTimestamp();
             _chain.Process(_block, _left, _right, _block.Length, _controls);
-            WorstDspMs = Math.Max(WorstDspMs, Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+            double elapsed = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            WorstDspMs = Math.Max(WorstDspMs, elapsed); _totalDspMs += elapsed; _processedFrames += _block.Length;
             _offset = 0;
         }
         left = _left[_offset]; right = _right[_offset++];

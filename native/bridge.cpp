@@ -1,5 +1,8 @@
 // GuitarDSP C ABI. All handles are owned and used by a single audio thread.
 #include <NAM/get_dsp.h>
+#include <NAM/activations.h>
+#include <immintrin.h>
+#include <mutex>
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -16,10 +19,23 @@ static void error(char* dst, int size, const char* message) noexcept {
     std::memcpy(dst, message, n); dst[n] = 0;
   }
 }
-API int gd_abi_version() noexcept { return 1; }
+API int gd_abi_version() noexcept { return 2; }
+// The audio worker restores its original floating-point mode on exit.
+API unsigned int gd_begin_audio_thread() noexcept {
+  const unsigned int previous = _mm_getcsr();
+  _mm_setcsr(previous | 0x8040u); // FTZ + DAZ; x64 baseline SSE2
+  return previous;
+}
+API void gd_end_audio_thread(unsigned int previous) noexcept { _mm_setcsr(previous); }
 API Model* gd_open(const wchar_t* path, double sampleRate, int maxBlock, int isCab,
                    char* err, int errSize) noexcept {
   try {
+    static std::once_flag activationSetup;
+    std::call_once(activationSetup, [] {
+      // Real NAM Core 0.6.2 API. A dense interpolated LUT avoids thousands of
+      // scalar libm calls per block. Do not replace Tanh with the coarse fast_tanh.
+      nam::activations::Activation::enable_lut("Tanh", -8.f, 8.f, 65537);
+    });
     if (!path || maxBlock < 1 || maxBlock > 4096) throw std::runtime_error("Invalid arguments");
     nam::DspLoadOptions options; options.prewarm = false;
     auto dsp = nam::get_dsp(std::filesystem::path(path), options);

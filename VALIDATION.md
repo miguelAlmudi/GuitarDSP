@@ -1,3 +1,59 @@
+# Validação da versão 0.5.1
+
+Data: **12 de dezembro de 2026**. **44 testes sem hardware**, **2 verificações de hardware** (enumeração e coexistência/reinício) e **1 ensaio de desempenho/comparação** aprovados, totalizando 47 verificações distintas, além do smoke WPF. Build Release: 0 avisos, 0 erros. Logs em `validation/v0.5.1-*.txt`. A DLL nativa mudou; modelos, IRs e dependências não mudaram.
+
+## Alterações para reduzir cortes
+
+* Ponte nativa usa `Activation::enable_lut` do NAM Core 0.6.2 com 65537 pontos em −8..8 para Tanh, inicializada antes dos modelos. FTZ/DAZ por thread, restaurado ao sair. **ABI 2**, DLL SHA-256 `d46229152e951e8458a5f61df1338adc6628074be8048cba2e07c87947213a38`. Compilada com o mesmo GCC 16.2/w64devkit 2.12 e baseline SSE2, sem exigir AVX. Fontes NAM/Eigen intactos.
+* A cadeia gera áudio antes de adquirir o buffer WASAPI. Consulta periódica limitada a metade do período (1–5 ms), descontando o tempo de processamento antes de esperar novamente. Resolução de timer de 1 ms solicitada somente durante a sessão e devolvida ao parar. O teste intermediário com espera relativa mostrou acúmulo no modo sem eventos; isso motivou a correção do agendamento.
+* Reserva adicional do app 0/10/20/40/80 ms, padrão 10. Independe do período do driver e aumenta o atraso. Simulação de atraso de captura de 20 ms: 612 frames faltantes sem reserva extra, **0 com reserva de 20 ms**. Não simula todos os tipos de pausa no processamento/driver.
+* Testados: restauração do estado de ponto flutuante, persistência/migração da reserva de áudio, regressões anteriores e UI WPF com mudança/salvamento da reserva. Os testes de FIR, gate, modelos/IRs, afinador e 18 minutos de áudio simulado com deriva continuam aprovados.
+
+## Desempenho e diferença numérica
+
+Sinal **sintético**, sem áudio de usuário: 110 + 330 Hz, cinco segundos por cenário, blocos de 128 em 48 kHz, Gain +12 dB, Master −18 dB e EQ não neutro. Antes e depois da mudança da DLL, neste computador. Máximos incluem interrupções do escalonador; os tempos variam com carga, frequência da CPU e modelo.
+
+| Cenário | Média anterior | Média nova | p99 novo | Maior diferença absoluta do sinal |
+|---|---:|---:|---:|---:|
+| Drive básico + IR | 0,1770 ms | 0,1761 ms | 0,4717 ms | 0 |
+| Marshall JCM2000 | 0,8281 ms | 0,5288 ms | 0,8146 ms | 0,00000082329 |
+| Marshall JCM2000 + IR Brutal Blend 6 | 0,8017 ms | 0,5586 ms | 0,9789 ms | 0,0000016894 |
+
+Marshall+IR usou aproximadamente **30% menos tempo médio por bloco** nesse ensaio. Erro RMS relativo de 0,0000011297 nesse cenário. A tabela aproxima Tanh: não é equivalência bit a bit nem avaliação perceptual/validação de todos os NAMs. Comparação usou referências sintéticas geradas localmente com a DLL 0.5, guardadas no diretório ignorado `artifacts/performance-reference`. Em outro checkout, `--perf-only` mede desempenho e só compara se as referências locais existirem; não cria uma referência anterior automaticamente.
+
+## Ensaio USB com o modelo da configuração relatada
+
+Entrada **USB-Audio em 44,1 kHz, canal 2**, saída **USB Audio Device em 48 kHz**, DSP 48 kHz. Marshall JCM2000 + IR Jester Brutal Blend 6, Gain +33 dB, gate desligado, EQ e efeitos ativos, afinador ativo, **saída do app em mudo**. Reserva extra de 20 ms. Segundo cliente capturando a mesma entrada e segundo player reproduzindo zeros, sem salvar áudio. Três reinícios de 30 s, total aproximado de 90 s:
+
+| Pedido | Eventos usados | Faltas | Descartes | Flags de descontinuidade | Maior bloco DSP | DSP médio |
+|---|---|---:|---:|---:|---:|---:|
+| 0 (mínimo) | Sim | 0 | 0 | 3 | 4,913 ms | 42,0% |
+| 128 | Não, para testar polling | 0 | 0 | 1 | 4,021 ms | 25,2% |
+| −1 (padrão) | Sim | 0 | 0 | 1 | 5,292 ms | 44,9% |
+
+Períodos reais 441/480 frames (**10 ms** em cada endpoint), buffers reais 970/1056 frames. O pedido de 128 foi limitado pelo driver a 441/480. Correção de relógios final de +215/−5/+78 ppm. Captura/reprodução secundárias funcionaram nos três ciclos. O teste agora falha se o ensaio com modelo pesado registrar frames faltantes ou descartados.
+
+**DSP médio** é tempo de parede na cadeia dividido pela duração do áudio gerado; não é CPU total, não inclui conversão/I/O e não é latência. O ensaio físico com Gain +33 e efeitos ativos tem sinal e condições diferentes do benchmark de senoides; não se deve comparar diretamente seus percentuais.
+
+**Limites:** as flags de descontinuidade do driver continuam existindo. Ausência de faltas/descartes internos não comprova ausência de estalos na saída física. Não houve audição de guitarra, medição de latência total, teste físico de horas ou gravação real no BandLab. O timer não garante prazo no Windows, especialmente com aplicativo minimizado/oculto. A reserva não corrige processamento sustentado insuficiente, clipping ou gate da própria pedaleira. A validação física desta correção cobriu a combinação USB relatada; resultados da direção inversa da 0.5 não foram reatribuídos à 0.5.1.
+
+Para repetir, após compilar, selecionando nomes que existam no computador:
+
+```powershell
+$env:GUITARDSP_TEST_INPUT = '2- USB-Audio'
+$env:GUITARDSP_TEST_OUTPUT = '3- USB Audio Device'
+$env:GUITARDSP_TEST_MODEL = 'Marshall JCM2000 crunch - Tim R.nam'
+$env:GUITARDSP_TEST_CHANNEL = '1' # índice zero = canal 2
+$env:GUITARDSP_TEST_SECONDS = '30'
+dotnet run --project tests/GuitarDsp.Tests -c Release --no-build -- . --audio-only --audio-smoke --devices
+# Medição de desempenho; não abre dispositivos:
+dotnet run --project tests/GuitarDsp.Tests -c Release --no-build -- . --perf-only
+```
+
+Relatórios históricos abaixo descrevem suas respectivas versões e DLLs.
+
+---
+
 # Validação da versão 0.5
 
 Data: **12 de dezembro de 2026**. Build Release com **0 avisos e 0 erros**. **41 testes sem hardware aprovados**, mais enumeração e coexistência WASAPI (**43 verificações distintas**, 0 falhas), além do smoke WPF. Logs: `validation/v0.5-build.txt`, `v0.5-tankg-44100-to-48000.txt`, `v0.5-48000-to-44100.txt`. A DLL NAM, os quatro modelos e os quatro IRs continuam os mesmos da 0.4.

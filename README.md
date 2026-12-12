@@ -1,10 +1,12 @@
-# GuitarDSP 0.5 — Windows x64
+# GuitarDSP 0.5.1 — Windows x64
 
 [Áudio 44,1/48 kHz e noise gate](AUDIO-GATE.md) · [Afinador e afinações](TUNER.md) · [Potenciômetros e controles do AMP](AMP-CONTROLS.md) · [Timbres e efeitos incluídos](TONES.md) · [Resultados dos testes](VALIDATION.md)
 
 ![Interface do GuitarDSP](GuitarDSP-interface.png)
 
 Monitor de guitarra independente: entrada física → detector dry do gate / conversão de taxa → Gain → AMP NAM/drive básico → EQ do app → Volume → CAB IR → atenuação do gate → Chorus → Delay → Reverb → Master → saída física. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
+
+A versão 0.5.1 reduz o custo de processamento dos NAMs com Tanh usando uma API real do NAM Core, acrescenta a **Reserva do app** (0/10/20/40/80 ms) e mostra o período efetivamente aceito pelo driver na tela principal. Comece em 10 ms; para investigar cortes, experimente 20 ms. A reserva aumenta o atraso e não altera o período WASAPI. A DLL foi atualizada para ABI 2: **extraia o pacote inteiro**, sem misturar arquivos de versões anteriores. Detalhes e resultados em [AUDIO-GATE.md](AUDIO-GATE.md) e [VALIDATION.md](VALIDATION.md).
 
 A versão 0.5 corrige a interrupção `Index was outside the bounds of the array` no buffer circular do chorus, permite entrada e saída com taxas diferentes (inclusive Tank-G USB em 44,1 kHz com saída em 48 kHz), acrescenta conversão automática com correção de relógios e noise gate com botão, Threshold e Release. O gate monitora o dry e atenua antes dos efeitos de tempo, preservando suas caudas. Eventos WASAPI atrasados têm consulta periódica de recuperação, e erros ficam registrados na pasta local de logs. Veja [AUDIO-GATE.md](AUDIO-GATE.md).
 
@@ -33,6 +35,8 @@ O app usa o **mix format real** de cada endpoint e eventos WASAPI em uma thread 
 Se a inicialização de baixa latência falhar, o app recria o cliente em **WASAPI compartilhado padrão**, mostra o motivo e usa o buffer padrão fornecido pelo Windows. Não abre modo exclusivo automaticamente. Escolher um período maior só ajuda quando o driver oferece essa opção. Se mínimo e máximo forem iguais, os valores da lista não reduzem a latência.
 
 Expanda **Diagnóstico do driver e biblioteca** para ver formatos, períodos aceitos, capacidade dos buffers e `StreamLatency` reportado. Esses valores **não são latência total medida**. A latência inclui conversores, driver, motor Windows, filas e processamento; o desempenho do AmpliTube não garante o mesmo resultado aqui, pois ele pode usar outro backend.
+
+O seletor **Reserva do app** muda a quantidade adicional de áudio mantida na fila, mesmo quando o driver fixa o período. Padrão 10 ms; presets antigos de áudio recebem esse padrão. Aumente para 20/40 ms se necessário e compare o atraso ao tocar. A reserva não consegue compensar processamento sustentado mais lento que o áudio nem pausas arbitrariamente longas do sistema.
 
 Contadores: `faltas` são frames substituídos por zero quando não havia entrada disponível; não incluem a espera inicial de preenchimento da fila. `descartes` indicam fila cheia (o áudio mais antigo é descartado para limitar atraso), `descontinuidades` vêm do driver e `clips` contam pares de amostras acima do limite de saída. `maior bloco DSP` é tempo de CPU observado por bloco, não latência de áudio. A fila permanece limitada. A conversão adaptativa compensa até ±2000 ppm de diferença entre relógios. Jitter, sobrecarga ou deriva fora dessa faixa ainda podem causar faltas/descartes. Eventos atrasados são atendidos por timeout periódico, sem parar o monitor apenas por falta de evento.
 
@@ -69,7 +73,7 @@ Na pasta do projeto:
 
 Se a política local bloquear scripts, use uma política apenas para o processo, conforme as regras da sua máquina: `powershell -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1 -SkipNative`. Não é necessário executar como administrador.
 
-Saída: `artifacts/GuitarDSP-win-x64/GuitarDSP.exe`. Solução `GuitarDSP.sln` também pode ser aberta no Visual Studio. Antes do primeiro build .NET, compile a DLL ou preserve `native/bin/x64/Release/GuitarDsp.Native.dll` fornecida. A ponte C exporta ABI 1, usa `float32`/cdecl e handles com destruição determinística via `SafeHandle`. Todos os componentes de áudio são x64.
+Saída: `artifacts/GuitarDSP-win-x64/GuitarDSP.exe`. Solução `GuitarDSP.sln` também pode ser aberta no Visual Studio. Antes do primeiro build .NET, compile a DLL ou preserve `native/bin/x64/Release/GuitarDsp.Native.dll` fornecida. A ponte C exporta ABI 2, usa `float32`/cdecl e handles com destruição determinística via `SafeHandle`. Todos os componentes de áudio são x64.
 
 Dependências fixadas: NAudio.Core/WASAPI **3.3.0** (NuGet), NAM Core **0.6.2** commit `c52bc01c510fefeb466b674a6f4441719f690177`, Eigen commit `bc3b39870ecb690a623a3f49149a358b95c5781d`. Ver [licenças e fontes](THIRD-PARTY-NOTICES.md). O comando de restore usa lockfiles. O build MSVC/CMake está fornecido, mas o binário entregue foi compilado e testado com MinGW-w64/GCC, pois a instalação local do Visual Studio estava incompleta.
 

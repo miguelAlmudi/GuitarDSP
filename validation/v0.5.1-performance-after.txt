@@ -1,0 +1,8 @@
+  drive-ir: avg 0,1761 ms, p95 0,3101, p99 0,4717, max 1,6264; DSP load 6,6%
+  Reference comparison drive-ir: max error 0; relative RMS error 0
+  marshall: avg 0,5288 ms, p95 0,7693, p99 0,8146, max 0,8886; DSP load 19,8%
+  Reference comparison marshall: max error 8,2329E-07; relative RMS error 3,0087E-06
+  marshall-ir: avg 0,5586 ms, p95 0,8740, p99 0,9789, max 1,2584; DSP load 20,9%
+  Reference comparison marshall-ir: max error 1,6894E-06; relative RMS error 1,1297E-06
+PASS Factory NAM/IR throughput and synthetic output comparison
+RESULT: 1 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\b514fd72b3cf4209addbd5e9187d63b7

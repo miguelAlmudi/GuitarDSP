@@ -27,6 +27,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(80) };
     private bool _loaded, _busy, _closing, _canClose, _dirty;
     private DateTime _lastSave = DateTime.UtcNow;
+    private DateTime _lastDiagnosticLog = DateTime.UtcNow;
     private bool _tunerActive;
     private double _tunerFrequency;
     private long _tunerTimestamp;
@@ -68,6 +69,8 @@ public partial class MainWindow : Window
         ChannelBox.SelectedIndex = Math.Clamp(_state.LastAudio?.InputChannel ?? 0, 0, Math.Max(0, ChannelBox.Items.Count - 1));
         if (!_loaded && _state.LastAudio != null)
             BufferBox.SelectedItem = BufferBox.Items.Cast<ComboBoxItem>().FirstOrDefault(x => int.Parse((string)x.Tag, CultureInfo.InvariantCulture) == _state.LastAudio.RequestedFrames) ?? BufferBox.Items[0];
+        if (!_loaded && _state.LastAudio != null)
+            SafetyBufferBox.SelectedItem = SafetyBufferBox.Items.Cast<ComboBoxItem>().FirstOrDefault(x => int.Parse((string)x.Tag, CultureInfo.InvariantCulture) == _state.LastAudio.SafetyBufferMs) ?? SafetyBufferBox.Items[1];
         if (InputBox.Items.Count == 0 || OutputBox.Items.Count == 0)
             StatusText.Text = "Nenhum dispositivo disponível. Conecte sua interface e clique em Atualizar.";
     }
@@ -101,7 +104,8 @@ public partial class MainWindow : Window
         new(GateEnabled.IsChecked == true, (float)GateThreshold.Value, (float)GateRelease.Value));
     private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
     private AudioSettings? CurrentAudio() => InputBox.SelectedItem is DeviceChoice i && OutputBox.SelectedItem is DeviceChoice o && ChannelBox.SelectedIndex >= 0
-        ? new(i.Id, o.Id, ChannelBox.SelectedIndex, int.Parse((string)((ComboBoxItem)BufferBox.SelectedItem).Tag, CultureInfo.InvariantCulture)) : null;
+        ? new(i.Id, o.Id, ChannelBox.SelectedIndex, int.Parse((string)((ComboBoxItem)BufferBox.SelectedItem).Tag, CultureInfo.InvariantCulture),
+            int.Parse((string)((ComboBoxItem)SafetyBufferBox.SelectedItem).Tag, CultureInfo.InvariantCulture)) : null;
     private void ApplyTone(Tone tone)
     {
         LocalStore.ValidateTone(tone);
@@ -139,18 +143,21 @@ public partial class MainWindow : Window
         try {
             var settings = CurrentAudio() ?? throw new InvalidOperationException("Selecione entrada, saída e canal.");
             var tone = CurrentTone(); Persist();
-            Log($"START input={(InputBox.SelectedItem as DeviceChoice)}; output={(OutputBox.SelectedItem as DeviceChoice)}; requested={settings.RequestedFrames}; model={tone.Model}; ir={tone.Ir}");
+            Log($"START input={(InputBox.SelectedItem as DeviceChoice)}; output={(OutputBox.SelectedItem as DeviceChoice)}; requested={settings.RequestedFrames}; reserve={settings.SafetyBufferMs}ms; model={tone.Model}; ir={tone.Ir}");
             StatusText.Text = "Preparando o motor e o driver…";
+            _lastDiagnosticLog = DateTime.UtcNow;
             _engine = new WasapiEngine();
             _engine.SetTunerEnabled(_tunerActive);
             var report = await _engine.StartAsync(settings, tone.Model == null ? null : _store.Resolve(tone.Model, false),
                 tone.Ir == null ? null : _store.Resolve(tone.Ir, true), MonitorControls());
             if (_closing) return;
-            StatusText.Text = $"● MONITOR ATIVO · {report.InputSampleRate} → DSP {report.SampleRate} → {report.OutputSampleRate} Hz · {report.ModelNote}";
+            StatusText.Text = $"● MONITOR ATIVO · {report.InputSampleRate} → DSP {report.SampleRate} → {report.OutputSampleRate} Hz · reserva {report.SafetyBufferMs} ms · {report.ModelNote}";
+            ActualBufferText.Text = $"Período real: entrada {report.Input.PeriodFrames} frames ({1000.0*report.Input.PeriodFrames/report.InputSampleRate:0.##} ms) · saída {report.Output.PeriodFrames} frames ({1000.0*report.Output.PeriodFrames/report.OutputSampleRate:0.##} ms) · reserva adicional do app {report.SafetyBufferMs} ms.";
             DiagnosticsText.Text = $"Biblioteca: {_store.Root}\nLogs: {Path.Combine(_store.Root, "Logs")}\n\nENTRADA\n{Describe(report.Input, report.InputSampleRate)}\n\nSAÍDA\n{Describe(report.Output, report.OutputSampleRate)}\n\nDSP: {report.SampleRate} Hz; conversão FIR automática e correção suave de relógios independentes.\n" +
                 "Período, capacidade e StreamLatency são dados do driver. Latência total não medida.\n" +
                 "Faltas/descartes crescentes indicam instabilidade. Eventos atrasados são atendidos por consulta periódica; não encerram o monitor sozinhos.";
             Log("READY " + DiagnosticsText.Text.Replace('\n', ' '));
+            DiagnosticsText.Text += $"\nReserva adicional do app: {report.SafetyBufferMs} ms (não é latência total medida).";
         } catch (Exception ex) { await StopMonitor(false); ShowError(ex); }
         finally { SetBusy(false); }
     }
@@ -163,7 +170,7 @@ public partial class MainWindow : Window
         if (engine != null) await engine.DisposeAsync();
         InputMeter.Value = OutputMeter.Value = 0; InputDb.Text = OutputDb.Text = "−∞ dBFS";
         GateStateText.Text = GateEnabled.IsChecked == true ? "PRONTO" : "BYPASS";
-        if (showStatus) { StatusText.Text = "Monitor parado pelo botão."; Log("STOP solicitado pelo botão; " + StatsText.Text); }
+        if (showStatus) { StatusText.Text = "Monitor parado pelo botão."; Log("STOP solicitado pelo botão; " + StatsText.Text + "; " + PerformanceText.Text); }
         SetBusy(false);
     }
     private void SetBusy(bool busy)
@@ -219,6 +226,11 @@ public partial class MainWindow : Window
             var stats = engine.GetStats();
             SetMeter(InputMeter, InputDb, stats.InputPeak); SetMeter(OutputMeter, OutputDb, stats.OutputPeak);
             StatsText.Text = $"Fila {stats.QueuedFrames} frames · faltas {stats.UnderflowFrames} · descartes {stats.DroppedFrames} · descontinuidades {stats.Discontinuities} · clips {stats.ClippedSamples} · maior bloco DSP {stats.WorstDspMs:0.00} ms";
+            PerformanceText.Text = $"DSP médio {stats.DspLoadPercent:0.0}% do tempo de áudio gerado (não é CPU total) · correção {stats.DriftPpm:0} ppm · frames IN {stats.CapturedFrames} / OUT {stats.RenderedFrames}";
+            if (stats.DspLoadPercent > 85) PerformanceText.Text += " · POUCA MARGEM DE PROCESSAMENTO";
+            if ((DateTime.UtcNow - _lastDiagnosticLog).TotalSeconds >= 10) {
+                Log("STATS " + StatsText.Text + "; " + PerformanceText.Text); _lastDiagnosticLog = DateTime.UtcNow;
+            }
             GateStateText.Text = GateEnabled.IsChecked != true ? "BYPASS" : stats.GateReductionDb > 20 ? "FECHADO" : stats.GateReductionDb > 1 ? "FECHANDO" : "ABERTO";
             GateReductionText.Text = $"{stats.GateReductionDb:0.0} dB de redução";
             if (engine.FatalError is { } error) {
@@ -350,6 +362,10 @@ public partial class MainWindow : Window
     {
         if (!_loaded) throw new InvalidOperationException("A biblioteca não foi carregada.");
         var original = CurrentTone();
+        if (CurrentAudio()?.SafetyBufferMs != 10) throw new InvalidOperationException("Reserva padrão inesperada.");
+        SafetyBufferBox.SelectedIndex = 2; Persist();
+        if (_store.Load().LastAudio?.SafetyBufferMs != 20) throw new InvalidOperationException("Reserva do app não foi persistida.");
+        SafetyBufferBox.SelectedIndex = 1;
         ModelBox.SelectedIndex = 0; AmpBypass.IsChecked = false; EqEnabledBox.IsChecked = true;
         if (!BrightKnob.IsEnabled || !SagKnob.IsEnabled || !BassKnob.IsEnabled || !AmpVolumeKnob.IsEnabled)
             throw new InvalidOperationException("Controles do Drive básico não foram habilitados.");
@@ -396,7 +412,7 @@ public partial class MainWindow : Window
         VerifyTunerUiForSmoke();
         SetTunerActive(false);
         GateEnabled.IsChecked = true; GateThreshold.Value = -55; GateRelease.Value = 150;
-        StatusText.Text = "Prévia da interface 0.5 · noise gate ativado · sem captura real";
+        StatusText.Text = "Prévia da interface 0.5.1 · reserva de áudio ajustável · sem captura real";
     }
     private void VerifyTunerUiForSmoke()
     {

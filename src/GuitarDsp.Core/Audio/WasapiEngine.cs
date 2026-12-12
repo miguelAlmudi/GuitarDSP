@@ -27,6 +27,8 @@ public sealed class WasapiEngine : IAsyncDisposable
     private float _gateReduction;
     private double _driftPpm;
     private long _timerPolls;
+    private double _dspLoad;
+    private long _capturedFrames, _renderedFrames;
     private readonly object _tunerSync = new();
     private LiveTuner? _tuner;
     private bool _tunerEnabled;
@@ -46,7 +48,8 @@ public sealed class WasapiEngine : IAsyncDisposable
     public EngineStats GetStats() => new(Volatile.Read(ref _inputPeak), Volatile.Read(ref _outputPeak),
         Interlocked.Read(ref _underflows), Interlocked.Read(ref _dropped), Interlocked.Read(ref _discontinuities),
         Interlocked.Read(ref _clipped), Volatile.Read(ref _queued), Volatile.Read(ref _worstDsp),
-        Volatile.Read(ref _gateReduction), Volatile.Read(ref _driftPpm), Interlocked.Read(ref _timerPolls));
+        Volatile.Read(ref _gateReduction), Volatile.Read(ref _driftPpm), Interlocked.Read(ref _timerPolls),
+        Volatile.Read(ref _dspLoad), Interlocked.Read(ref _capturedFrames), Interlocked.Read(ref _renderedFrames));
 
     public static IReadOnlyList<DeviceChoice> Devices(DataFlow flow)
     {
@@ -66,6 +69,7 @@ public sealed class WasapiEngine : IAsyncDisposable
     public Task<EngineReport> StartAsync(AudioSettings settings, string? model, string? ir, DspControls controls)
     {
         if (_thread != null) throw new InvalidOperationException("Create a new engine for each session.");
+        if (settings.SafetyBufferMs is < 0 or > 80) throw new ArgumentOutOfRangeException(nameof(settings), "Reserva do app deve estar entre 0 e 80 ms.");
         SetControls(controls);
         _thread = new Thread(() => Run(settings, model, ir)) { IsBackground = true, Name = "GuitarDSP WASAPI + DSP" };
         _thread.SetApartmentState(ApartmentState.MTA); _thread.Start();
@@ -75,7 +79,10 @@ public sealed class WasapiEngine : IAsyncDisposable
     private void Run(AudioSettings settings, string? model, string? ir)
     {
         IntPtr mmcss = IntPtr.Zero;
+        uint previousFloatMode = 0; bool floatModeChanged = false;
+        bool timerResolutionChanged = false;
         try {
+            previousFloatMode = NativeModel.BeginAudioThread(); floatModeChanged = true;
             using var enumerator = new MMDeviceEnumerator();
             using var inputDevice = enumerator.GetDevice(settings.InputId);
             using var outputDevice = enumerator.GetDevice(settings.OutputId);
@@ -100,24 +107,33 @@ public sealed class WasapiEngine : IAsyncDisposable
             lock (_tunerSync) { _tuner = tuner; tuner.SetEnabled(_tunerEnabled); }
             int target = Math.Max(input.Report.PeriodFrames,
                 (int)Math.Ceiling((double)output.Report.PeriodFrames * inFormat.SampleRate / outFormat.SampleRate))
-                + (int)Math.Ceiling(2.0 * DspChain.BlockSize * inFormat.SampleRate / dspRate) + 128;
+                + (int)Math.Ceiling(2.0 * DspChain.BlockSize * inFormat.SampleRate / dspRate) + 128
+                + (int)Math.Ceiling(settings.SafetyBufferMs * inFormat.SampleRate / 1000.0);
             var queue = new MonoQueue(Math.Max(4096, 8 * target));
             var pipeline = new AudioPipeline(queue, chain, inFormat.SampleRate, dspRate, outFormat.SampleRate, target, Volatile.Read(ref _controls));
+            var preparedLeft = new float[output.Client.BufferSize]; var preparedRight = new float[output.Client.BufferSize];
             var capture = input.Client.AudioCaptureClient; var render = output.Client.AudioRenderClient;
             var waits = _useEventWakeups ? new WaitHandle[] { _stop, captureEvent, renderEvent } : [_stop];
             mmcss = AvSetMmThreadCharacteristics("Pro Audio", out _);
+            timerResolutionChanged = TimeBeginPeriod(1) == 0;
             try {
                 input.Client.Start(); output.Client.Start();
-                _ready.TrySetResult(new(dspRate, input.Report, output.Report, chain.ModelNote, inFormat.SampleRate, outFormat.SampleRate));
+                _ready.TrySetResult(new(dspRate, input.Report, output.Report, chain.ModelNote, inFormat.SampleRate, outFormat.SampleRate, settings.SafetyBufferMs));
                 // Events are a wake-up hint, not proof of device health. Poll on a bounded
                 // timeout as well; silent capture packets still count as progress.
-                int pollMs = Math.Clamp((int)Math.Ceiling(1000.0 * Math.Min(
+                int pollMs = Math.Clamp((int)Math.Floor(500.0 * Math.Min(
                     (double)input.Report.PeriodFrames / inFormat.SampleRate,
-                    (double)output.Report.PeriodFrames / outFormat.SampleRate)), 1, 10);
+                    (double)output.Report.PeriodFrames / outFormat.SampleRate)), 1, 5);
                 long lastCapture = Stopwatch.GetTimestamp(), lastRender = lastCapture;
+                long lastService = lastCapture;
                 while (!_stop.WaitOne(0)) {
-                    var signaled = WaitHandle.WaitAny(waits, pollMs);
+                    // Processing time belongs to the service interval. Sleeping a full poll
+                    // period AFTER inference makes the timer-only path progressively late.
+                    double remainingMs = pollMs - Stopwatch.GetElapsedTime(lastService).TotalMilliseconds;
+                    int timeout = remainingMs <= 0 ? 0 : Math.Min(pollMs, (int)Math.Ceiling(remainingMs));
+                    var signaled = WaitHandle.WaitAny(waits, timeout);
                     if (signaled == 0) break;
+                    lastService = Stopwatch.GetTimestamp();
                     if (signaled == WaitHandle.WaitTimeout) _timerPolls++;
                     while (capture.GetNextPacketSize() > 0) {
                         var ptr = capture.GetBuffer(out var frames, out var flags);
@@ -134,16 +150,20 @@ public sealed class WasapiEngine : IAsyncDisposable
                                 _inputPeak = Math.Max(peak, _inputPeak * .9f);
                             }
                         } finally { capture.ReleaseBuffer(frames); }
+                        _capturedFrames += frames;
                         lastCapture = Stopwatch.GetTimestamp();
                     }
                     int available = output.Client.BufferSize - output.Client.CurrentPadding;
                     if (available > 0) {
+                        // Compute before acquiring the WASAPI buffer; hand the prepared frames
+                        // back promptly instead of holding the driver lease through NAM inference.
+                        pipeline.BeginRender(Volatile.Read(ref _controls), available);
+                        for (int offset = 0; offset < available; offset++) pipeline.Read(out preparedLeft[offset], out preparedRight[offset]);
                         using var lease = render.GetBufferLease(available, outFormat.BlockAlign);
                         var bytes = lease.Buffer; bytes.Clear();
-                        pipeline.BeginRender(Volatile.Read(ref _controls), available);
                         float peak = 0;
                         for (int offset = 0; offset < available; offset++) {
-                            pipeline.Read(out float left, out float right);
+                            float left = preparedLeft[offset], right = preparedRight[offset];
                             int at = offset * outFormat.BlockAlign;
                             // The FIR converter may overshoot a bounded input; protect the final endpoint too.
                             left = Math.Clamp(left, -.98f, .98f); right = Math.Clamp(right, -.98f, .98f);
@@ -152,11 +172,13 @@ public sealed class WasapiEngine : IAsyncDisposable
                             peak = Math.Max(peak, Math.Max(Math.Abs(left), Math.Abs(right)));
                         }
                         lease.Release(); _outputPeak = Math.Max(peak, _outputPeak * .9f);
+                        _renderedFrames += available;
                         lastRender = Stopwatch.GetTimestamp();
                     }
                     _dropped = queue.Dropped; _queued = queue.Count; _clipped = chain.Clipped;
                     _underflows = pipeline.Underflows; _worstDsp = pipeline.WorstDspMs;
                     _gateReduction = chain.GateReductionDb; _driftPpm = pipeline.DriftPpm;
+                    _dspLoad = pipeline.DspLoadPercent;
                     if (Stopwatch.GetElapsedTime(lastCapture).TotalSeconds > 10)
                         throw new IOException("Entrada sem entregar buffers por 10 s. Confira a conexão USB e reinicie o monitor.");
                     if (Stopwatch.GetElapsedTime(lastRender).TotalSeconds > 10)
@@ -173,6 +195,8 @@ public sealed class WasapiEngine : IAsyncDisposable
         } finally {
             lock (_tunerSync) { _tuner = null; }
             if (mmcss != IntPtr.Zero) AvRevertMmThreadCharacteristics(mmcss);
+            if (timerResolutionChanged) TimeEndPeriod(1);
+            if (floatModeChanged) NativeModel.EndAudioThread(previousFloatMode);
             _finished.TrySetResult();
         }
     }
@@ -185,6 +209,8 @@ public sealed class WasapiEngine : IAsyncDisposable
     }
 
     [DllImport("avrt.dll", CharSet = CharSet.Unicode)] private static extern IntPtr AvSetMmThreadCharacteristics(string taskName, out uint taskIndex);
+    [DllImport("winmm.dll", EntryPoint = "timeBeginPeriod")] private static extern uint TimeBeginPeriod(uint period);
+    [DllImport("winmm.dll", EntryPoint = "timeEndPeriod")] private static extern uint TimeEndPeriod(uint period);
     [DllImport("avrt.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool AvRevertMmThreadCharacteristics(IntPtr handle);
 
     private sealed class Endpoint : IDisposable

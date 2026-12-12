@@ -1,5 +1,7 @@
 # Componentes e licenças
 
+Na 0.5.1, a ponte usa a API `Activation::enable_lut` já presente no NAM Core 0.6.2 MIT para Tanh e configura FTZ/DAZ por thread. Não foram alterados fontes do NAM ou Eigen, arquivos `.nam` ou IRs. A nova DLL tem ABI 2; as demais dependências e licenças permanecem as mesmas.
+
 Na versão 0.5, o conversor de taxa FIR sinc/Blackman, sincronização de relógios, noise gate e seu botão WPF são implementações próprias MIT. Não há nova dependência nem código de efeitos Tank-G. As licenças dos modelos e IRs externos continuam separadas, conforme abaixo.
 
 O código próprio e o IR sintético de demonstração são MIT (LICENSE). Não foram usadas imagens, capturas de amplificadores ou marcas da Tank-G/AmpliTube. A inspiração é apenas a disposição simples de controles. Não há suporte a arquivos proprietários Tank-G.

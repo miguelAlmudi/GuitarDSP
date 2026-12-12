@@ -1,0 +1,1 @@
+UI smoke exit: 0; no capture; isolated data

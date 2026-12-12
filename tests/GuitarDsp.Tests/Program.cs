@@ -14,7 +14,8 @@ Directory.CreateDirectory(scratch);
 int passed = 0, failed = 0;
 void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
 void Near(float actual, double expected, double tolerance = 2e-5) => Check(Math.Abs(actual - expected) <= tolerance, $"{actual} != {expected}");
-void Test(string name, Action body, bool hardware = false) {
+void Test(string name, Action body, bool hardware = false, bool performance = false) {
+    if (args.Contains("--perf-only") && !performance) return;
     if (args.Contains("--audio-only") && !hardware) return;
     try { body(); passed++; Console.WriteLine("PASS " + name); }
     catch (Exception ex) { failed++; Console.WriteLine("FAIL " + name + ": " + ex); }
@@ -496,6 +497,39 @@ Test("Startup waits for an entire render buffer including converter lookahead", 
     for(int n=0;n<970;n++) pipeline.Read(out _,out _);
     Check(pipeline.Underflows==0,"Converter/block lookahead starved first buffer");
 });
+Test("Additional app reserve absorbs a delayed capture packet independently of driver periods", () => {
+    long Simulate(int reserveMs) {
+        var controls=new DspControls(Muted:true,AmpBypass:true,CabBypass:true);
+        using var chain=new DspChain(null,null,48000,controls);
+        int target=864+reserveMs*48; var q=new MonoQueue(target*8);
+        var pipeline=new AudioPipeline(q,chain,48000,48000,48000,target,controls);
+        int held=0;
+        for(int tick=0;tick<500;tick++) {
+            held+=480;
+            if(tick!=150 && tick!=151) {for(int n=0;n<held;n++) q.Push(.02f);held=0;}
+            pipeline.BeginRender(controls,480);
+            for(int n=0;n<480;n++)pipeline.Read(out _,out _);
+        }
+        Check(q.Dropped==0,"Test overflow");return pipeline.Underflows;
+    }
+    long low=Simulate(0),reserved=Simulate(20);
+    Console.WriteLine($"  20 ms capture scheduling delay: missing frames reserve 0 ms = {low}, reserve 20 ms = {reserved}");
+    Check(low>0 && reserved==0,"App reserve did not protect against scheduling jitter");
+});
+Test("Native audio floating-point mode is thread-local and restored", () => {
+    uint previous=NativeModel.BeginAudioThread();
+    try {uint active=NativeModel.BeginAudioThread();Check((active&0x8040)==0x8040,"FTZ/DAZ not enabled");}
+    finally{NativeModel.EndAudioThread(previous);}
+    uint restored=NativeModel.BeginAudioThread();NativeModel.EndAudioThread(restored);
+    Check(restored==previous,"Host floating-point state changed");
+});
+Test("Audio reserve persists and older configurations default to 10 ms", () => {
+    var store=new LocalStore(Path.Combine(scratch,"audio-reserve"));
+    var settings=new AudioSettings("input","output",1,256,20);
+    store.Save(new(){LastAudio=settings});Check(store.Load().LastAudio==settings,"Reserve persistence");
+    var old=JsonSerializer.Deserialize<AudioSettings>("{\"InputId\":\"i\",\"OutputId\":\"o\",\"InputChannel\":0,\"RequestedFrames\":-1}");
+    Check(old?.SafetyBufferMs==10,"Legacy audio reserve migration");
+});
 Test("Noise gate closes quiet hum, opens on notes, holds, releases and bypasses exactly", () => {
     var gate=new NoiseGate(48000); var settings=new NoiseGateSettings(true,-50,100);
     var dry=new float[128]; var l=new float[128]; var r=new float[128];
@@ -548,10 +582,12 @@ if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared ca
         var engine = new WasapiEngine(useEventWakeups: request != 128);
         engine.SetTunerEnabled(true);
         try {
-            var report = engine.StartAsync(new(input.Id, output.Id, 0, request),
-                Path.Combine(root, "vendor", "NeuralAmpModelerCore", "example_models", "lstm.nam"),
-                Path.Combine(root, "assets", "GuitarDSP-Cab-Demo.wav"), new(Muted: true,
-                    Gate: new(true), Effects: new(ChorusEnabled: true, DelayEnabled: true, ReverbEnabled: true),
+            string? heavyModel=Environment.GetEnvironmentVariable("GUITARDSP_TEST_MODEL");
+            int testChannel=int.TryParse(Environment.GetEnvironmentVariable("GUITARDSP_TEST_CHANNEL"),out var channel)?channel:0;
+            var report = engine.StartAsync(new(input.Id, output.Id, testChannel, request,20),
+                heavyModel==null?Path.Combine(root, "vendor", "NeuralAmpModelerCore", "example_models", "lstm.nam"):Path.Combine(root,"assets","factory","Models",heavyModel),
+                heavyModel==null?Path.Combine(root, "assets", "GuitarDSP-Cab-Demo.wav"):Path.Combine(root,"assets","factory","IRs","Jester Brutal 4x12 - Blend 6.wav"), new(Muted: true,GainDb:heavyModel==null?0:33,
+                    Gate: new(heavyModel==null), Effects: new(ChorusEnabled: true, DelayEnabled: true, ReverbEnabled: true),
                     Amp: new(BassDb: 3, MidDb: -2, TrebleDb: 2, PresenceDb: 1, DepthDb: 2, VolumeDb: -3)))
                 .WaitAsync(TimeSpan.FromSeconds(20)).GetAwaiter().GetResult();
             using var enumerator = new MMDeviceEnumerator();
@@ -570,10 +606,13 @@ if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared ca
                 Check(engine.FatalError == null, engine.FatalError ?? "engine");
                 var stats = engine.GetStats(); Check(stats.WorstDspMs > 0 && stats.OutputPeak == 0, "DSP running with zero output");
                 Check(Interlocked.Read(ref observedBytes) > 0, "Second capture received buffers");
+                if (heavyModel != null) Check(stats.DroppedFrames == 0 && stats.UnderflowFrames == 0,
+                    $"Heavy-model test lost frames: missing {stats.UnderflowFrames}, dropped {stats.DroppedFrames}");
                 Console.WriteLine($"  Request {request}: input {report.Input.Mode}, period {report.Input.PeriodFrames}, buffer {report.Input.BufferFrames}; output {report.Output.Mode}, period {report.Output.PeriodFrames}, buffer {report.Output.BufferFrames}");
                 Console.WriteLine($"  Fallback: IN {report.Input.FallbackReason ?? "none"}; OUT {report.Output.FallbackReason ?? "none"}");
                 Console.WriteLine($"  Rates: {report.InputSampleRate} -> DSP {report.SampleRate} -> {report.OutputSampleRate}; duration {seconds}s; events {request!=128}");
                 Console.WriteLine($"  Stats: underflow {stats.UnderflowFrames}, dropped {stats.DroppedFrames}, discontinuities {stats.Discontinuities}; secondary capture bytes {observedBytes}; timer polls {stats.TimerPolls}");
+                Console.WriteLine($"  Model {heavyModel??"LSTM fixture"}; channel {testChannel+1}; reserve {report.SafetyBufferMs} ms; DSP load {stats.DspLoadPercent:F1}%; worst block {stats.WorstDspMs:F3} ms; clock correction {stats.DriftPpm:F0} ppm; captured {stats.CapturedFrames}; rendered {stats.RenderedFrames}");
                 if(request==128) Check(stats.TimerPolls>0,"Timer-only fallback was not exercised");
             } finally {
                 player.DisposeAsync().AsTask().GetAwaiter().GetResult();
@@ -582,6 +621,37 @@ if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared ca
         } finally { engine.DisposeAsync().AsTask().GetAwaiter().GetResult(); }
     }
 }, hardware:true);
+if(args.Contains("--perf-only")) Test("Factory NAM/IR throughput and synthetic output comparison",()=>{
+    string referenceDir=Path.Combine(root,"artifacts","performance-reference"); Directory.CreateDirectory(referenceDir);
+    string model=Path.Combine(root,"assets","factory","Models","Marshall JCM2000 crunch - Tim R.nam");
+    string ir=Path.Combine(root,"assets","factory","IRs","Jester Brutal 4x12 - Blend 6.wav");
+    const int frames=48000*5,blocks=frames/128;
+    var signal=Enumerable.Range(0,frames).Select(n=>(float)(.04*Math.Sin(2*Math.PI*110*n/48000)+.01*Math.Sin(2*Math.PI*330*n/48000))).ToArray();
+    foreach(var scenario in new[]{("drive-ir",(string?)null,ir),("marshall",model,(string?)null),("marshall-ir",model,ir)}) {
+        var controls=new DspControls(GainDb:12,MasterDb:-18,Amp:new(BassDb:2.5f,MidDb:-2.5f,TrebleDb:3.5f,PresenceDb:1.5f,DepthDb:2.5f));
+        using var chain=new DspChain(scenario.Item2,scenario.Item3,48000,controls);
+        var x=new float[128];var l=new float[128];var r=new float[128];
+        for(int n=0;n<100;n++) chain.Process(x,l,r,128,controls);
+        var times=new double[blocks];var output=new float[blocks*256];
+        for(int b=0;b<blocks;b++) {
+            Array.Copy(signal,b*128,x,0,128);long started=System.Diagnostics.Stopwatch.GetTimestamp();
+            chain.Process(x,l,r,128,controls);times[b]=System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+            for(int n=0;n<128;n++){output[b*256+n*2]=l[n];output[b*256+n*2+1]=r[n];}
+        }
+        Check(output.All(float.IsFinite),"Nonfinite benchmark audio");
+        var sorted=times.Order().ToArray();
+        Console.WriteLine($"  {scenario.Item1}: avg {times.Average():F4} ms, p95 {sorted[(int)(blocks*.95)]:F4}, p99 {sorted[(int)(blocks*.99)]:F4}, max {times.Max():F4}; DSP load {times.Sum()/(blocks*128.0/48000*1000)*100:F1}%");
+        string file=Path.Combine(referenceDir,scenario.Item1+".bin");
+        if(args.Contains("--write-reference")) {using var writer=new BinaryWriter(File.Create(file));foreach(float v in output)writer.Write(v);}
+        else if(File.Exists(file)) {
+            using var reader=new BinaryReader(File.OpenRead(file));double worst=0,error=0,power=0;
+            foreach(float v in output){float reference=reader.ReadSingle();double difference=v-reference;worst=Math.Max(worst,Math.Abs(difference));error+=difference*difference;power+=reference*reference;}
+            double relative=Math.Sqrt(error/Math.Max(power,1e-30));
+            Console.WriteLine($"  Reference comparison {scenario.Item1}: max error {worst:G5}; relative RMS error {relative:G5}");
+            Check(worst<.0002 && relative<.001,"Optimization changed synthetic output beyond tolerance");
+        }
+    }
+},performance:true);
 Console.WriteLine($"RESULT: {passed} passed, {failed} failed. Fixtures: {scratch}");
 return failed == 0 ? 0 : 1;
 
