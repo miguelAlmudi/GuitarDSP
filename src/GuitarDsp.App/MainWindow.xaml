@@ -1,9 +1,10 @@
 <Window x:Class="GuitarDsp.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:GuitarDsp.App.Controls"
- Title="GuitarDSP 0.3 · Wet Monitor" Width="1160" Height="980" MinWidth="1000" MinHeight="700" Background="#141619" Foreground="#F1F0ED" FontFamily="Segoe UI" FontSize="14" Loaded="OnLoaded" Closing="OnClosing">
+ Title="GuitarDSP 0.4 · Wet Monitor" Width="1160" Height="980" MinWidth="1000" MinHeight="700" Background="#141619" Foreground="#F1F0ED" FontFamily="Segoe UI" FontSize="14" Loaded="OnLoaded" Closing="OnClosing">
  <ScrollViewer VerticalScrollBarVisibility="Auto" Background="#141619">
  <StackPanel Margin="30,24">
   <DockPanel Margin="0,0,0,22">
    <Button x:Name="StartButton" DockPanel.Dock="Right" Content="INICIAR MONITOR" Click="ToggleMonitor" Background="#EFB35B" Foreground="#16191D" FontWeight="Bold" MinWidth="205"/>
+   <Button x:Name="TunerToggleButton" DockPanel.Dock="Right" Content="AFINADOR" Click="ToggleTuner" Margin="0,0,12,0" MinWidth="150"/>
    <StackPanel><TextBlock FontSize="29" FontWeight="Bold" Text="GUITAR DSP"/><TextBlock Text="WET MONITOR   /   AMP → CAB → CHORUS → DELAY → REVERB" Foreground="#EFB35B" FontSize="11" Margin="1,4,0,0"/></StackPanel>
   </DockPanel>
   <TextBlock x:Name="StatusText" Text="Pronto para conectar." Foreground="#EFB35B" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,16"/>
@@ -18,6 +19,25 @@
      <StackPanel Grid.Column="6"><TextBlock Style="{StaticResource Label}" Text="PERÍODO SOLICITADO"/><ComboBox x:Name="BufferBox" SelectedIndex="0"><ComboBoxItem Content="Mínimo do driver" Tag="0"/><ComboBoxItem Content="Padrão do driver" Tag="-1"/><ComboBoxItem Content="64 frames" Tag="64"/><ComboBoxItem Content="128 frames" Tag="128"/><ComboBoxItem Content="256 frames" Tag="256"/><ComboBoxItem Content="512 frames" Tag="512"/></ComboBox></StackPanel>
     </Grid>
     <TextBlock Text="BandLab: mesma entrada física, monitor da pista desligado. A backing track continua saindo pelo Windows." Foreground="#A4ACB5" FontSize="12" Margin="0,13,0,0" TextWrapping="Wrap"/>
+   </StackPanel>
+  </Border>
+  <Border x:Name="TunerPanel" Style="{StaticResource Card}" Visibility="Collapsed" Margin="0,0,0,16" Padding="22,16">
+   <StackPanel>
+    <DockPanel Margin="0,0,0,12"><CheckBox x:Name="TunerMuteBox" DockPanel.Dock="Right" Content="Afinar em silêncio" IsChecked="True" Checked="TunerMuteChanged" Unchecked="TunerMuteChanged"/><TextBlock Text="AFINADOR · ENTRADA LIMPA" Foreground="#76D0A4" FontWeight="Bold" VerticalAlignment="Center"/></DockPanel>
+    <Grid>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="230"/><ColumnDefinition Width="16"/><ColumnDefinition Width="120"/></Grid.ColumnDefinitions>
+     <StackPanel><TextBlock Style="{StaticResource Label}" Text="AFINAÇÃO"/><ComboBox x:Name="TuningBox" SelectionChanged="TuningChanged"/></StackPanel>
+     <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource Label}" Text="CORDA / ALVO"/><ComboBox x:Name="TunerStringBox" SelectionChanged="TunerTargetChanged"/></StackPanel>
+     <StackPanel Grid.Column="4"><TextBlock Style="{StaticResource Label}" Text="REFERÊNCIA A4"/><ComboBox x:Name="TunerA4Box" SelectionChanged="TunerReferenceChanged"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding StringFormat={}{0} Hz}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox></StackPanel>
+    </Grid>
+    <TextBlock x:Name="TunerStringsText" FontSize="12" Foreground="#9EAAB5" Margin="0,10,0,8"/>
+    <Grid>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition Width="*"/><ColumnDefinition Width="210"/></Grid.ColumnDefinitions>
+     <StackPanel><TextBlock x:Name="TunerNoteText" Text="—" FontSize="44" FontWeight="Bold" Foreground="#76D0A4"/><TextBlock x:Name="TunerFrequencyText" Text="— Hz" FontSize="12" Foreground="#A4ACB5"/></StackPanel>
+     <StackPanel Grid.Column="1"><controls:TunerMeter x:Name="TunerNeedle"/><TextBlock x:Name="TunerTargetText" Text="Toque uma corda por vez" HorizontalAlignment="Center" Foreground="#A4ACB5" FontSize="12"/></StackPanel>
+     <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center"><TextBlock x:Name="TunerCentsText" Text="— cents" FontSize="25" FontWeight="SemiBold"/><TextBlock x:Name="TunerDirectionText" Text="Aguardando sinal" Foreground="#A4ACB5" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap"/></StackPanel>
+    </Grid>
+    <TextBlock x:Name="TunerHintText" Text="Inicie o monitor e toque uma corda solta. Escolha a corda manualmente ao mudar bastante a afinação." Foreground="#91A096" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"/>
    </StackPanel>
   </Border>
   <Border BorderBrush="#666A55" BorderThickness="1" CornerRadius="10" Padding="22,18" Margin="0,0,0,16">

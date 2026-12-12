@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using GuitarDsp.Core.Dsp;
+using GuitarDsp.Core.Tuning;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 
@@ -18,6 +19,12 @@ public sealed class WasapiEngine : IAsyncDisposable
     private int _queued;
     private double _worstDsp;
     private string? _fatalError;
+    private readonly object _tunerSync = new();
+    private LiveTuner? _tuner;
+    private bool _tunerEnabled;
+    public void SetTunerEnabled(bool enabled) { lock (_tunerSync) { _tunerEnabled = enabled; _tuner?.SetEnabled(enabled); } }
+    public TunerReading? GetTunerReading() => Volatile.Read(ref _tuner)?.Reading;
+    public string? TunerError => Volatile.Read(ref _tuner)?.Error;
     public string? FatalError => Volatile.Read(ref _fatalError);
     public void SetControls(DspControls value)
     {
@@ -74,6 +81,8 @@ public sealed class WasapiEngine : IAsyncDisposable
             if (outFormat.Channels > 8) throw new NotSupportedException("Este MVP suporta saída de até 8 canais; usa L/R nos dois primeiros.");
             var decoder = new SampleCodec(inFormat); var encoder = new SampleCodec(outFormat);
             using var chain = new DspChain(model, ir, inFormat.SampleRate, Volatile.Read(ref _controls));
+            using var tuner = new LiveTuner(inFormat.SampleRate);
+            lock (_tunerSync) { _tuner = tuner; tuner.SetEnabled(_tunerEnabled); }
             var queue = new MonoQueue(Math.Max(2048, 4 * Math.Max(input.Client.BufferSize, output.Client.BufferSize)));
             var block = new float[DspChain.BlockSize]; var left = new float[block.Length]; var right = new float[block.Length];
             var capture = input.Client.AudioCaptureClient; var render = output.Client.AudioRenderClient;
@@ -96,7 +105,7 @@ public sealed class WasapiEngine : IAsyncDisposable
                                 float peak = 0;
                                 for (int n = 0; n < frames; n++) {
                                     var v = silent ? 0 : decoder.Read(bytes.Slice(n * inFormat.BlockAlign + settings.InputChannel * decoder.Bytes, decoder.Bytes));
-                                    peak = Math.Max(peak, Math.Abs(v)); queue.Push(v);
+                                    peak = Math.Max(peak, Math.Abs(v)); queue.Push(v); tuner.Push(v);
                                 }
                                 _inputPeak = Math.Max(peak, _inputPeak * .9f);
                             }
@@ -132,6 +141,7 @@ public sealed class WasapiEngine : IAsyncDisposable
             Volatile.Write(ref _fatalError, $"{ex.Message} (0x{ex.HResult:X8})");
             _ready.TrySetException(ex);
         } finally {
+            lock (_tunerSync) { _tuner = null; }
             if (mmcss != IntPtr.Zero) AvRevertMmThreadCharacteristics(mmcss);
             _finished.TrySetResult();
         }

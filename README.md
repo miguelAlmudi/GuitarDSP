@@ -1,10 +1,12 @@
-# GuitarDSP 0.3 — Windows x64
+# GuitarDSP 0.4 — Windows x64
 
-[Potenciômetros e controles do AMP](AMP-CONTROLS.md) · [Timbres e efeitos incluídos](TONES.md) · [Resultados dos testes](VALIDATION.md)
+[Afinador e afinações](TUNER.md) · [Potenciômetros e controles do AMP](AMP-CONTROLS.md) · [Timbres e efeitos incluídos](TONES.md) · [Resultados dos testes](VALIDATION.md)
 
 ![Interface do GuitarDSP](GuitarDSP-interface.png)
 
 Monitor de guitarra independente: entrada física → Gain → AMP NAM/drive básico → EQ do app → Volume → CAB IR → Chorus → Delay → Reverb → Master → saída física. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
+
+A versão 0.4 inclui afinador monofônico no sinal dry, com nota/oitava, frequência, cents, direção de ajuste e 16 opções: Padrão, Drop D/C#/C/B/A, Eb/D/C standard, Double Drop D, DADGAD, Open G/D, sete cordas B/Drop A e cromático. Clique **AFINADOR**, escolha o alvo e inicie o monitor. **Afinar em silêncio** silencia temporariamente só o monitor do app e restaura o Mudo anterior ao fechar. Para grandes mudanças de afinação, selecione a corda manualmente. Ajuste as cordas nas tarraxas; o app não faz transposição automática.
 
 A versão 0.3 acrescenta potenciômetros para Gain/Input, Bass, Mid, Treble, Presence, Depth, Bright, Sag, Volume e Master. Os controles são habilitados conforme a implementação: Bright/Sag somente no Drive básico; NAMs têm captura fixa com EQ/níveis adicionais do app, sem alegar os knobs originais do equipamento. Controles de AMP/EQ ficam apagados durante o bypass. Presets antigos recebem ajustes neutros. Arraste, use roda/setas ou dê duplo clique para restaurar o padrão.
 

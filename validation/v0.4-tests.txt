@@ -1,0 +1,56 @@
+PASS Driver periods respect minimum, maximum and fundamental
+PASS Sample codecs PCM16/24/32 + float32 and non-finite input
+PASS Bounded queue drops oldest and never grows indefinitely
+PASS Native CAB short FIR / stereo matches reference convolution
+PASS Native partitioned FFT IR matches direct oracle across blocks
+PASS IR sample-rate adaptation produces finite reproducible output
+PASS Real NAM LSTM, WaveNet A1 and A2 load and process
+PASS NAM rate mismatch / invalid models rejected with managed error
+PASS Independent AMP/CAB bypass, gain/master, output guard
+PASS Library hash import, duplicate detection, Unicode and preset persistence
+PASS Malformed WAV and oversized IR rejected during import
+  Factory verified: Fender Twin clean - Tim R
+  Factory verified: Vox AC15 Top Boost - Phillipe P
+  Factory verified: Marshall JCM2000 crunch - Tim R
+  Factory verified: 5150 high gain - Helga B
+  Factory verified: Jester Brutal 4x12 - Patch 1
+  Factory verified: Jester Brutal 4x12 - Patch 2
+  Factory verified: Jester Brutal 4x12 - Blend 6
+  Factory verified: Jester Emerald 4x12 - Patch 1
+PASS Factory pack: hashes, native compatibility, stereo IRs and idempotent menus
+PASS FX off preserves stereo dry samples exactly, with zero block delay
+PASS Delay echoes occur at selected time with geometric feedback
+PASS Chorus has immediate dry signal and modulated stereo wet signal
+PASS Room reverb has a finite decaying diffuse tail at 44.1/48/96 kHz
+PASS FX output is invariant across partial block sizes
+PASS Realtime FX processing allocates no managed memory after warmup
+PASS FX preset persistence, legacy v0.1 migration and invalid controls
+PASS Amp EQ neutral and bypass preserve samples
+PASS Bass/Mid/Treble/Presence/Depth match independent sine/RMS expectations
+PASS EQ changes are partition-independent, bounded and allocate no hot-path memory
+PASS Builtin Bright and Sag act on audio and neutral drive is backwards compatible
+PASS NAM ignores unsupported Bright/Sag; bypass ignores amp EQ and volume
+PASS Control capabilities and preset migration are explicit and persisted
+PASS Tuning catalogue: standard, drops, open and seven-string targets
+PASS Tuner cents, manual string, calibration and octave handling
+  Worst pure-sine pitch error: 1,477 cents (synthetic, not hardware accuracy)
+PASS Pitch detector covers all open strings and cents offsets at decimated rates
+PASS Pitch detector handles guitar-like harmonics, decay and DC offset
+PASS Pitch detector rejects silence, DC, weak input and aperiodic noise
+PASS Live dry tuner decimates capture rates and requires fresh data on re-enable
+PASS Capture tap and repeated pitch analysis allocate no hot-path memory
+PASS Tuner preferences persist separately from old timbre presets
+  Capture: 4 endpoints
+  Microfone (3- USB Audio Device) · 48 kHz / 1 ch
+  Microfone (2- USB-Audio) · 44,1 kHz / 2 ch
+  Microfone (Realtek High Definition Audio) · 48 kHz / 2 ch
+  Microfone (Steam Streaming Microphone) · 44,1 kHz / 1 ch
+  Render: 6 endpoints
+  Alto-falantes (Realtek High Definition Audio) · 48 kHz / 2 ch
+  Alto-falantes (Steam Streaming Speakers) · 48 kHz / 2 ch
+  3 - T27C310 (AMD High Definition Audio Device) · 48 kHz / 2 ch
+  Alto-falantes (3- USB Audio Device) · 48 kHz / 2 ch
+  Alto-falantes (2- USB-Audio) · 44,1 kHz / 2 ch
+  Alto-falantes (Steam Streaming Microphone) · 48 kHz / 2 ch
+PASS WASAPI endpoint enumeration (no streams started)
+RESULT: 34 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\411eac59a6b042369027f02a19b96928

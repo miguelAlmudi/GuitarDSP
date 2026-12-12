@@ -11,6 +11,9 @@ using System.Windows.Automation.Provider;
 using GuitarDsp.Core.Audio;
 using GuitarDsp.Core.Dsp;
 using GuitarDsp.Core.Storage;
+using GuitarDsp.Core.Tuning;
+using System.Diagnostics;
+using System.Windows.Media;
 using Microsoft.Win32;
 using NAudio.CoreAudioApi;
 
@@ -24,6 +27,10 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(80) };
     private bool _loaded, _busy, _closing, _canClose, _dirty;
     private DateTime _lastSave = DateTime.UtcNow;
+    private bool _tunerActive;
+    private double _tunerFrequency;
+    private long _tunerTimestamp;
+    private sealed record StringChoice(int Index, string Text) { public override string ToString() => Text; }
 
     public MainWindow() { InitializeComponent(); _timer.Tick += Tick; }
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -34,6 +41,11 @@ public partial class MainWindow : Window
             _store.SeedCab(Path.Combine(AppContext.BaseDirectory, "assets", "GuitarDSP-Cab-Demo.wav"));
             _store.SeedFactory(Path.Combine(AppContext.BaseDirectory, "assets", "factory"));
             _state = _store.Load();
+            var tuner = _state.Tuner ?? new TunerPreferences();
+            TuningBox.ItemsSource = TuningCatalog.All;
+            TunerA4Box.ItemsSource = Enumerable.Range(430,21).ToArray();
+            TuningBox.SelectedItem = TuningCatalog.Get(tuner.TuningId);
+            TunerA4Box.SelectedItem = tuner.ReferenceA4; TunerMuteBox.IsChecked = tuner.MuteWhileTuning;
             if (firstRun) _state.LastTone = new(Ir: "GuitarDSP-Cab-Demo.wav");
             ReloadDevices(); ReloadLibrary(); ReloadPresets();
             try { ApplyTone(_state.LastTone); } catch (Exception ex) { ShowError(ex); }
@@ -126,8 +138,9 @@ public partial class MainWindow : Window
             var tone = CurrentTone(); Persist();
             StatusText.Text = "Preparando o motor e o driver…";
             _engine = new WasapiEngine();
+            _engine.SetTunerEnabled(_tunerActive);
             var report = await _engine.StartAsync(settings, tone.Model == null ? null : _store.Resolve(tone.Model, false),
-                tone.Ir == null ? null : _store.Resolve(tone.Ir, true), tone.Controls);
+                tone.Ir == null ? null : _store.Resolve(tone.Ir, true), MonitorControls());
             if (_closing) return;
             StatusText.Text = $"● MONITOR ATIVO · {report.SampleRate} Hz · {report.ModelNote}";
             DiagnosticsText.Text = $"Biblioteca: {_store.Root}\n\nENTRADA\n{Describe(report.Input, report.SampleRate)}\n\nSAÍDA\n{Describe(report.Output, report.SampleRate)}\n\n" +
@@ -153,6 +166,7 @@ public partial class MainWindow : Window
         AudioPanel.IsEnabled = RefreshButton.IsEnabled = ModelBox.IsEnabled = IrBox.IsEnabled =
             ImportModelButton.IsEnabled = ImportIrButton.IsEnabled = LoadPresetButton.IsEnabled = editing;
         StartButton.IsEnabled = !busy && !_closing;
+        TunerToggleButton.IsEnabled = TunerPanel.IsEnabled = !busy && !_closing;
         SavePresetButton.IsEnabled = DeletePresetButton.IsEnabled = !busy;
         GainSlider.IsEnabled = MasterSlider.IsEnabled = AmpBypass.IsEnabled = CabBypass.IsEnabled = MuteBox.IsEnabled = !busy;
         EffectsPanel.IsEnabled = !busy;
@@ -180,7 +194,7 @@ public partial class MainWindow : Window
     private void UpdateControls()
     {
         if (!_loaded) return;
-        UpdateLabels(); _engine?.SetControls(CurrentTone().Controls); _dirty = true;
+        UpdateLabels(); _engine?.SetControls(MonitorControls()); _dirty = true;
     }
     private void LibraryChanged(object sender, SelectionChangedEventArgs e) { if (_loaded) { UpdateLabels(); _dirty = true; } }
     private void ResetAmpTone(object sender, RoutedEventArgs e)
@@ -197,6 +211,7 @@ public partial class MainWindow : Window
             StatsText.Text = $"Fila {stats.QueuedFrames} frames · faltas {stats.UnderflowFrames} · descartes {stats.DroppedFrames} · descontinuidades {stats.Discontinuities} · clips {stats.ClippedSamples} · maior bloco DSP {stats.WorstDspMs:0.00} ms";
             if (engine.FatalError is { } error) { await StopMonitor(false); StatusText.Text = "Monitor interrompido: " + error; }
         }
+        UpdateTunerReading();
         if (_dirty && (DateTime.UtcNow - _lastSave).TotalSeconds > 1) Perform(Persist);
     }
     private static void SetMeter(ProgressBar bar, TextBlock text, float value)
@@ -241,11 +256,78 @@ public partial class MainWindow : Window
     });
     private void Persist()
     {
+        _state.Tuner = CurrentTunerPreferences();
         _state.LastTone = CurrentTone(); _state.LastAudio = CurrentAudio(); _store.Save(_state);
         _dirty = false; _lastSave = DateTime.UtcNow;
     }
     private void Perform(Action action) { try { action(); } catch (Exception ex) { _dirty = false; ShowError(ex); } }
     private void ShowError(Exception ex) { StatusText.Text = "Erro: " + ex.Message; }
+    private TunerPreferences CurrentTunerPreferences() => new((TuningBox.SelectedItem as TuningPreset)?.Id ?? "standard",
+        TunerA4Box.SelectedItem is int hz ? hz : 440, TunerMuteBox.IsChecked == true);
+    private DspControls MonitorControls() => TunerMonitorControls(CurrentTone().Controls, _tunerActive, TunerMuteBox.IsChecked == true);
+    internal static DspControls TunerMonitorControls(DspControls controls, bool active, bool silent) => controls with { Muted = controls.Muted || active && silent };
+    private void ToggleTuner(object sender, RoutedEventArgs e) => SetTunerActive(!_tunerActive);
+    private void SetTunerActive(bool enabled)
+    {
+        _tunerActive = enabled; TunerPanel.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+        _engine?.SetTunerEnabled(enabled); UpdateTunerMode(); ClearTuner("Aguardando sinal");
+    }
+    private void UpdateTunerMode()
+    {
+        TunerToggleButton.Content = !_tunerActive ? "AFINADOR" : TunerMuteBox.IsChecked == true ? "AFINADOR · MUDO" : "AFINADOR ATIVO";
+        TunerToggleButton.Background = new SolidColorBrush(_tunerActive ? Color.FromRgb(44,91,68) : Color.FromRgb(51,57,64));
+        if (_loaded) { _engine?.SetControls(MonitorControls()); _dirty = true; }
+    }
+    private void TuningChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (TunerStringBox == null || TuningBox.SelectedItem is not TuningPreset tuning) return;
+        TunerStringBox.ItemsSource = new[] {new StringChoice(-1, "Auto · corda mais próxima")}.Concat(tuning.Notes.Select((m,n) =>
+            new StringChoice(n, $"{tuning.Notes.Count-n}ª corda · {TuningMath.NoteName(m,tuning.PreferFlats)}"))).ToArray();
+        TunerStringBox.SelectedIndex = 0; TunerStringBox.IsEnabled = tuning.Notes.Count != 0;
+        TunerStringsText.Text = tuning.Notes.Count == 0 ? "Cromático: qualquer nota dentro da faixa detectada" : "Mais grave → mais aguda:  " +
+            string.Join("   ",tuning.Notes.Select((m,n) => $"{tuning.Notes.Count-n}: {TuningMath.NoteName(m,tuning.PreferFlats)}"));
+        if (_loaded) { _dirty = true; ClearTuner("Toque uma corda solta"); }
+    }
+    private void TunerTargetChanged(object sender, SelectionChangedEventArgs e) { if (_loaded) ClearTuner("Toque a corda escolhida"); }
+    private void TunerReferenceChanged(object sender, SelectionChangedEventArgs e) { if (_loaded) { _dirty = true; ClearTuner("Referência alterada"); } }
+    private void TunerMuteChanged(object sender, RoutedEventArgs e) { if (_loaded) UpdateTunerMode(); }
+    private void ClearTuner(string hint)
+    {
+        _tunerFrequency = 0; _tunerTimestamp = 0;
+        TunerNoteText.Text = "—"; TunerFrequencyText.Text = "— Hz"; TunerCentsText.Text = "— cents";
+        TunerDirectionText.Text = hint; TunerTargetText.Text = "Toque uma corda por vez"; TunerNeedle.Cents = double.NaN;
+        TunerNoteText.Foreground = TunerCentsText.Foreground = new SolidColorBrush(Color.FromRgb(164,172,181));
+    }
+    private void UpdateTunerReading()
+    {
+        if (!_tunerActive) return;
+        if (_engine == null) { ClearTuner("Inicie o monitor"); return; }
+        if (_engine.TunerError is { } error) { ClearTuner("Afinador: " + error); return; }
+        var reading = _engine.GetTunerReading();
+        if (reading == null || Stopwatch.GetElapsedTime(reading.Timestamp).TotalMilliseconds > 500 || !reading.Pitch.HasPitch) { ClearTuner("Aguardando sinal estável"); return; }
+        if (reading.Timestamp == _tunerTimestamp) return;
+        _tunerTimestamp = reading.Timestamp; double frequency = reading.Pitch.Frequency;
+        if (_tunerFrequency == 0 || Math.Abs(1200 * Math.Log2(frequency/_tunerFrequency)) > 70) _tunerFrequency = frequency;
+        else _tunerFrequency += .4 * (frequency-_tunerFrequency);
+        DisplayTunerPitch(_tunerFrequency);
+    }
+    private void DisplayTunerPitch(double frequency)
+    {
+        var tuning = TuningBox.SelectedItem as TuningPreset ?? TuningCatalog.Get("standard");
+        int index = (TunerStringBox.SelectedItem as StringChoice)?.Index ?? -1;
+        int a4 = CurrentTunerPreferences().ReferenceA4;
+        var target = TuningMath.Target(frequency, tuning, index, a4);
+        TunerNoteText.Text = TuningMath.NoteName((int)Math.Round(TuningMath.Midi(frequency,a4)),tuning.PreferFlats);
+        TunerFrequencyText.Text = $"{frequency:0.00} Hz"; TunerNeedle.Cents = target.Cents;
+        TunerCentsText.Text = $"{target.Cents:+0.0;-0.0;0.0} cents";
+        TunerTargetText.Text = (target.StringNumber == 0 ? "Alvo: " : $"{target.StringNumber}ª corda · alvo: ") +
+            $"{TuningMath.NoteName(target.Midi,tuning.PreferFlats)} · {target.Frequency:0.00} Hz";
+        bool tuned = Math.Abs(target.Cents) <= 3;
+        var color = new SolidColorBrush(tuned ? Color.FromRgb(118,208,164) : Color.FromRgb(239,179,91));
+        TunerNoteText.Foreground = TunerCentsText.Foreground = color;
+        TunerDirectionText.Text = tuned ? "✓ AFINADA" : target.Cents < 0 ? "↑ Aperte a corda" : "↓ Afrouxe a corda";
+        if (Math.Abs(Math.Abs(target.Cents)-1200) < 25) TunerDirectionText.Text = "Confira a oitava / harmônico";
+    }
     internal void VerifyUiForSmoke()
     {
         if (!_loaded) throw new InvalidOperationException("A biblioteca não foi carregada.");
@@ -291,7 +373,50 @@ public partial class MainWindow : Window
             throw new InvalidOperationException("O preset de efeitos não foi preservado pela interface.");
         ApplyTone(original);
         _state.Presets.RemoveAll(p => p.Name == "UI smoke test"); ReloadPresets(); Persist();
-        StatusText.Text = "Pronto · potenciômetros, habilitação por modelo e presets verificados";
+        VerifyTunerUiForSmoke();
+    }
+    private void VerifyTunerUiForSmoke()
+    {
+        var originalTone = CurrentTone(); var preferences = CurrentTunerPreferences();
+        foreach (bool muted in new[]{false,true}) foreach (bool active in new[]{false,true}) foreach (bool silent in new[]{false,true}) {
+            var raw = new DspControls(Muted:muted); var effective = TunerMonitorControls(raw,active,silent);
+            if (effective.Muted != (muted || active && silent) || raw.Muted != muted)
+                throw new InvalidOperationException("Mute temporário do afinador não preservou o Mudo original.");
+        }
+        foreach (var tuning in TuningCatalog.All) {
+            TuningBox.SelectedItem = tuning;
+            if (TunerStringBox.Items.Count != tuning.Notes.Count + 1 || TunerStringBox.IsEnabled != (tuning.Notes.Count > 0))
+                throw new InvalidOperationException("Seleção das cordas falhou: " + tuning.Name);
+        }
+        TuningBox.SelectedItem = TuningCatalog.Get("drop-c"); TunerStringBox.SelectedIndex = 1;
+        TunerA4Box.SelectedItem = 442; TunerMuteBox.IsChecked = true; SetTunerActive(true);
+        if (!MonitorControls().Muted || CurrentTone().Muted != originalTone.Muted || TunerPanel.Visibility != Visibility.Visible)
+            throw new InvalidOperationException("Afinar em silêncio alterou o timbre persistido.");
+        double target = TuningMath.Frequency(36,442);
+        DisplayTunerPitch(target*Math.Pow(2,12/1200.0));
+        if (Math.Abs(TunerNeedle.Cents-12)>1e-6 || !TunerDirectionText.Text.Contains("Afrouxe")) throw new InvalidOperationException("Indicador agudo incorreto.");
+        DisplayTunerPitch(target*Math.Pow(2,-12/1200.0));
+        if (!TunerDirectionText.Text.Contains("Aperte")) throw new InvalidOperationException("Indicador grave incorreto.");
+        DisplayTunerPitch(target);
+        if (!TunerDirectionText.Text.Contains("AFINADA") || TunerNoteText.Text!="C2") throw new InvalidOperationException("Indicador de afinação incorreto.");
+        DisplayTunerPitch(target*2);
+        if (TunerDirectionText.Text.Contains("AFINADA")) throw new InvalidOperationException("Oitava errada foi mostrada como afinada.");
+        Persist();
+        if (_store.Load().Tuner != new TunerPreferences("drop-c",442,true) || _store.Load().LastTone.Muted!=originalTone.Muted)
+            throw new InvalidOperationException("Preferências do afinador não foram preservadas separadamente.");
+        SetTunerActive(false);
+        if (MonitorControls().Muted!=originalTone.Muted) throw new InvalidOperationException("Mute não foi restaurado ao fechar o afinador.");
+        TuningBox.SelectedItem = TuningCatalog.Get(preferences.TuningId); TunerA4Box.SelectedItem = preferences.ReferenceA4;
+        TunerMuteBox.IsChecked = preferences.MuteWhileTuning; Persist();
+        // Preview is explicitly synthetic and only reachable through --smoke-test.
+        TuningBox.SelectedItem = TuningCatalog.Get("drop-c"); TunerStringBox.SelectedIndex = 1; TunerA4Box.SelectedItem = 440;
+        SetTunerActive(true);
+        var detector = new PitchDetector(12000); double hz = TuningMath.Frequency(36)*Math.Pow(2,1/1200.0);
+        var signal = Enumerable.Range(0,PitchDetector.FrameSize).Select(n=>(float)(.2*Math.Sin(2*Math.PI*hz*n/12000))).ToArray();
+        var pitch = detector.Analyze(signal); if (!pitch.HasPitch) throw new InvalidOperationException("Sinal de teste não detectado.");
+        DisplayTunerPitch(pitch.Frequency);
+        StatusText.Text = "Prévia do afinador · C2 sintético de teste, sem captura real";
+        TunerHintText.Text = "Exemplo visual com sinal sintético. No uso normal, inicie o monitor e toque uma corda por vez.";
     }
     private async void OnClosing(object? sender, CancelEventArgs e)
     {

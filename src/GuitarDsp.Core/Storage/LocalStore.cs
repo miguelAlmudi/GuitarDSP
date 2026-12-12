@@ -3,6 +3,7 @@ using System.Text.Json;
 using GuitarDsp.Core.Audio;
 using GuitarDsp.Core.Dsp;
 using NAudio.Wave;
+using GuitarDsp.Core.Tuning;
 
 namespace GuitarDsp.Core.Storage;
 
@@ -26,6 +27,7 @@ public sealed class AppState
     public Tone LastTone { get; set; } = new();
     public AudioSettings? LastAudio { get; set; }
     public List<Preset> Presets { get; set; } = [];
+    public TunerPreferences? Tuner { get; set; }
 }
 
 public sealed class LocalStore
@@ -113,6 +115,7 @@ public sealed class LocalStore
                 state.Presets.Any(p => p == null || p.Tone == null || string.IsNullOrWhiteSpace(p.Name)))
                 throw new InvalidDataException("Formato de estado inválido.");
             ValidateTone(state.LastTone);
+            state.Tuner?.Validate();
             foreach (var p in state.Presets) ValidateTone(p.Tone);
             return state;
         } catch (Exception ex) when (ex is JsonException or InvalidDataException) {
@@ -130,6 +133,7 @@ public sealed class LocalStore
     }
     public void Save(AppState state)
     {
+        state.Tuner?.Validate();
         ValidateTone(state.LastTone);
         foreach (var p in state.Presets) ValidateTone(p.Tone);
         var path = Path.Combine(Root, "state.json"); var tmp = path + ".tmp";

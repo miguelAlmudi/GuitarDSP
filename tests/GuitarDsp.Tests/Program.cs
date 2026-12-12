@@ -5,6 +5,7 @@ using GuitarDsp.Core.Dsp;
 using GuitarDsp.Core.Storage;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
+using GuitarDsp.Core.Tuning;
 
 var root = args.FirstOrDefault(a => !a.StartsWith("--")) ?? Directory.GetCurrentDirectory();
 root = Path.GetFullPath(root);
@@ -325,6 +326,97 @@ Test("Control capabilities and preset migration are explicit and persisted", () 
     Check(store.Load().LastTone.Amp == null && store.Load().LastTone.GainDb == 4, "Legacy presets keep gain and default to neutral EQ");
     Throws(() => new AmpSettings(PresenceDb: float.NaN).Validate()); Throws(() => new AmpSettings(BassDb: 99).Validate());
 });
+Test("Tuning catalogue: standard, drops, open and seven-string targets", () => {
+    Check(TuningCatalog.Get("standard").Notes.SequenceEqual(new[]{40,45,50,55,59,64}), "Standard strings");
+    Check(TuningCatalog.Get("drop-d").Notes.SequenceEqual(new[]{38,45,50,55,59,64}), "Drop D strings");
+    Check(TuningCatalog.Get("drop-c").Notes.SequenceEqual(new[]{36,43,48,53,57,62}), "Drop C strings");
+    Check(TuningCatalog.Get("seven-drop-a").Notes.SequenceEqual(new[]{33,40,45,50,55,59,64}), "Drop A seven strings");
+    Check(TuningCatalog.All.Count == 16 && TuningCatalog.All.Select(t=>t.Id).Distinct().Count() == 16, "Unique selectable tunings");
+    Check(Math.Abs(TuningMath.Frequency(40)-82.406889) < .00001 && Math.Abs(TuningMath.Frequency(36)-65.406391) < .00001, "Reference frequencies");
+    Check(TuningMath.NoteName(39,true) == "Eb2" && TuningMath.NoteName(64) == "E4", "Octave labels");
+});
+Test("Tuner cents, manual string, calibration and octave handling", () => {
+    var standard = TuningCatalog.Get("standard");
+    var high = TuningMath.Target(TuningMath.Frequency(40)*Math.Pow(2,17/1200.0), standard);
+    Check(high.StringNumber == 6 && Math.Abs(high.Cents-17) < 1e-6, "Positive cents");
+    var low = TuningMath.Target(TuningMath.Frequency(36)*Math.Pow(2,-23/1200.0), TuningCatalog.Get("drop-c"), 0);
+    Check(low.Midi == 36 && Math.Abs(low.Cents+23) < 1e-6, "Manual target and negative cents");
+    var octave = TuningMath.Target(TuningMath.Frequency(52), standard, 0);
+    Check(Math.Abs(octave.Cents-1200) < 1e-6, "Wrong octave is not in tune");
+    var calibrated = TuningMath.Target(TuningMath.Frequency(40,442), standard, 0, 442);
+    Check(Math.Abs(calibrated.Cents) < 1e-6, "A4 calibration");
+    var chromatic = TuningMath.Target(440,TuningCatalog.Get("chromatic")); Check(chromatic.Midi == 69 && chromatic.StringNumber == 0,"Chromatic mode");
+    Throws(()=>TuningMath.Target(0,standard)); Throws(()=>new TunerPreferences(ReferenceA4:451).Validate());
+});
+float[] TunerSignal(double frequency, double rate, double amplitude = .2, double phase = .3)
+{
+    return Enumerable.Range(0,PitchDetector.FrameSize).Select(n=>(float)(amplitude*Math.Sin(2*Math.PI*frequency*n/rate+phase))).ToArray();
+}
+Test("Pitch detector covers all open strings and cents offsets at decimated rates", () => {
+    double worst = 0;
+    foreach (double rate in new[]{8000.0,11025.0,12000.0}) {
+        var detector = new PitchDetector(rate);
+        foreach (int midi in TuningCatalog.All.SelectMany(t=>t.Notes).Distinct()) foreach (int cents in new[]{-19,0,17}) {
+            double hz = TuningMath.Frequency(midi)*Math.Pow(2,cents/1200.0);
+            var estimate = detector.Analyze(TunerSignal(hz,rate));
+            Check(estimate.HasPitch, $"No pitch for MIDI {midi} at {rate}");
+            double error = Math.Abs(1200*Math.Log2(estimate.Frequency/hz)); worst = Math.Max(worst,error);
+            Check(error < 3, $"Pitch error {error:0.000} cents, MIDI {midi}, rate {rate}");
+        }
+    }
+    Console.WriteLine($"  Worst pure-sine pitch error: {worst:0.000} cents (synthetic, not hardware accuracy)");
+});
+Test("Pitch detector handles guitar-like harmonics, decay and DC offset", () => {
+    var detector = new PitchDetector(12000);
+    foreach (int midi in new[]{33,36,38,40,45,50,55,59,64}) {
+        double hz = TuningMath.Frequency(midi);
+        var signal = Enumerable.Range(0,PitchDetector.FrameSize).Select(n=> {
+            double phase = 2*Math.PI*hz*n/12000;
+            return (float)(.15 + Math.Exp(-n/12000.0*.8)*(.2*Math.Sin(phase)+.1*Math.Sin(2*phase+.2)+.04*Math.Sin(3*phase+.5)));
+        }).ToArray();
+        var result = detector.Analyze(signal);
+        Check(result.HasPitch && Math.Abs(1200*Math.Log2(result.Frequency/hz)) < 4, "Harmonic pitch for MIDI " + midi);
+    }
+});
+Test("Pitch detector rejects silence, DC, weak input and aperiodic noise", () => {
+    var detector = new PitchDetector(12000);
+    Check(!detector.Analyze(new float[2048]).HasPitch,"Silence");
+    Check(!detector.Analyze(Enumerable.Repeat(.2f,2048).ToArray()).HasPitch,"DC");
+    Check(!detector.Analyze(TunerSignal(110,12000,.00001)).HasPitch,"Noise floor");
+    var noise = new Random(734); var data = Enumerable.Range(0,2048).Select(_=>(float)(noise.NextDouble()*.2-.1)).ToArray();
+    Check(!detector.Analyze(data).HasPitch,"Noise"); data[0]=float.NaN;
+    Check(!detector.Analyze(data).HasPitch,"Invalid sample");
+});
+Test("Live dry tuner decimates capture rates and requires fresh data on re-enable", () => {
+    foreach (int rate in new[]{44100,48000,96000}) {
+        using var live = new LiveTuner(rate); live.SetEnabled(true); double hz = TuningMath.Frequency(36);
+        for(int n=0;n<rate/2;n++) live.Push((float)(.2*Math.Sin(2*Math.PI*hz*n/rate)));
+        Check(SpinWait.SpinUntil(()=>live.Reading?.Pitch.HasPitch==true,TimeSpan.FromSeconds(4)),"Live tuner timeout");
+        Check(Math.Abs(1200*Math.Log2(live.Reading!.Pitch.Frequency/hz))<4,"Decimation pitch error");
+        live.SetEnabled(false); Check(live.Reading==null,"Disabled tuner clears note");
+        live.SetEnabled(true); for(int n=0;n<500;n++) live.Push(.1f);
+        Thread.Sleep(30); Check(live.Reading==null,"Old frames must not reappear");
+        Check(live.Error==null,"Analysis worker exception");
+    }
+});
+Test("Capture tap and repeated pitch analysis allocate no hot-path memory", () => {
+    using var live = new LiveTuner(48000); live.SetEnabled(true);
+    for(int n=0;n<10000;n++) live.Push(.1f);
+    long start = GC.GetAllocatedBytesForCurrentThread();
+    for(int n=0;n<100000;n++) live.Push(.1f);
+    Check(GC.GetAllocatedBytesForCurrentThread()==start,"Capture tap allocated");
+    var detector = new PitchDetector(12000); var signal = TunerSignal(110,12000); detector.Analyze(signal);
+    start=GC.GetAllocatedBytesForCurrentThread(); for(int n=0;n<30;n++) detector.Analyze(signal);
+    Check(GC.GetAllocatedBytesForCurrentThread()==start,"Pitch analysis allocated");
+});
+Test("Tuner preferences persist separately from old timbre presets", () => {
+    var store = new LocalStore(Path.Combine(scratch,"tuner-preferences")); var prefs = new TunerPreferences("drop-c",442,true);
+    var tone = new Tone(GainDb:3,MasterDb:-20,Muted:false);
+    store.Save(new(){LastTone=tone,Tuner=prefs,Presets=[new("Existing",tone)]});
+    var restored=store.Load(); Check(restored.Tuner==prefs && restored.LastTone==tone && !restored.Presets[0].Tone.Muted,"Tuner must not bake temporary mute into tone");
+    File.WriteAllText(Path.Combine(store.Root,"state.json"),"{\"Version\":1,\"LastTone\":{\"GainDb\":3,\"MasterDb\":-20},\"Presets\":[]}");
+    Check(store.Load().Tuner==null && store.Load().LastTone.GainDb==3,"Legacy config");
+});
 if (args.Contains("--devices")) Test("WASAPI endpoint enumeration (no streams started)", () => {
     foreach (var flow in new[] { DataFlow.Capture, DataFlow.Render }) {
         var devices = WasapiEngine.Devices(flow); Console.WriteLine($"  {flow}: {devices.Count} endpoints");
@@ -339,6 +431,7 @@ if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared ca
     Console.WriteLine($"  Muted streams: {input.Name} -> {output.Name}");
     foreach (int request in new[] { 0, 128, -1 }) {
         var engine = new WasapiEngine();
+        engine.SetTunerEnabled(true);
         try {
             var report = engine.StartAsync(new(input.Id, output.Id, 0, request),
                 Path.Combine(root, "vendor", "NeuralAmpModelerCore", "example_models", "lstm.nam"),

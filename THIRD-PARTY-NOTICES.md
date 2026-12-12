@@ -19,3 +19,5 @@ Modelos NAM e IRs importados mantêm as licenças de seus autores. Este projeto 
 * Chorus, delay e reverb desta versão são implementações próprias de algoritmos DSP comuns; não incluem plugins VST nem copiam efeitos proprietários. Marcas nos nomes dos modelos apenas identificam a captura descrita pelo contribuidor; não implicam vínculo ou endosso.
 
 Na versão 0.3, o EQ do app (equações usuais de biquads, implementação própria), Bright/Sag do Drive básico e o controle WPF de potenciômetro também são código próprio sob MIT. Nenhum desenho, textura, circuito ou componente de controle de um amplificador comercial foi copiado. Os modelos NAM e IRs continuam com suas licenças separadas acima.
+
+Na versão 0.4, o afinador, catálogo de notas e o medidor WPF também são código próprio sob MIT. A detecção usa uma implementação própria do método YIN, descrito por Alain de Cheveigné e Hideki Kawahara, JASA 111(4), 2002, DOI 10.1121/1.1458024. Não foi incorporado código de implementações externas nem áudio de referência de terceiros.

@@ -1,4 +1,27 @@
-# Validação da versão 0.3
+# Validação da versão 0.4
+
+Data: **12 de dezembro de 2026**. Build Release com **0 avisos e 0 erros**. Mesma DLL NAM e mesmos oito arquivos de timbres. Logs em `validation/v0.4-tests.txt` e `validation/v0.4-audio-smoke.txt`. Validações anteriores preservadas abaixo.
+
+## Afinador
+
+* **35 testes aprovados, 0 falhas** na execução com enumeração e smoke de áudio; inclui os 25 testes anteriores sem hardware e oito novos testes de afinação/análise, mais enumeração e coexistência WASAPI.
+* Catálogo de 16 opções verificado: alvos E padrão/Drop D/Drop C/sete cordas, nomes com oitava e frequências conhecidas E2/C2. Cálculo de cents positivos/negativos, alvo manual, calibração A4 e oitava errada de +1200 cents verificados.
+* Detector exercitado com todas as notas abertas distintas do catálogo em 8000/11025/12000 Hz de análise, com offsets −19/0/+17 cents. Pior erro de senoide nesse conjunto: **1,477 cents**. Isso não mede precisão com guitarra real ou conversor físico.
+* Sinais sintéticos com harmônicos, decaimento e offset DC detectados; silêncio, DC puro, sinal abaixo do piso e ruído aperiódico do ensaio recusados.
+* Captura simulada em 44,1/48/96 kHz passou pelo filtro/decimador e trabalhador real de análise. Desligar/ligar exigiu uma janela nova; notas antigas foram invalidadas por geração.
+* `Push` da captura e análise repetida alocaram 0 bytes gerenciados na thread medida após aquecimento. Publicação dos resultados ocorre na thread separada. Nenhuma cópia de janela ou cálculo de pitch acontece na thread de áudio.
+* Preferências de afinador salvas separadamente do Tone; JSON anterior sem Tuner continuou válido e preservou os ganhos. Teste WPF conferiu todas as opções/cordas, calibração, direções apertar/afrouxar, centro verde, detecção de oitava errada e todas as combinações do mute temporário/normal. Fechar o painel restaurou o Mudo anterior. Perfil usado: `GUITARDSP_DATA_DIR` temporário.
+* Janela renderizada/fechada com código 0. O PNG contém um C2 sintético explicitamente identificado; não é uma captura de detecção de guitarra física.
+
+## WASAPI com análise ativa
+
+Três ciclos com afinador ativo, NAM/IR/EQ/efeitos e saída zerada, junto de capturador/reprodutor secundários. USB 48 kHz: período aceito 480 frames, capacidade 1056 frames IN/OUT, sem fallback. Faltas 1536/1536/1536 frames, descartes 0/0/0, descontinuidades 3/1/1; os contadores incluem abertura/agendamento. Bytes do capturador secundário: 291840/288000/288000. Não foi salvo áudio.
+
+Sem novo ensaio de guitarra real, estabilidade longa, medição física de precisão/frequência, round-trip ou gravação específica no BandLab. Detecção monofônica, faixa pretendida 45–1000 Hz, sujeita a harmônicos dominantes e ruído. O indicador de ±3 cents é relativo à estimativa, não uma garantia de calibração.
+
+---
+
+## Histórico da versão 0.3
 
 Data: **12 de dezembro de 2026**. Build Release com **0 avisos e 0 erros**. Mesma DLL NAM da versão 0.1/0.2. Logs desta versão em `validation/v0.3-tests.txt` e `validation/v0.3-audio-smoke.txt`.
 
