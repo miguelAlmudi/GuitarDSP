@@ -22,6 +22,7 @@ public sealed class WasapiEngine : IAsyncDisposable
     public void SetControls(DspControls value)
     {
         value.Effects?.Validate();
+        value.Amp?.Validate();
         if (!float.IsFinite(value.GainDb) || !float.IsFinite(value.MasterDb) || value.GainDb is < -24 or > 36 || value.MasterDb is < -60 or > 6)
             throw new ArgumentOutOfRangeException(nameof(value));
         Volatile.Write(ref _controls, value);

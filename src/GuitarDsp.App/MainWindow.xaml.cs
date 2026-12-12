@@ -4,6 +4,10 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using System.Windows.Input;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using GuitarDsp.Core.Audio;
 using GuitarDsp.Core.Dsp;
 using GuitarDsp.Core.Storage;
@@ -79,7 +83,9 @@ public partial class MainWindow : Window
         (float)GainSlider.Value, (float)MasterSlider.Value, AmpBypass.IsChecked == true, CabBypass.IsChecked == true, MuteBox.IsChecked == true,
         new(ChorusEnabled.IsChecked == true, (float)ChorusRate.Value, (float)ChorusDepth.Value, (float)ChorusMix.Value / 100,
             DelayEnabled.IsChecked == true, (float)DelayTime.Value, (float)DelayFeedback.Value / 100, (float)DelayMix.Value / 100,
-            ReverbEnabled.IsChecked == true, (float)ReverbDecay.Value, (float)ReverbMix.Value / 100));
+            ReverbEnabled.IsChecked == true, (float)ReverbDecay.Value, (float)ReverbMix.Value / 100),
+        new(EqEnabledBox.IsChecked == true, (float)BassKnob.Value, (float)MidKnob.Value, (float)TrebleKnob.Value,
+            (float)PresenceKnob.Value, (float)DepthKnob.Value, (float)AmpVolumeKnob.Value, (float)BrightKnob.Value, (float)SagKnob.Value));
     private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
     private AudioSettings? CurrentAudio() => InputBox.SelectedItem is DeviceChoice i && OutputBox.SelectedItem is DeviceChoice o && ChannelBox.SelectedIndex >= 0
         ? new(i.Id, o.Id, ChannelBox.SelectedIndex, int.Parse((string)((ComboBoxItem)BufferBox.SelectedItem).Tag, CultureInfo.InvariantCulture)) : null;
@@ -103,6 +109,12 @@ public partial class MainWindow : Window
         DelayFeedback.Value = effects.DelayFeedback * 100; DelayMix.Value = effects.DelayMix * 100;
         ReverbEnabled.IsChecked = effects.ReverbEnabled; ReverbDecay.Value = effects.ReverbDecaySeconds;
         ReverbMix.Value = effects.ReverbMix * 100;
+        var amp = tone.Amp ?? AmpSettings.Default;
+        EqEnabledBox.IsChecked = amp.EqEnabled;
+        BassKnob.Value = amp.BassDb; MidKnob.Value = amp.MidDb; TrebleKnob.Value = amp.TrebleDb;
+        PresenceKnob.Value = amp.PresenceDb; DepthKnob.Value = amp.DepthDb;
+        AmpVolumeKnob.Value = amp.VolumeDb; BrightKnob.Value = amp.Bright; SagKnob.Value = amp.Sag;
+        if (_loaded) UpdateLabels();
     }
     private async void ToggleMonitor(object sender, RoutedEventArgs e)
     {
@@ -145,10 +157,23 @@ public partial class MainWindow : Window
         GainSlider.IsEnabled = MasterSlider.IsEnabled = AmpBypass.IsEnabled = CabBypass.IsEnabled = MuteBox.IsEnabled = !busy;
         EffectsPanel.IsEnabled = !busy;
         StartButton.Content = _engine == null ? "INICIAR MONITOR" : "PARAR MONITOR";
+        if (_loaded) UpdateLabels();
     }
     private void UpdateLabels()
     {
-        GainText.Text = $"{GainSlider.Value:+0.0;-0.0;0.0} dB"; MasterText.Text = $"{MasterSlider.Value:+0.0;-0.0;0.0} dB";
+        bool builtIn = (ModelBox.SelectedItem as LibraryItem)?.FileName == "";
+        bool bypass = AmpBypass.IsChecked == true;
+        var support = AmpControlSupport.For(builtIn, bypass, EqEnabledBox.IsChecked == true);
+        BassKnob.IsEnabled = MidKnob.IsEnabled = TrebleKnob.IsEnabled = PresenceKnob.IsEnabled = DepthKnob.IsEnabled = !_busy && support.Eq;
+        AmpVolumeKnob.IsEnabled = !_busy && support.Volume;
+        BrightKnob.IsEnabled = !_busy && support.Bright; SagKnob.IsEnabled = !_busy && support.Sag;
+        EqEnabledBox.IsEnabled = !_busy && !bypass; ResetAmpButton.IsEnabled = !_busy && !bypass;
+        string unavailable = bypass ? "BYPASS" : "EQ OFF";
+        BassKnob.DisabledText = MidKnob.DisabledText = TrebleKnob.DisabledText = PresenceKnob.DisabledText = DepthKnob.DisabledText = unavailable;
+        AmpVolumeKnob.DisabledText = "BYPASS"; BrightKnob.DisabledText = SagKnob.DisabledText = bypass ? "BYPASS" : "FIXO";
+        AmpKindText.Text = bypass ? "AMP em bypass · Gain/Input e Master continuam ajustando os níveis."
+            : builtIn ? "DRIVE BÁSICO · Bright e Sag atuam no algoritmo do app. Bass/Mid/Treble/Presence/Depth são EQ do GuitarDSP."
+            : "CAPTURA NAM FIXA · EQ e Volume do GuitarDSP; não são os knobs originais do amplificador. Bright e Sag indisponíveis.";
     }
     private void SliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => UpdateControls();
     private void ControlsChanged(object sender, RoutedEventArgs e) => UpdateControls();
@@ -157,7 +182,12 @@ public partial class MainWindow : Window
         if (!_loaded) return;
         UpdateLabels(); _engine?.SetControls(CurrentTone().Controls); _dirty = true;
     }
-    private void LibraryChanged(object sender, SelectionChangedEventArgs e) { if (_loaded) _dirty = true; }
+    private void LibraryChanged(object sender, SelectionChangedEventArgs e) { if (_loaded) { UpdateLabels(); _dirty = true; } }
+    private void ResetAmpTone(object sender, RoutedEventArgs e)
+    {
+        BassKnob.Value = MidKnob.Value = TrebleKnob.Value = PresenceKnob.Value = DepthKnob.Value = 0;
+        UpdateControls();
+    }
     private async void Tick(object? sender, EventArgs e)
     {
         if (_closing || _busy) return;
@@ -220,8 +250,34 @@ public partial class MainWindow : Window
     {
         if (!_loaded) throw new InvalidOperationException("A biblioteca não foi carregada.");
         var original = CurrentTone();
+        ModelBox.SelectedIndex = 0; AmpBypass.IsChecked = false; EqEnabledBox.IsChecked = true;
+        if (!BrightKnob.IsEnabled || !SagKnob.IsEnabled || !BassKnob.IsEnabled || !AmpVolumeKnob.IsEnabled)
+            throw new InvalidOperationException("Controles do Drive básico não foram habilitados.");
+        var bassPeer = (IRangeValueProvider)FrameworkElementAutomationPeer.CreatePeerForElement(BassKnob).GetPattern(PatternInterface.RangeValue)!;
+        bassPeer.SetValue(4.5);
+        if (CurrentTone().Amp?.BassDb != 4.5f) throw new InvalidOperationException("Potenciômetro inacessível por UI Automation.");
+        BassKnob.ResetToDefault(); GainSlider.ResetToDefault();
+        GainSlider.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(this)!, Environment.TickCount, Key.Up) { RoutedEvent = Keyboard.KeyDownEvent });
+        if (GainSlider.Value != .5) throw new InvalidOperationException("Ajuste por teclado falhou.");
+        GainSlider.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, 120) { RoutedEvent = Mouse.MouseWheelEvent });
+        if (GainSlider.Value != 1) throw new InvalidOperationException("Ajuste por roda do mouse falhou.");
+        GainSlider.ResetToDefault(); BrightKnob.Value = 6; SagKnob.Value = 4;
         ModelBox.SelectedItem = ModelBox.Items.Cast<LibraryItem>().Single(x => x.Name == "Fender Twin clean - Tim R");
         IrBox.SelectedItem = IrBox.Items.Cast<LibraryItem>().Single(x => x.Name == "Jester Emerald 4x12 - Patch 1");
+        if (BrightKnob.IsEnabled || SagKnob.IsEnabled || !BassKnob.IsEnabled)
+            throw new InvalidOperationException("Habilitação por tipo de AMP falhou.");
+        var fixedPeer = (IRangeValueProvider)FrameworkElementAutomationPeer.CreatePeerForElement(BrightKnob).GetPattern(PatternInterface.RangeValue)!;
+        bool refused = false; try { fixedPeer.SetValue(3); } catch (ElementNotEnabledException) { refused = true; }
+        if (!refused) throw new InvalidOperationException("Controle indisponível aceitou uma alteração.");
+        EqEnabledBox.IsChecked = false;
+        if (BassKnob.IsEnabled || MidKnob.IsEnabled || TrebleKnob.IsEnabled || PresenceKnob.IsEnabled || DepthKnob.IsEnabled)
+            throw new InvalidOperationException("EQ desligado deixou potenciômetros ativos.");
+        EqEnabledBox.IsChecked = true; AmpBypass.IsChecked = true;
+        if (BassKnob.IsEnabled || AmpVolumeKnob.IsEnabled || !GainSlider.IsEnabled || !MasterSlider.IsEnabled)
+            throw new InvalidOperationException("Bypass não corresponde aos controles habilitados.");
+        AmpBypass.IsChecked = false;
+        BassKnob.Value = 3; MidKnob.Value = -2; TrebleKnob.Value = 4;
+        PresenceKnob.Value = 1.5; DepthKnob.Value = -3; AmpVolumeKnob.Value = -2;
         ChorusEnabled.IsChecked = DelayEnabled.IsChecked = ReverbEnabled.IsChecked = true;
         ChorusRate.Value = 1.2; ChorusDepth.Value = 4; ChorusMix.Value = 37;
         DelayTime.Value = 420; DelayFeedback.Value = 45; DelayMix.Value = 24;
@@ -235,7 +291,7 @@ public partial class MainWindow : Window
             throw new InvalidOperationException("O preset de efeitos não foi preservado pela interface.");
         ApplyTone(original);
         _state.Presets.RemoveAll(p => p.Name == "UI smoke test"); ReloadPresets(); Persist();
-        StatusText.Text = "Pronto · 4 modelos NAM + 4 IRs gratuitos na biblioteca";
+        StatusText.Text = "Pronto · potenciômetros, habilitação por modelo e presets verificados";
     }
     private async void OnClosing(object? sender, CancelEventArgs e)
     {

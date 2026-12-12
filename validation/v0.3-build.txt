@@ -1,0 +1,54 @@
+  Determinando os projetos a serem restaurados...
+  C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.App\GuitarDsp.App.csproj restaurado (em 37 ms).
+  C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.Core\GuitarDsp.Core.csproj restaurado (em 37 ms).
+  C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\tests\GuitarDsp.Tests\GuitarDsp.Tests.csproj restaurado (em 37 ms).
+  GuitarDsp.Core -> C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.Core\bin\Release\net10.0-windows\win-x64\GuitarDsp.Core.dll
+  GuitarDsp.App -> C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.App\bin\Release\net10.0-windows\win-x64\GuitarDSP.dll
+  GuitarDsp.Tests -> C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\tests\GuitarDsp.Tests\bin\Release\net10.0-windows\win-x64\GuitarDsp.Tests.dll
+
+Compilação com êxito.
+    0 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:00.29
+PASS Driver periods respect minimum, maximum and fundamental
+PASS Sample codecs PCM16/24/32 + float32 and non-finite input
+PASS Bounded queue drops oldest and never grows indefinitely
+PASS Native CAB short FIR / stereo matches reference convolution
+PASS Native partitioned FFT IR matches direct oracle across blocks
+PASS IR sample-rate adaptation produces finite reproducible output
+PASS Real NAM LSTM, WaveNet A1 and A2 load and process
+PASS NAM rate mismatch / invalid models rejected with managed error
+PASS Independent AMP/CAB bypass, gain/master, output guard
+PASS Library hash import, duplicate detection, Unicode and preset persistence
+PASS Malformed WAV and oversized IR rejected during import
+  Factory verified: Fender Twin clean - Tim R
+  Factory verified: Vox AC15 Top Boost - Phillipe P
+  Factory verified: Marshall JCM2000 crunch - Tim R
+  Factory verified: 5150 high gain - Helga B
+  Factory verified: Jester Brutal 4x12 - Patch 1
+  Factory verified: Jester Brutal 4x12 - Patch 2
+  Factory verified: Jester Brutal 4x12 - Blend 6
+  Factory verified: Jester Emerald 4x12 - Patch 1
+PASS Factory pack: hashes, native compatibility, stereo IRs and idempotent menus
+PASS FX off preserves stereo dry samples exactly, with zero block delay
+PASS Delay echoes occur at selected time with geometric feedback
+PASS Chorus has immediate dry signal and modulated stereo wet signal
+PASS Room reverb has a finite decaying diffuse tail at 44.1/48/96 kHz
+PASS FX output is invariant across partial block sizes
+PASS Realtime FX processing allocates no managed memory after warmup
+PASS FX preset persistence, legacy v0.1 migration and invalid controls
+PASS Amp EQ neutral and bypass preserve samples
+PASS Bass/Mid/Treble/Presence/Depth match independent sine/RMS expectations
+PASS EQ changes are partition-independent, bounded and allocate no hot-path memory
+PASS Builtin Bright and Sag act on audio and neutral drive is backwards compatible
+PASS NAM ignores unsupported Bright/Sag; bypass ignores amp EQ and volume
+PASS Control capabilities and preset migration are explicit and persisted
+RESULT: 25 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\9d371591cd5c4b749e7bbe6fa3c9c06b
+  Determinando os projetos a serem restaurados...
+  C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.App\GuitarDsp.App.csproj restaurado (em 42 ms).
+  C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.Core\GuitarDsp.Core.csproj restaurado (em 42 ms).
+  GuitarDsp.Core -> C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.Core\bin\Release\net10.0-windows\win-x64\GuitarDsp.Core.dll
+  GuitarDsp.App -> C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.App\bin\Release\net10.0-windows\win-x64\GuitarDSP.dll
+  GuitarDsp.App -> C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\GuitarDSP-win-x64\
+Aplicativo pronto: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\GuitarDSP-win-x64\GuitarDSP.exe

@@ -1,10 +1,12 @@
-# GuitarDSP 0.2 — Windows x64
+# GuitarDSP 0.3 — Windows x64
 
-[Timbres e efeitos incluídos](TONES.md) · [Resultados dos testes](VALIDATION.md)
+[Potenciômetros e controles do AMP](AMP-CONTROLS.md) · [Timbres e efeitos incluídos](TONES.md) · [Resultados dos testes](VALIDATION.md)
 
 ![Interface do GuitarDSP](GuitarDSP-interface.png)
 
-Monitor de guitarra independente: entrada física → Gain → AMP NAM/drive básico → CAB IR → Chorus → Delay → Reverb → Master → saída física. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
+Monitor de guitarra independente: entrada física → Gain → AMP NAM/drive básico → EQ do app → Volume → CAB IR → Chorus → Delay → Reverb → Master → saída física. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
+
+A versão 0.3 acrescenta potenciômetros para Gain/Input, Bass, Mid, Treble, Presence, Depth, Bright, Sag, Volume e Master. Os controles são habilitados conforme a implementação: Bright/Sag somente no Drive básico; NAMs têm captura fixa com EQ/níveis adicionais do app, sem alegar os knobs originais do equipamento. Controles de AMP/EQ ficam apagados durante o bypass. Presets antigos recebem ajustes neutros. Arraste, use roda/setas ou dê duplo clique para restaurar o padrão.
 
 A versão 0.2 acrescenta quatro modelos NAM (Fender Twin, Vox AC15, JCM2000 e 5150), quatro IRs Jester Dyne e efeitos estéreo próprios. Os timbres aparecem automaticamente nos dropdowns ao abrir; arquivos e presets pessoais são preservados. Os NAMs antigos do pacote não declaram taxa de treino e foram testados em **48 kHz**. Veja [TONES.md](TONES.md) para fontes, licenças e ajustes de partida. Os efeitos ficam desligados ao carregar presets 0.1.
 
@@ -86,4 +88,4 @@ Para medir latência de verdade: faça loopback físico da saída para outra ent
 
 `src/GuitarDsp.Core/Audio`: WASAPI, codecs PCM/float, negociação e fila; `Dsp`: cadeia e interoperabilidade NAM; `Storage`: importação/presets. `src/GuitarDsp.App`: WPF em português. `native`: ABI C e builds CMake/MSBuild. `tests`: testes numéricos e smoke tests. `tools/Generate-DemoIr.ps1`: reprodução do IR próprio.
 
-Sem plugin VST/ASIO, driver virtual, roteamento wet para DAW, captura/treinamento NAM, arquivos Tank-G proprietários, EQ/gate, controle MIDI, troca contínua de modelos, recuperação automática de hotplug ou resampling assíncrono entre dispositivos. O reverb é algorítmico Room; não há IR de sala, tap tempo ou sincronização BPM. Desconexão/erro encerra o monitor com mensagem; reconecte, atualize e inicie de novo. Qualidade subjetiva, estabilidade longa e latência dependem de validação com sua guitarra e interface.
+Sem plugin VST/ASIO, driver virtual, roteamento wet para DAW, captura/treinamento NAM, arquivos Tank-G proprietários, gate, modelos NAM paramétricos, controle MIDI, troca contínua de modelos, recuperação automática de hotplug ou resampling assíncrono entre dispositivos. O reverb é algorítmico Room; não há IR de sala, tap tempo ou sincronização BPM. Desconexão/erro encerra o monitor com mensagem; reconecte, atualize e inicie de novo. Qualidade subjetiva, estabilidade longa e latência dependem de validação com sua guitarra e interface.

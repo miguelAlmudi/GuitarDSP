@@ -1,4 +1,28 @@
-# Validação da versão 0.2
+# Validação da versão 0.3
+
+Data: **12 de dezembro de 2026**. Build Release com **0 avisos e 0 erros**. Mesma DLL NAM da versão 0.1/0.2. Logs desta versão em `validation/v0.3-tests.txt` e `validation/v0.3-audio-smoke.txt`.
+
+## Potenciômetros, EQ e presets
+
+* EQ neutro preserva as amostras exatamente. O Drive básico com Bright/Sag neutros produz a mesma expressão de saturação da versão anterior.
+* Bass/Mid/Treble/Presence/Depth verificados com senoides e medição RMS independentes em 44,1/48/96 kHz: ganho de médios em 750 Hz com erro inferior a 0,04 dB; shelves elevam as frequências previstas e preservam as regiões opostas. Cortes também verificados.
+* Alterações de EQ produziram saídas idênticas em blocos de 128 e 17 amostras, com transição no mesmo instante. Saída finita e limitada no ensaio de mudanças extremas. EQ + Drive básico alocaram 0 bytes gerenciados em 1000 blocos após aquecimento.
+* Bright elevou a energia de uma senoide de alta frequência antes da saturação; Sag reduziu o drive sustentado. Esses controles não alteraram a saída NAM. AMP em bypass ignorou EQ/Volume/Bright/Sag; Volume +6 dB foi comparado com o fator linear esperado.
+* Capacidades declaradas de Drive básico/NAM/EQ desligado/bypass testadas. Presets com novos valores foram salvos/lidos; presets anteriores sem Amp preservaram Gain/Master e assumiram EQ neutro. Valores inválidos foram recusados.
+* Teste WPF em diretório isolado: knobs responderam a teclas e roda do mouse, reset e UI Automation; a seleção Drive básico/NAM habilitou/desabilitou os controles corretos. Knob indisponível recusou alteração via Automation. EQ desligado e AMP bypass também desabilitaram o conjunto esperado. Preset com EQ, Volume, Bright/Sag e efeitos foi salvo e restaurado pela interface com igualdade de valores.
+* A renderização da janela e o fechamento retornaram código 0. Arraste físico contínuo e uso auditivo ainda precisam de avaliação interativa; o teste não automatizou cada gesto de mouse/Shift.
+
+Não foram medidos round-trip nem fidelidade aos knobs dos amplificadores originais. Os controles de EQ são explicitamente do GuitarDSP e não se deduzem pelo nome do modelo. As validações históricas abaixo foram preservadas.
+
+## Áudio compartilhado com os novos controles
+
+**27 testes aprovados, 0 falhas** na execução com enumeração e smoke de áudio. Em três ciclos de 1,5 segundo, NAM + IR + EQ não neutro + Volume −3 dB + chorus/delay/reverb processaram com saída zerada, enquanto outros clientes compartilhavam captura e reprodução. A interface USB de 48 kHz manteve período aceito de 480 frames e capacidade de 1056 frames em IN/OUT, sem fallback.
+
+Faltas: 1536/1536/2016 frames; descartes: 0/0/0; descontinuidades: 3/1/1. Bytes recebidos pelo capturador secundário: 291840/289920/288000. Os contadores incluem abertura/agendamento e não certificam ausência de estalos em uso audível. Nenhum áudio capturado foi salvo. Latência total, sessão longa, timbre subjetivo e integração real no BandLab continuam sem nova medição.
+
+---
+
+## Histórico da versão 0.2
 
 Data: **12 de dezembro de 2026**. Build WPF/Release concluído com **0 avisos e 0 erros**. A DLL NAM é a mesma da versão 0.1. Abaixo estão os testes adicionais; a validação histórica de 0.1 foi preservada depois desta seção.
 

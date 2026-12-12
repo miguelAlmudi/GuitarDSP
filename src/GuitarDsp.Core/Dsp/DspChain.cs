@@ -7,16 +7,23 @@ public sealed class DspChain : IDisposable
     public const int BlockSize = 128;
     private readonly NativeModel? _amp, _cab;
     private readonly StereoEffects _effects;
+    private readonly ToneStack _tone;
+    private readonly BasicDrive _basicDrive;
     private readonly float[] _driven = new float[BlockSize], _ampL = new float[BlockSize], _ampR = new float[BlockSize];
     private readonly float[] _cabL = new float[BlockSize], _cabR = new float[BlockSize];
     private readonly float _smooth;
-    private float _gain = 1, _master, _fade;
+    private float _gain = 1, _master, _fade, _ampVolume;
     private readonly float _fadeStep;
     public string ModelNote { get; }
     public long Clipped { get; private set; }
 
     public DspChain(string? modelPath, string? irPath, int sampleRate, DspControls controls)
     {
+        var ampSettings = controls.Amp ?? AmpSettings.Default;
+        ampSettings.Validate();
+        _tone = new(sampleRate, ampSettings);
+        _basicDrive = new(sampleRate, ampSettings);
+        _ampVolume = controls.AmpBypass ? 1 : MathF.Pow(10, ampSettings.VolumeDb / 20);
         _effects = new(sampleRate, controls.Effects ?? EffectSettings.Default);
         _smooth = 1 - MathF.Exp(-1f / (.01f * sampleRate));
         _fadeStep = 1f / (.02f * sampleRate);
@@ -40,7 +47,14 @@ public sealed class DspChain : IDisposable
         }
         // Keep model histories warm while bypassed. No loading or Reset in the audio loop.
         if (_amp != null) _amp.Process(_driven, _ampL, _ampR, count);
-        else for (int n = 0; n < count; n++) _ampL[n] = MathF.Tanh(_driven[n] * 8) * .4f;
+        else _basicDrive.Process(_driven, _ampL, count, controls.Amp ?? AmpSettings.Default);
+        var ampSettings = controls.Amp ?? AmpSettings.Default;
+        _tone.Process(_ampL, count, ampSettings, controls.AmpBypass);
+        float volumeTarget = MathF.Pow(10, ampSettings.VolumeDb / 20);
+        for (int n = 0; n < count; n++) {
+            _ampVolume += _smooth * (volumeTarget - _ampVolume);
+            _ampL[n] *= _ampVolume;
+        }
         if (controls.AmpBypass) Array.Copy(_driven, _ampL, count);
         if (_cab != null) _cab.Process(_ampL, _cabL, _cabR, count);
         for (int n = 0; n < count; n++) {

@@ -230,6 +230,101 @@ Test("FX preset persistence, legacy v0.1 migration and invalid controls", () => 
     Throws(() => new EffectSettings(ReverbMix: float.NaN).Validate());
     Throws(() => LocalStore.ValidateTone(new(Effects: new(ChorusRateHz: 99))));
 });
+Test("Amp EQ neutral and bypass preserve samples", () => {
+    var normal = new ToneStack(48000, AmpSettings.Default);
+    var copy = (float[])stimulus.Clone(); normal.Process(copy, copy.Length, AmpSettings.Default);
+    Check(copy.SequenceEqual(stimulus), "Neutral EQ must be exact unity");
+    var boosted = new AmpSettings(BassDb: 12, MidDb: -8, TrebleDb: 9, PresenceDb: 6, DepthDb: 7);
+    copy = (float[])stimulus.Clone(); var bypassed = new ToneStack(48000, boosted);
+    bypassed.Process(copy, copy.Length, boosted, bypass: true);
+    Check(copy.SequenceEqual(stimulus), "AMP bypass must not retain EQ");
+    copy = (float[])stimulus.Clone(); normal.Process(copy, copy.Length, boosted with { EqEnabled = false });
+    Check(copy.SequenceEqual(stimulus), "EQ disabled at neutral");
+});
+double ToneResponseDb(AmpSettings settings, double frequency, int rate = 48000)
+{
+    var signal = Enumerable.Range(0, rate).Select(n => (float)(.02 * Math.Sin(2 * Math.PI * frequency * n / rate))).ToArray();
+    var filter = new ToneStack(rate, settings); filter.Process(signal, signal.Length, settings);
+    double energy = 0; for (int n = rate/2; n < rate; n++) energy += signal[n] * (double)signal[n];
+    return 20 * Math.Log10(Math.Sqrt(energy / (rate-rate/2)) / (.02 / Math.Sqrt(2)));
+}
+Test("Bass/Mid/Treble/Presence/Depth match independent sine/RMS expectations", () => {
+    foreach (int rate in new[] { 44100, 48000, 96000 }) {
+        var bass = new AmpSettings(BassDb: 6); var treble = new AmpSettings(TrebleDb: 6);
+        Check(ToneResponseDb(bass, 40, rate) > 5.5 && Math.Abs(ToneResponseDb(bass, 8000, rate)) < .1, "Bass frequency selectivity");
+        Check(Math.Abs(ToneResponseDb(new(MidDb: 6), 750, rate) - 6) < .04, "Mid gain at center");
+        Check(ToneResponseDb(treble, 10000, rate) > 5.5 && Math.Abs(ToneResponseDb(treble, 40, rate)) < .1, "Treble frequency selectivity");
+        Check(ToneResponseDb(new(PresenceDb: 6), 14000, rate) > 5.5, "Presence high shelf");
+        Check(ToneResponseDb(new(DepthDb: 6), 25, rate) > 5.5, "Depth low shelf");
+        Check(Math.Abs(ToneResponseDb(new(MidDb: -6), 750, rate) + 6) < .04, "Mid cut");
+    }
+});
+Test("EQ changes are partition-independent, bounded and allocate no hot-path memory", () => {
+    var start = new AmpSettings(BassDb: 5, MidDb: -3, TrebleDb: 4, PresenceDb: -2, DepthDb: 3);
+    var changed = new AmpSettings(BassDb: -12, MidDb: 12, TrebleDb: -12, PresenceDb: 9, DepthDb: -9);
+    float[] Render(int blockSize) {
+        var tone = new ToneStack(48000, start); var output = new float[stimulus.Length]; var block = new float[blockSize];
+        for (int offset = 0; offset < stimulus.Length;) {
+            int count = Math.Min(blockSize, Math.Min(stimulus.Length-offset, offset < 4000 ? 4000-offset : stimulus.Length-offset));
+            Array.Copy(stimulus, offset, block, 0, count); tone.Process(block, count, offset < 4000 ? start : changed);
+            Array.Copy(block, 0, output, offset, count); offset += count;
+        }
+        return output;
+    }
+    var a = Render(128); var b = Render(17);
+    Check(a.SequenceEqual(b) && a.All(x => float.IsFinite(x) && Math.Abs(x) < 20), "State and transition stability");
+    var stack = new ToneStack(48000, start); var drive = new BasicDrive(48000, start); var input = new float[128]; var output = new float[128];
+    for (int n=0; n<100; n++) { drive.Process(input, output, 128, changed); stack.Process(output, 128, changed); }
+    long allocated = GC.GetAllocatedBytesForCurrentThread();
+    for (int n=0; n<1000; n++) { drive.Process(input, output, 128, n % 2 == 0 ? start : changed); stack.Process(output, 128, n % 2 == 0 ? start : changed); }
+    Check(GC.GetAllocatedBytesForCurrentThread() - allocated == 0, "Managed allocations in amp controls");
+});
+Test("Builtin Bright and Sag act on audio and neutral drive is backwards compatible", () => {
+    var drive = new BasicDrive(48000, AmpSettings.Default); var input = stimulus.Take(128).ToArray(); var output = new float[128];
+    drive.Process(input, output, 128, AmpSettings.Default);
+    for (int n = 0; n < 128; n++) Near(output[n], MathF.Tanh(input[n]*8)*.4f, 0);
+    var sagSettings = new AmpSettings(Sag: 10); var sag = new BasicDrive(48000, sagSettings);
+    Array.Fill(input, .2f); for (int block = 0; block < 400; block++) sag.Process(input, output, 128, sagSettings);
+    Check(output[^1] < MathF.Tanh(.2f*8)*.4f - .02f, "Sag should reduce sustained drive");
+    var sine = Enumerable.Range(0, 48000).Select(n => (float)(.001 * Math.Sin(2*Math.PI*8000*n/48000))).ToArray();
+    var bright = new BasicDrive(48000, new(Bright: 10)); var normal = new BasicDrive(48000, AmpSettings.Default);
+    var brightAudio = new float[sine.Length]; var flatAudio = new float[sine.Length];
+    bright.Process(sine, brightAudio, sine.Length, new(Bright: 10)); normal.Process(sine, flatAudio, sine.Length, AmpSettings.Default);
+    Check(brightAudio.Sum(x => (double)x*x) > flatAudio.Sum(x => (double)x*x) * 3, "Bright should boost high-frequency energy before distortion");
+});
+float[] RenderAmpChain(string? model, DspControls controls)
+{
+    using var chain = new DspChain(model, null, 48000, controls);
+    var result = new float[stimulus.Length]; var input = new float[128]; var l = new float[128]; var r = new float[128];
+    for (int offset = 0; offset < result.Length; offset += 128) {
+        int count = Math.Min(128, result.Length - offset); Array.Copy(stimulus, offset, input, 0, count);
+        chain.Process(input, l, r, count, controls); Array.Copy(l, 0, result, offset, count);
+    }
+    return result;
+}
+Test("NAM ignores unsupported Bright/Sag; bypass ignores amp EQ and volume", () => {
+    var model = Path.Combine(root, "vendor", "NeuralAmpModelerCore", "example_models", "lstm.nam");
+    var neutral = RenderAmpChain(model, new()); var unsupported = RenderAmpChain(model, new(Amp: new(Bright: 10, Sag: 10)));
+    Check(neutral.SequenceEqual(unsupported), "Unsupported NAM knobs must not act");
+    var reference = RenderAmpChain(null, new(AmpBypass: true));
+    var bypassed = RenderAmpChain(null, new(AmpBypass: true, Amp: new(BassDb: 12, MidDb: -12, TrebleDb: 12, PresenceDb: 9, DepthDb: 9, VolumeDb: 12, Bright: 10, Sag: 10)));
+    Check(reference.SequenceEqual(bypassed), "Bypassed amp controls must not act");
+    var quiet = RenderAmpChain(null, new()); var loud = RenderAmpChain(null, new(Amp: new(VolumeDb: 6)));
+    for (int n = 0; n < quiet.Length; n++) Near(loud[n], quiet[n] * Math.Pow(10, 6/20.0), 2e-6);
+});
+Test("Control capabilities and preset migration are explicit and persisted", () => {
+    Check(AmpControlSupport.For(true, false, true) == new AmpControlSupport(true,true,true,true), "Builtin capabilities");
+    Check(AmpControlSupport.For(false, false, true) == new AmpControlSupport(true,true,false,false), "NAM capabilities");
+    Check(AmpControlSupport.For(false, false, false) == new AmpControlSupport(false,true,false,false), "EQ toggle");
+    Check(AmpControlSupport.For(true, true, true) == new AmpControlSupport(false,false,false,false), "Bypass capabilities");
+    var settings = new AmpSettings(BassDb: 4, MidDb: -2, TrebleDb: 3, PresenceDb: 1, DepthDb: -3, VolumeDb: -2, Bright: 6, Sag: 4);
+    var store = new LocalStore(Path.Combine(scratch, "amp-presets")); var tone = new Tone(Amp: settings);
+    store.Save(new() {LastTone=tone, Presets=[new("Amp face",tone)]});
+    Check(store.Load().LastTone.Amp == settings && store.Load().Presets[0].Tone.Amp == settings, "Amp JSON roundtrip");
+    File.WriteAllText(Path.Combine(store.Root, "state.json"), "{\"Version\":1,\"LastTone\":{\"GainDb\":4,\"MasterDb\":-15},\"Presets\":[]}");
+    Check(store.Load().LastTone.Amp == null && store.Load().LastTone.GainDb == 4, "Legacy presets keep gain and default to neutral EQ");
+    Throws(() => new AmpSettings(PresenceDb: float.NaN).Validate()); Throws(() => new AmpSettings(BassDb: 99).Validate());
+});
 if (args.Contains("--devices")) Test("WASAPI endpoint enumeration (no streams started)", () => {
     foreach (var flow in new[] { DataFlow.Capture, DataFlow.Render }) {
         var devices = WasapiEngine.Devices(flow); Console.WriteLine($"  {flow}: {devices.Count} endpoints");
@@ -248,7 +343,8 @@ if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared ca
             var report = engine.StartAsync(new(input.Id, output.Id, 0, request),
                 Path.Combine(root, "vendor", "NeuralAmpModelerCore", "example_models", "lstm.nam"),
                 Path.Combine(root, "assets", "GuitarDSP-Cab-Demo.wav"), new(Muted: true,
-                    Effects: new(ChorusEnabled: true, DelayEnabled: true, ReverbEnabled: true)))
+                    Effects: new(ChorusEnabled: true, DelayEnabled: true, ReverbEnabled: true),
+                    Amp: new(BassDb: 3, MidDb: -2, TrebleDb: 2, PresenceDb: 1, DepthDb: 2, VolumeDb: -3)))
                 .WaitAsync(TimeSpan.FromSeconds(20)).GetAwaiter().GetResult();
             using var enumerator = new MMDeviceEnumerator();
             using var inDevice = enumerator.GetDevice(input.Id); using var outDevice = enumerator.GetDevice(output.Id);

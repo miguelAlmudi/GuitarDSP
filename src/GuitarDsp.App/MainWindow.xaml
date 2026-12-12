@@ -1,5 +1,5 @@
-<Window x:Class="GuitarDsp.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="GuitarDSP 0.2 · Wet Monitor" Width="1100" Height="940" MinWidth="880" MinHeight="700" Background="#141619" Foreground="#F1F0ED" FontFamily="Segoe UI" FontSize="14" Loaded="OnLoaded" Closing="OnClosing">
+<Window x:Class="GuitarDsp.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:GuitarDsp.App.Controls"
+ Title="GuitarDSP 0.3 · Wet Monitor" Width="1160" Height="980" MinWidth="1000" MinHeight="700" Background="#141619" Foreground="#F1F0ED" FontFamily="Segoe UI" FontSize="14" Loaded="OnLoaded" Closing="OnClosing">
  <ScrollViewer VerticalScrollBarVisibility="Auto" Background="#141619">
  <StackPanel Margin="30,24">
   <DockPanel Margin="0,0,0,22">
@@ -20,29 +20,40 @@
     <TextBlock Text="BandLab: mesma entrada física, monitor da pista desligado. A backing track continua saindo pelo Windows." Foreground="#A4ACB5" FontSize="12" Margin="0,13,0,0" TextWrapping="Wrap"/>
    </StackPanel>
   </Border>
-  <Grid Margin="0,0,0,16">
-   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-   <Border Style="{StaticResource Card}">
-    <StackPanel>
-     <DockPanel><CheckBox x:Name="AmpBypass" DockPanel.Dock="Right" Content="BYPASS AMP" Checked="ControlsChanged" Unchecked="ControlsChanged"/><TextBlock Text="02   AMPLIFICADOR" FontWeight="Bold" VerticalAlignment="Center"/></DockPanel>
-     <TextBlock Text="NAM / DRIVE BÁSICO" Style="{StaticResource Label}" Margin="0,14,0,7"/>
-     <DockPanel><Button x:Name="ImportModelButton" DockPanel.Dock="Right" Content="+ NAM" Click="ImportModel" Padding="12,6" Margin="8,0,0,0"/><ComboBox x:Name="ModelBox" SelectionChanged="LibraryChanged" ToolTip="{Binding SelectedItem.Details, RelativeSource={RelativeSource Self}}"/></DockPanel>
-     <DockPanel Margin="0,24,0,0"><TextBlock x:Name="GainText" DockPanel.Dock="Right" Foreground="#EFB35B" FontSize="23" Text="0.0 dB"/><TextBlock Text="GAIN" VerticalAlignment="Center" FontWeight="SemiBold"/></DockPanel>
-     <Slider x:Name="GainSlider" Minimum="-24" Maximum="36" Value="0" TickFrequency="1" SmallChange="0.5" ValueChanged="SliderChanged"/>
-     <TextBlock Text="Nível que alimenta o amplificador" Foreground="#A4ACB5" FontSize="12"/>
-    </StackPanel>
-   </Border>
-   <Border Style="{StaticResource Card}" Grid.Column="2">
-    <StackPanel>
-     <DockPanel><CheckBox x:Name="CabBypass" DockPanel.Dock="Right" Content="BYPASS CAB" Checked="ControlsChanged" Unchecked="ControlsChanged"/><TextBlock Text="03   CAIXA / IR" FontWeight="Bold" VerticalAlignment="Center"/></DockPanel>
-     <TextBlock Text="CONVOLUÇÃO WAV · MONO / ESTÉREO" Style="{StaticResource Label}" Margin="0,14,0,7"/>
-     <DockPanel><Button x:Name="ImportIrButton" DockPanel.Dock="Right" Content="+ IR" Click="ImportIr" Padding="12,6" Margin="8,0,0,0"/><ComboBox x:Name="IrBox" SelectionChanged="LibraryChanged" ToolTip="{Binding SelectedItem.Details, RelativeSource={RelativeSource Self}}"/></DockPanel>
-     <DockPanel Margin="0,24,0,0"><TextBlock x:Name="MasterText" DockPanel.Dock="Right" Foreground="#EFB35B" FontSize="23" Text="-18.0 dB"/><TextBlock Text="MASTER" VerticalAlignment="Center" FontWeight="SemiBold"/></DockPanel>
-     <Slider x:Name="MasterSlider" Minimum="-60" Maximum="6" Value="-18" TickFrequency="1" SmallChange="0.5" ValueChanged="SliderChanged"/>
-     <TextBlock Text="Volume do monitor · saída limitada a ±0,98" Foreground="#A4ACB5" FontSize="12"/>
-    </StackPanel>
-   </Border>
-  </Grid>
+  <Border BorderBrush="#666A55" BorderThickness="1" CornerRadius="10" Padding="22,18" Margin="0,0,0,16">
+   <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#34372C" Offset="0"/><GradientStop Color="#24271F" Offset="0.55"/><GradientStop Color="#1B1E18" Offset="1"/></LinearGradientBrush></Border.Background>
+   <StackPanel>
+    <DockPanel Margin="0,0,0,12"><CheckBox x:Name="AmpBypass" DockPanel.Dock="Right" Content="BYPASS AMP" Checked="ControlsChanged" Unchecked="ControlsChanged"/><TextBlock Text="02   AMPLIFICADOR" Foreground="#EAE2CD" FontSize="17" FontWeight="Bold" VerticalAlignment="Center"/></DockPanel>
+    <DockPanel>
+     <Button x:Name="ResetAmpButton" DockPanel.Dock="Right" Content="Zerar EQ" Click="ResetAmpTone" Padding="12,6" Margin="12,0,0,0"/>
+     <CheckBox x:Name="EqEnabledBox" DockPanel.Dock="Right" Content="EQ do GuitarDSP" IsChecked="True" Margin="18,0,0,0" Checked="ControlsChanged" Unchecked="ControlsChanged"/>
+     <Button x:Name="ImportModelButton" DockPanel.Dock="Right" Content="+ NAM" Click="ImportModel" Padding="12,6" Margin="8,0,0,0"/>
+     <ComboBox x:Name="ModelBox" SelectionChanged="LibraryChanged" ToolTip="{Binding SelectedItem.Details, RelativeSource={RelativeSource Self}}"/>
+    </DockPanel>
+    <TextBlock x:Name="AmpKindText" Foreground="#B5BAA5" FontSize="12" TextWrapping="Wrap" Margin="0,13,0,16"/>
+    <UniformGrid x:Name="AmpKnobs" Columns="10">
+     <controls:AmpKnob x:Name="GainSlider" Label="GAIN / INPUT" Minimum="-24" Maximum="36" Value="0" ValueChanged="SliderChanged" ToolTip="Nível antes do AMP. Também atua como trim de entrada quando o AMP está em bypass."/>
+     <controls:AmpKnob x:Name="BassKnob" Label="BASS" Minimum="-12" Maximum="12" ValueChanged="SliderChanged" ToolTip="EQ do app: graves, shelf em 120 Hz. Centro = 0 dB."/>
+     <controls:AmpKnob x:Name="MidKnob" Label="MID" Minimum="-12" Maximum="12" ValueChanged="SliderChanged" ToolTip="EQ do app: médios em 750 Hz. Centro = 0 dB."/>
+     <controls:AmpKnob x:Name="TrebleKnob" Label="TREBLE" Minimum="-12" Maximum="12" ValueChanged="SliderChanged" ToolTip="EQ do app: agudos, shelf em 2,5 kHz. Centro = 0 dB."/>
+     <controls:AmpKnob x:Name="PresenceKnob" Label="PRESENCE" Minimum="-9" Maximum="9" ValueChanged="SliderChanged" ToolTip="EQ do app: brilho/presença, shelf em 4,2 kHz. Não modifica a realimentação do amp capturado."/>
+     <controls:AmpKnob x:Name="DepthKnob" Label="DEPTH" Minimum="-9" Maximum="9" ValueChanged="SliderChanged" ToolTip="EQ do app: reforço/corte dos graves profundos em 70 Hz. Não é uma simulação do circuito de resonance do amp original."/>
+     <controls:AmpKnob x:Name="BrightKnob" Label="BRIGHT" Unit="" Minimum="0" Maximum="10" SmallChange="0.1" LargeChange="1" ValueChanged="SliderChanged" DisabledText="FIXO" ToolTip="Somente Drive básico: brilho antes da saturação. O motor NAM atual não expõe esse parâmetro nas capturas."/>
+     <controls:AmpKnob x:Name="SagKnob" Label="SAG" Unit="" Minimum="0" Maximum="10" SmallChange="0.1" LargeChange="1" ValueChanged="SliderChanged" DisabledText="FIXO" ToolTip="Somente Drive básico: compressão dinâmica simples pela envoltória. Não altera a fonte de alimentação do amp NAM original."/>
+     <controls:AmpKnob x:Name="AmpVolumeKnob" Label="VOLUME" Minimum="-24" Maximum="12" ValueChanged="SliderChanged" ToolTip="Volume do app depois do AMP/EQ e antes do CAB e efeitos. 0 dB é neutro; não simula distorção de power amp."/>
+     <controls:AmpKnob x:Name="MasterSlider" Label="MASTER" Minimum="-60" Maximum="6" Value="-18" ResetValue="-18" ValueChanged="SliderChanged" ToolTip="Volume final do monitor, depois dos efeitos. Não altera o volume de outros aplicativos."/>
+    </UniformGrid>
+    <TextBlock Text="Arraste para cima/baixo · roda do mouse ou setas · Shift = ajuste fino · duplo clique = padrão" Foreground="#8E9581" FontSize="11" HorizontalAlignment="Center"/>
+   </StackPanel>
+  </Border>
+  <Border Style="{StaticResource Card}" Margin="0,0,0,16" Padding="22,14">
+   <DockPanel>
+    <CheckBox x:Name="CabBypass" DockPanel.Dock="Right" Content="BYPASS CAB" Margin="16,0,0,0" Checked="ControlsChanged" Unchecked="ControlsChanged"/>
+    <Button x:Name="ImportIrButton" DockPanel.Dock="Right" Content="+ IR" Click="ImportIr" Padding="12,6" Margin="8,0,0,0"/>
+    <TextBlock Text="03   CAIXA / IR" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,24,0"/>
+    <ComboBox x:Name="IrBox" SelectionChanged="LibraryChanged" ToolTip="{Binding SelectedItem.Details, RelativeSource={RelativeSource Self}}"/>
+   </DockPanel>
+  </Border>
   <Border Style="{StaticResource Card}" Margin="0,0,0,16" Padding="18,14">
    <Expander Header="04   CHORUS / DELAY / REVERB" Foreground="#F1F0ED" IsExpanded="True">
     <Grid x:Name="EffectsPanel" Margin="0,16,0,0">

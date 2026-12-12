@@ -11,10 +11,10 @@ public sealed record LibraryItem(string FileName, string Name, string? Details =
     public override string ToString() => Name;
 }
 public sealed record Tone(string? Model = null, string? Ir = null, float GainDb = 0, float MasterDb = -18,
-    bool AmpBypass = false, bool CabBypass = false, bool Muted = false, EffectSettings? Effects = null)
+    bool AmpBypass = false, bool CabBypass = false, bool Muted = false, EffectSettings? Effects = null, AmpSettings? Amp = null)
 {
     [System.Text.Json.Serialization.JsonIgnore]
-    public DspControls Controls => new(GainDb, MasterDb, AmpBypass, CabBypass, Muted, Effects);
+    public DspControls Controls => new(GainDb, MasterDb, AmpBypass, CabBypass, Muted, Effects, Amp);
 }
 public sealed record Preset(string Name, Tone Tone)
 {
@@ -124,6 +124,7 @@ public sealed class LocalStore
     public static void ValidateTone(Tone tone)
     {
         tone.Effects?.Validate();
+        tone.Amp?.Validate();
         if (!float.IsFinite(tone.GainDb) || !float.IsFinite(tone.MasterDb) || tone.GainDb is < -24 or > 36 || tone.MasterDb is < -60 or > 6)
             throw new InvalidDataException("Ganho do preset fora dos limites.");
     }

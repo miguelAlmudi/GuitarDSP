@@ -28,7 +28,7 @@ Você também pode importar os arquivos desse diretório no GuitarDSP 0.1 usando
 
 ## Chorus, delay e reverb
 
-Cadeia fixa: **Gain → AMP → CAB → Chorus → Delay → Reverb → Master**. Os efeitos trabalham somente no monitor wet; o fluxo dry que o BandLab abre continua independente. Cada efeito tem ativação e Mix. Tudo fica salvo no preset e na última configuração, com efeitos desligados para presets da versão 0.1.
+Cadeia fixa na versão 0.3: **Gain → AMP → EQ do app → Volume → CAB → Chorus → Delay → Reverb → Master**. Os efeitos trabalham somente no monitor wet; o fluxo dry que o BandLab abre continua independente. Cada efeito tem ativação e Mix. Tudo fica salvo no preset e na última configuração, com efeitos desligados para presets da versão 0.1. Veja [os potenciômetros](AMP-CONTROLS.md) para os novos controles do amplificador.
 
 * **Chorus:** delay curto modulado, com LFOs em fases diferentes em L/R. Velocidade 0,1–5 Hz, profundidade 0,1–8 ms, Mix até 70%. Comece com 0,8 Hz / 3 ms / 20% sobre o clean.
 * **Delay:** repetições estéreo independentes, de 40–1200 ms; feedback de 0–85% e Mix até 70%. Comece com 350 ms / 30% / 20%. Não há tap tempo nem sincronização ao BPM. Mudanças no tempo têm suavização e podem produzir variação de afinação nas repetições.
