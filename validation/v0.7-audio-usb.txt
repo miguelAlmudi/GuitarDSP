@@ -1,0 +1,21 @@
+  Muted streams: Microfone (3- USB Audio Device) -> Alto-falantes (3- USB Audio Device)
+  Request 0: input IAudioClient3 compartilhado, period 480, buffer 1056; output IAudioClient3 compartilhado, period 480, buffer 1056
+  Fallback: IN none; OUT none
+  Rates: 48000 -> DSP 48000 -> 48000; duration 10s; events True
+  Stats: underflow 0, dropped 0, discontinuities 3; secondary capture bytes 1923840; timer polls 809
+  New pedals active: True; CAB after FX: False
+  Model Marshall JCM2000 crunch - Tim R.nam; channel 1; reserve 20 ms; DSP load 35,5%; worst block 10,922 ms; clock correction 64 ppm; captured 477696; rendered 479232
+  Request 128: input IAudioClient3 compartilhado, period 480, buffer 1056; output IAudioClient3 compartilhado, period 480, buffer 1056
+  Fallback: IN none; OUT none
+  Rates: 48000 -> DSP 48000 -> 48000; duration 10s; events False
+  Stats: underflow 0, dropped 0, discontinuities 3; secondary capture bytes 1921920; timer polls 1849
+  New pedals active: True; CAB after FX: False
+  Model Marshall JCM2000 crunch - Tim R.nam; channel 1; reserve 20 ms; DSP load 22,0%; worst block 2,608 ms; clock correction 169 ppm; captured 477216; rendered 477216
+  Request -1: input IAudioClient3 compartilhado, period 480, buffer 1056; output IAudioClient3 compartilhado, period 480, buffer 1056
+  Fallback: IN none; OUT none
+  Rates: 48000 -> DSP 48000 -> 48000; duration 10s; events True
+  Stats: underflow 0, dropped 0, discontinuities 1; secondary capture bytes 1920000; timer polls 753
+  New pedals active: True; CAB after FX: True
+  Model Marshall JCM2000 crunch - Tim R.nam; channel 1; reserve 20 ms; DSP load 36,8%; worst block 6,158 ms; clock correction 82 ppm; captured 480000; rendered 482016
+PASS Muted WASAPI duplex + second shared capture/render, restart x3
+RESULT: 1 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\fb96422e2f4b4321b5924cb39ef83a59

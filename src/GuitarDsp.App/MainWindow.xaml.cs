@@ -42,6 +42,7 @@ public partial class MainWindow : Window
             _store.SeedCab(Path.Combine(AppContext.BaseDirectory, "assets", "GuitarDSP-Cab-Demo.wav"));
             _store.SeedFactory(Path.Combine(AppContext.BaseDirectory, "assets", "factory"));
             _state = _store.Load();
+            InitializePedals();
             _store.SeedFactoryPresets(_state, Path.Combine(AppContext.BaseDirectory, "assets", "factory"));
             var tuner = _state.Tuner ?? new TunerPreferences();
             TuningBox.ItemsSource = TuningCatalog.All;
@@ -102,7 +103,7 @@ public partial class MainWindow : Window
             ReverbEnabled.IsChecked == true, (float)ReverbDecay.Value, (float)ReverbMix.Value / 100),
         new(EqEnabledBox.IsChecked == true, (float)BassKnob.Value, (float)MidKnob.Value, (float)TrebleKnob.Value,
             (float)PresenceKnob.Value, (float)DepthKnob.Value, (float)AmpVolumeKnob.Value, (float)BrightKnob.Value, (float)SagKnob.Value),
-        new(GateEnabled.IsChecked == true, (float)GateThreshold.Value, (float)GateRelease.Value));
+        new(GateEnabled.IsChecked == true, (float)GateThreshold.Value, (float)GateRelease.Value), CurrentPedals());
     private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
     private AudioSettings? CurrentAudio() => InputBox.SelectedItem is DeviceChoice i && OutputBox.SelectedItem is DeviceChoice o && ChannelBox.SelectedIndex >= 0
         ? new(i.Id, o.Id, ChannelBox.SelectedIndex, int.Parse((string)((ComboBoxItem)BufferBox.SelectedItem).Tag, CultureInfo.InvariantCulture),
@@ -134,6 +135,7 @@ public partial class MainWindow : Window
         AmpVolumeKnob.Value = amp.VolumeDb; BrightKnob.Value = amp.Bright; SagKnob.Value = amp.Sag;
         var gate = tone.Gate ?? NoiseGateSettings.Default;
         GateEnabled.IsChecked = gate.Enabled; GateThreshold.Value = gate.ThresholdDb; GateRelease.Value = gate.ReleaseMs;
+        ApplyPedals(tone.Pedals);
         if (_loaded) UpdateLabels();
     }
     private async void ToggleMonitor(object sender, RoutedEventArgs e)
@@ -167,6 +169,7 @@ public partial class MainWindow : Window
         $"Suporte: {r.SupportedPeriods}" + (r.FallbackReason == null ? "" : "\nMotivo do fallback: " + r.FallbackReason);
     private async Task StopMonitor(bool showStatus = true)
     {
+        ResetPitchGesture();
         SetBusy(true); var engine = _engine; _engine = null;
         if (engine != null) await engine.DisposeAsync();
         InputMeter.Value = OutputMeter.Value = 0; InputDb.Text = OutputDb.Text = "−∞ dBFS";
@@ -184,12 +187,14 @@ public partial class MainWindow : Window
         SavePresetButton.IsEnabled = DeletePresetButton.IsEnabled = !busy;
         GainSlider.IsEnabled = MasterSlider.IsEnabled = AmpBypass.IsEnabled = CabBypass.IsEnabled = MuteBox.IsEnabled = !busy;
         EffectsPanel.IsEnabled = !busy;
-        GatePanel.IsEnabled = !busy;
+        GatePanel.IsEnabled = PedalPanel.IsEnabled = ModulationPanel.IsEnabled = !busy;
+        CabPositionBox.IsEnabled = editing;
         StartButton.Content = _engine == null ? "INICIAR MONITOR" : "PARAR MONITOR";
         if (_loaded) UpdateLabels();
     }
     private void UpdateLabels()
     {
+        UpdatePedalLabels();
         GateThreshold.IsEnabled = GateRelease.IsEnabled = !_busy && GateEnabled.IsChecked == true;
         GateThreshold.DisabledText = GateRelease.DisabledText = "BYPASS";
         if (_engine == null) GateStateText.Text = GateEnabled.IsChecked == true ? "PRONTO" : "BYPASS";
@@ -289,6 +294,7 @@ public partial class MainWindow : Window
     private void Persist()
     {
         _state.Tuner = CurrentTunerPreferences();
+        _state.PedalKeys = CurrentPedalKeys();
         _state.LastTone = CurrentTone(); _state.LastAudio = CurrentAudio(); _store.Save(_state);
         _dirty = false; _lastSave = DateTime.UtcNow;
     }
@@ -297,7 +303,7 @@ public partial class MainWindow : Window
     private void ShowError(Exception ex) { StatusText.Text = "Erro: " + ex.Message; Log("ERROR " + ex); }
     private TunerPreferences CurrentTunerPreferences() => new((TuningBox.SelectedItem as TuningPreset)?.Id ?? "standard",
         TunerA4Box.SelectedItem is int hz ? hz : 440, TunerMuteBox.IsChecked == true);
-    private DspControls MonitorControls() => TunerMonitorControls(CurrentTone().Controls, _tunerActive, TunerMuteBox.IsChecked == true);
+    private DspControls MonitorControls() => TunerMonitorControls(CurrentTone().Controls with { PitchActive = PitchPressed }, _tunerActive, TunerMuteBox.IsChecked == true);
     internal static DspControls TunerMonitorControls(DspControls controls, bool active, bool silent) => controls with { Muted = controls.Muted || active && silent };
     private void ToggleTuner(object sender, RoutedEventArgs e) => SetTunerActive(!_tunerActive);
     private void SetTunerActive(bool enabled)
@@ -414,13 +420,16 @@ public partial class MainWindow : Window
             throw new InvalidOperationException("O preset de efeitos não foi preservado pela interface.");
         ApplyTone(original);
         _state.Presets.RemoveAll(p => p.Name == "UI smoke test"); ReloadPresets(); Persist();
+        VerifyPedalUiForSmoke();
         VerifyTunerUiForSmoke();
         SetTunerActive(false);
         GateEnabled.IsChecked = true; GateThreshold.Value = -55; GateRelease.Value = 150;
         var packExample = _state.Presets.Single(p=>p.Tone.Model?.EndsWith("EXP Brasil Solid Drive.nam",StringComparison.Ordinal)==true);
         ApplyTone(packExample.Tone);
         if (!AmpKindText.Text.Contains("EXPERIMENTAL",StringComparison.Ordinal)) throw new InvalidOperationException("Experimento não identificado na interface.");
-        StatusText.Text = "TonePack Vol.1 · 25 NAMs / 24 IRs / 25 presets · prévia sem captura real";
+        PitchEnabled.IsChecked = FilterEnabled.IsChecked = true;
+        MainScroll.ScrollToVerticalOffset(440);
+        StatusText.Text = "Pedal Lab · pitch local + oito filtros próprios · prévia sem captura real";
     }
     private void VerifyTunerUiForSmoke()
     {

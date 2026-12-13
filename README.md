@@ -1,10 +1,12 @@
-# GuitarDSP 0.6 — Windows x64
+# GuitarDSP 0.7 — Windows x64
 
-[Áudio 44,1/48 kHz e noise gate](AUDIO-GATE.md) · [Afinador e afinações](TUNER.md) · [Potenciômetros e controles do AMP](AMP-CONTROLS.md) · [Timbres e efeitos incluídos](TONES.md) · [Resultados dos testes](VALIDATION.md)
+[Pitch, Filter Lab e novos pedais](PEDALS.md) · [Áudio 44,1/48 kHz e noise gate](AUDIO-GATE.md) · [Afinador e afinações](TUNER.md) · [Potenciômetros e controles do AMP](AMP-CONTROLS.md) · [Timbres e efeitos incluídos](TONES.md) · [Resultados dos testes](VALIDATION.md)
 
 ![Interface do GuitarDSP](GuitarDSP-interface.png)
 
-Monitor de guitarra independente: entrada física → detector dry do gate / conversão de taxa → Gain → AMP NAM/drive básico → EQ do app → Volume → CAB IR → atenuação do gate → Chorus → Delay → Reverb → Master → saída física. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
+Monitor de guitarra independente: entrada física → detector dry do gate / conversão de taxa → Compressor → Pitch → Filter Lab → Gain → AMP NAM/drive básico → EQ do app → Volume → CAB IR → atenuação do gate → Phaser → Tremolo → Chorus → Delay → Reverb → Master → saída física. O CAB também pode ser colocado no final, com o monitor parado. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
+
+A versão **0.7** acrescenta pitch de −24 a +24 semitons com tecla local configurável (Espaço por padrão), tempos independentes de subida/retorno, oito filtros/synths originais no Filter Lab, compressor, phaser e tremolo/pan. A tecla não é global e se libera ao trocar de janela. Os efeitos são próprios, sem algoritmos/presets proprietários da FM4 ou UltraRig. O pitch é experimental: a janela de 2048 amostras corresponde a ~43 ms em 48 kHz e pode alterar ataques/acordes; não foi medida latência total. Guia e exemplos em [PEDALS.md](PEDALS.md).
 
 A versão 0.6 inclui **TonePack Vol.1: 25 NAMs, 24 IRs e 25 presets de partida**. Os arquivos aparecem nos dropdowns ao abrir; os presets `PACK 01` a `PACK 25` são acrescentados uma única vez sem substituir seus timbres. Há Marshall, Orange via Axe-Fx II, ENGL, Mesa de origem LT não detalhada, Friedman, Peavey, Laney, Sovtek, Magnatone, Ceriatone, Splawn, Driftwood e Bugera. Cinco NAMs e sete IRs são experimentais próprios, claramente identificados. O guia [TONES.md](TONES.md) separa fontes, licenças, tipos de arquivo e links de Meteoro/profissionais para download pessoal. Os arquivos de terceiros não foram rebatizados como capturas oficiais.
 

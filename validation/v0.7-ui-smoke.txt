@@ -1,0 +1,2 @@
+UI exit: 0
+Packaged app UI: passed

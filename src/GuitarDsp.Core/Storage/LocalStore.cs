@@ -13,10 +13,10 @@ public sealed record LibraryItem(string FileName, string Name, string? Details =
 }
 public sealed record Tone(string? Model = null, string? Ir = null, float GainDb = 0, float MasterDb = -18,
     bool AmpBypass = false, bool CabBypass = false, bool Muted = false, EffectSettings? Effects = null, AmpSettings? Amp = null,
-    NoiseGateSettings? Gate = null)
+    NoiseGateSettings? Gate = null, PedalSettings? Pedals = null)
 {
     [System.Text.Json.Serialization.JsonIgnore]
-    public DspControls Controls => new(GainDb, MasterDb, AmpBypass, CabBypass, Muted, Effects, Amp, Gate);
+    public DspControls Controls => new(GainDb, MasterDb, AmpBypass, CabBypass, Muted, Effects, Amp, Gate, Pedals);
 }
 public sealed record Preset(string Name, Tone Tone)
 {
@@ -29,6 +29,7 @@ public sealed class AppState
     public AudioSettings? LastAudio { get; set; }
     public List<Preset> Presets { get; set; } = [];
     public TunerPreferences? Tuner { get; set; }
+    public PedalKeySettings? PedalKeys { get; set; }
     public List<string> InstalledPacks { get; set; } = [];
 }
 
@@ -141,6 +142,7 @@ public sealed class LocalStore
             ValidateTone(state.LastTone);
             state.InstalledPacks ??= [];
             state.Tuner?.Validate();
+            state.PedalKeys?.Validate();
             foreach (var p in state.Presets) ValidateTone(p.Tone);
             return state;
         } catch (Exception ex) when (ex is JsonException or InvalidDataException) {
@@ -154,12 +156,14 @@ public sealed class LocalStore
         tone.Effects?.Validate();
         tone.Amp?.Validate();
         tone.Gate?.Validate();
+        tone.Pedals?.Validate();
         if (!float.IsFinite(tone.GainDb) || !float.IsFinite(tone.MasterDb) || tone.GainDb is < -24 or > 36 || tone.MasterDb is < -60 or > 6)
             throw new InvalidDataException("Ganho do preset fora dos limites.");
     }
     public void Save(AppState state)
     {
         state.Tuner?.Validate();
+        state.PedalKeys?.Validate();
         ValidateTone(state.LastTone);
         foreach (var p in state.Presets) ValidateTone(p.Tone);
         var path = Path.Combine(Root, "state.json"); var tmp = path + ".tmp";

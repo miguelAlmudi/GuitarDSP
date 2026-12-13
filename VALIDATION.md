@@ -1,3 +1,52 @@
+# Validação da versão 0.7 — Pedal Lab
+
+Data: **13 de dezembro de 2026**. Novos pedais próprios MIT; motor nativo ABI 2 e arquivos do TonePack Vol.1 sem alteração. Esta seção descreve somente os ensaios da 0.7; resultados anteriores abaixo têm suas respectivas datas e configurações.
+
+## DSP e persistência
+
+**58 testes sem hardware aprovados, 0 falhas** (47 anteriores + 11 grupos novos); build Release sem avisos/erros. Os grupos novos cobrem: migração de configurações antigas com efeitos desligados; presets com todos os parâmetros novos e preferência de tecla separada; rejeição de valores inválidos; gesto transitório ausente do estado salvo; bypass exato; subida/retorno; processamento em blocos parciais; compressor contra razão estática calculada; filtros/synth com parâmetros extremos, silêncio e troca de modo; envelope por dinâmica; phaser e tremolo estéreo; IR após efeitos contra convolução de referência por canal; bloqueio de mudança de ordem durante sessão; **zero bytes de alocação gerenciada** no processamento após aquecimento.
+
+Pitch: sinais senoidais **sintéticos** de 82,4069 e 440 Hz, em 44,1 e 48 kHz, com intervalos −12, −5, +7 e +12 st. As frequências espectrais dominantes ficaram dentro da tolerância de 25 cents de seus alvos; os valores observados ficaram aproximadamente entre 41,19 e 879,99 Hz. Também foram exercitadas mudanças de ±24 st e acionamento/retorno em 44,1/48/96 kHz. Isso valida o algoritmo em sinais simples, não qualidade em acordes ou afinação garantida de guitarra real.
+
+Filtro: oito modos distintos, funcionamento em 44,1/48/96 kHz, silêncio de 1,5 s após o estímulo e parâmetros nos extremos sem saída não finita. O Mono synth é rastreador monofônico simples. Nenhum desses ensaios mede fidelidade à FM4 ou ao Whammy comercial.
+
+O pitch usa janela de análise de 2048 amostras, ~42,7 ms em DSP 48 kHz; é uma característica do projeto, **não latência física medida**. Ataques e acordes podem apresentar difusão/metalicidade. Bypass/repouso voltam ao caminho direto; retorno tem crossfade de até 12 ms após alcançar zero.
+
+## Interface
+
+Smoke WPF real em perfil isolado, sem abrir monitor: validação anterior do TonePack/amp/afinador e novos testes de Espaço, repetição de tecla, liberação em editor e ao desativar janela, bloqueio em segundo plano/com modificador, tecla F8, alternância, captura de mouse, desligamento do efeito, round-trip de presets e bloqueio do seletor de ordem enquanto há sessão. Espaço em Preview é consumido antes do botão Iniciar/Parar em foco. A captura de tela é uma prévia sem áudio real. Nenhum atalho global foi registrado.
+
+## Desempenho sintético neste computador
+
+Marshall JCM2000 crunch + IR Brutal Blend 6, pitch +12 acionado, Filter Lab Vowel, compressor, phaser, tremolo, chorus, delay e reverb ligados. DSP 48 kHz, blocos de 128, 10 segundos sintéticos por cenário após aquecimento. Tempos de parede por bloco, sujeitos ao escalonador; o orçamento de áudio por bloco é 2,667 ms. Não incluem I/O e conversão de taxa, não são porcentagem da CPU inteira nem latência.
+
+| Ordem | Média | p99 | Máximo observado | Carga DSP | Alocações |
+|---|---:|---:|---:|---:|---:|
+| CAB antes dos efeitos | 0,6148 ms | 1,0838 ms | 1,4311 ms | 23,1% | 0 bytes |
+| CAB depois dos efeitos | 0,7533 ms | 1,5506 ms | 51,0666 ms | 28,2% | 0 bytes |
+
+O máximo de 51 ms inclui uma pausa observada no processo e excede o orçamento; não se afirma ausência de cortes em qualquer carga. Média/p99 não garantem deadlines em Windows. O CAB final usa dois estados de convolução e custa mais. Dados: `validation/v0.7-pedal-cost.csv`. A regressão sem os novos pedais também passou na comparação com as referências sintéticas anteriores: drive+IR idêntico, diferença máxima ~1,6894e−6 para Marshall+IR em relação à DLL antiga usada na referência. Não se trata de nova mudança no motor NAM nesta versão.
+
+## WASAPI compartilhado com segundo cliente, saída muda
+
+Dispositivo **3- USB Audio Device**, entrada mono 48 kHz, saída estéreo 48 kHz, canal 1, reserva 20 ms. Tank-G USB em 44,1 kHz **não estava disponível neste ensaio**. Marshall JCM2000 + IR Brutal Blend 6 e todos os efeitos novos e anteriores ligados, pitch acionado, afinador dry em paralelo; gate bypass. Outro cliente NAudio compartilhou a mesma captura e reproduziu zeros simultaneamente. Nenhuma gravação foi salva; saída do GuitarDSP também muda.
+
+Três sessões de **10 s**, pedidos 0 / 128 / −1. Driver aceitou **480 frames**, buffer **1056 frames**, IAudioClient3, sem fallback. Sessão 128 deliberadamente sem eventos para testar recuperação por consulta periódica. Última sessão com CAB depois dos efeitos, demais com CAB antes. Mudança de ordem via SetControls foi rejeitada antes de chegar à thread de áudio.
+
+| Pedido | Faltas | Descartes | Descontinuidades reportadas | Carga DSP | Maior bloco |
+|---|---:|---:|---:|---:|---:|
+| 0 | 0 | 0 | 3 | 35,5% | 10,922 ms |
+| 128 (sem eventos) | 0 | 0 | 3 | 22,0% | 2,608 ms |
+| −1 / CAB no final | 0 | 0 | 1 | 36,8% | 6,158 ms |
+
+Logs completos em `validation/v0.7-audio-usb.txt`. É um teste curto e mudo de concorrência WASAPI, **não uma audição com guitarra, teste do navegador BandLab real, teste de todos os dispositivos nem medição de latência entre entrada e saída**. Houve descontinuidades sinalizadas pelo driver; zero faltas/descartes do app não elimina esse dado. Os testes anteriores de conversão 44,1↔48 kHz e relógios independentes continuam na suíte.
+
+## Limites da entrega
+
+Sem validação perceptual com guitarra, gravação de comparação, controle MIDI/USB da pedaleira, importação de patches FM4, preservação de formantes ou identidade com algoritmos comerciais. Não foram alterados drivers, formatos de dispositivos ou firmware. Novos efeitos e CAB final aumentam custo/atraso; compare um de cada vez com volume baixo. A biblioteca 25 NAMs / 24 IRs e suas licenças permanecem incluídas, sem novos arquivos de terceiros nesta versão.
+
+---
+
 # Validação da versão 0.6 — TonePack Vol.1
 
 Data: **12 de dezembro de 2026**. **47 testes sem hardware aprovados, 0 falhas**; build Release com 0 avisos e 0 erros. Smoke WPF real aprovado em perfil isolado. Logs: `validation/v0.6-build.txt`, `v0.6-pack-tests.txt`, `v0.6-ui-smoke.txt`, `v0.6-profile.txt` e `v0.6-model-cost.csv`.

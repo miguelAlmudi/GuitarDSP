@@ -1,5 +1,10 @@
 # Componentes e licenças
 
+## Novos pedais da versão 0.7
+
+Pitch/phase vocoder, banco Filter Lab, compressor, phaser e tremolo são implementações próprias MIT de técnicas DSP usuais. O phase vocoder usa a FFT do NAudio 3.3.0, já licenciado abaixo; não incorpora código de implementação externa de pitch. Não houve nova dependência. Line 6 FM4 e UltraRig foram consultados como referências de funcionalidades, sem incorporar código, firmware, presets, algoritmos proprietários, imagens ou logotipos. As marcas pertencem aos respectivos titulares; não há vínculo nem endosso, emulação oficial ou controle do hardware. O painel roxo é desenhado em XAML.
+
+
 Na 0.6, TonePack Vol.1 amplia os dados externos para 20 NAMs do repositório `pelennor2170/NAM_models` (mesma revisão `944ca6718581c60cc5365586d2f378d740e181f3`, GPL-3.0), 11 IRs Jester (CC0, mesmo espelho/revisão já documentado) e seis IRs BestPlugins de **David Fau Casquel**, sob **GPL-2.0-or-later**, preservados do diretório `trunk/IR/BestPlugins_Amps` de [Guitarix](https://github.com/brummer10/guitarix/tree/c18479644306d148985196336f1c291bcfaac632/trunk/IR/BestPlugins_Amps). O aviso específico acompanha os arquivos em `assets/factory/licenses/BestPlugins-origin.txt`; `BestPlugins-GPL-2.0.txt` preserva o COPYING upstream, incluindo textos integrais GPL 2 e 3. São dados externos carregados em runtime, com licença separada do app. Nenhum código Guitarix foi incorporado.
 
 Cinco NAMs experimentais (LSTM4 com pesos matemáticos próprios, sem treinamento) e sete IRs sintéticos foram criados pelo gerador MIT `tools/Create-TonePack.py`; receita, licença e metadados acompanham o pack. Não foram derivados de gravações de amps/caixas comerciais. Não são modelos Meteoro, Orange ou de qualquer outro fabricante. A estrutura do arquivo NAM segue a API/formato aberto do NAM Core MIT; nenhum peso dos exemplos upstream foi copiado.

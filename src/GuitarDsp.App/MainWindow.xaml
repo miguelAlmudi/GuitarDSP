@@ -1,11 +1,11 @@
 <Window x:Class="GuitarDsp.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:GuitarDsp.App.Controls"
- Title="GuitarDSP 0.6 · TonePack Vol.1" Width="1160" Height="980" MinWidth="1000" MinHeight="700" Background="#141619" Foreground="#F1F0ED" FontFamily="Segoe UI" FontSize="14" Loaded="OnLoaded" Closing="OnClosing">
- <ScrollViewer VerticalScrollBarVisibility="Auto" Background="#141619">
+ Title="GuitarDSP 0.7 · Pedal Lab" Width="1160" Height="980" MinWidth="1000" MinHeight="700" Background="#141619" Foreground="#F1F0ED" FontFamily="Segoe UI" FontSize="14" Loaded="OnLoaded" Closing="OnClosing" PreviewKeyDown="PitchKeyDown" PreviewKeyUp="PitchKeyUp" Deactivated="PitchWindowDeactivated">
+ <ScrollViewer x:Name="MainScroll" VerticalScrollBarVisibility="Auto" Background="#141619">
  <StackPanel Margin="30,24">
   <DockPanel Margin="0,0,0,22">
    <Button x:Name="StartButton" DockPanel.Dock="Right" Content="INICIAR MONITOR" Click="ToggleMonitor" Background="#EFB35B" Foreground="#16191D" FontWeight="Bold" MinWidth="205"/>
    <Button x:Name="TunerToggleButton" DockPanel.Dock="Right" Content="AFINADOR" Click="ToggleTuner" Margin="0,0,12,0" MinWidth="150"/>
-   <StackPanel><TextBlock FontSize="29" FontWeight="Bold" Text="GUITAR DSP"/><TextBlock Text="WET MONITOR   /   GATE → AMP + CAB → CHORUS → DELAY → REVERB" Foreground="#EFB35B" FontSize="11" Margin="1,4,0,0"/></StackPanel>
+   <StackPanel><TextBlock FontSize="29" FontWeight="Bold" Text="GUITAR DSP"/><TextBlock x:Name="ChainText" Text="WET MONITOR" TextWrapping="Wrap" Foreground="#EFB35B" FontSize="11" Margin="1,4,0,0"/></StackPanel>
   </DockPanel>
   <TextBlock x:Name="StatusText" Text="Pronto para conectar." Foreground="#EFB35B" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,16"/>
   <Border Style="{StaticResource Card}" Margin="0,0,0,16">
@@ -62,6 +62,34 @@
     <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="18,0,0,0"><TextBlock x:Name="GateStateText" Text="BYPASS" Foreground="#76D0A4" FontWeight="Bold"/><TextBlock x:Name="GateReductionText" Text="0 dB de redução" Foreground="#A4ACB5" FontSize="12" Margin="0,8,0,0"/><TextBlock Text="Mantém as caudas de delay e reverb." TextWrapping="Wrap" Foreground="#7F8994" FontSize="11" Margin="0,8,0,0"/></StackPanel>
    </Grid>
   </Border>
+
+  <StackPanel x:Name="PedalPanel">
+   <Border Style="{StaticResource Card}" Margin="0,0,0,16" Background="#252D32">
+    <Expander Header="COMPRESSOR · antes do AMP" Foreground="#F1F0ED">
+     <DockPanel Margin="0,16,0,0"><StackPanel Width="240"><CheckBox x:Name="CompressorEnabled" Content="COMPRESSOR" Checked="ControlsChanged" Unchecked="ControlsChanged"/><TextBlock Text="Equilibra a dinâmica antes da distorção. Ataque 5 ms / release 100 ms." TextWrapping="Wrap" Foreground="#A4ACB5" FontSize="12" Margin="0,12,18,0"/></StackPanel><UniformGrid Columns="3"><controls:AmpKnob x:Name="CompThreshold" Label="THRESHOLD" Minimum="-50" Maximum="-6" Value="-24" ResetValue="-24" Unit="dB" SmallChange=".5" ValueChanged="SliderChanged"/><controls:AmpKnob x:Name="CompRatio" Label="RATIO" Minimum="1" Maximum="10" Value="3" ResetValue="3" Unit=":1" SmallChange=".1" ValueChanged="SliderChanged"/><controls:AmpKnob x:Name="CompMakeup" Label="MAKEUP" Minimum="0" Maximum="12" Value="0" ResetValue="0" Unit="dB" SmallChange=".5" ValueChanged="SliderChanged"/></UniformGrid></DockPanel>
+    </Expander>
+   </Border>
+   <Border Style="{StaticResource Card}" Margin="0,0,0,16" BorderBrush="#826F45" Background="#29271F">
+    <StackPanel>
+     <DockPanel><CheckBox x:Name="PitchEnabled" DockPanel.Dock="Right" Content="ATIVAR PITCH" Checked="ControlsChanged" Unchecked="ControlsChanged"/><TextBlock Text="PITCH BEND · expressão por tecla" FontWeight="Bold" Foreground="#F5D19B"/></DockPanel>
+     <DockPanel Margin="0,14,0,0"><StackPanel Width="250" Margin="0,0,18,0">
+      <WrapPanel><TextBlock Text="Tecla local " VerticalAlignment="Center"/><ComboBox x:Name="PitchKeyBox" Width="100" SelectionChanged="PitchKeyChanged"/></WrapPanel>
+      <CheckBox x:Name="PitchToggleBox" Content="Alternar ao apertar" Margin="0,8,0,8" Checked="PitchKeyModeChanged" Unchecked="PitchKeyModeChanged"/>
+      <Button x:Name="PitchHoldButton" Content="SEGURAR PITCH" Focusable="False" PreviewMouseLeftButtonDown="PitchMouseDown" PreviewMouseLeftButtonUp="PitchMouseUp" LostMouseCapture="PitchMouseLost" Padding="12,12"/>
+      <TextBlock x:Name="PitchStateText" Foreground="#F5D19B" FontSize="12" Margin="0,8,0,0"/>
+     </StackPanel><UniformGrid Columns="4"><controls:AmpKnob x:Name="PitchTarget" Label="INTERVALO" Minimum="-24" Maximum="24" Value="12" ResetValue="12" Unit="st" SmallChange="1" ValueChanged="SliderChanged"/><controls:AmpKnob x:Name="PitchRise" Label="SUBIDA" Minimum="10" Maximum="2000" Value="180" ResetValue="180" Unit="ms" SmallChange="10" ValueChanged="SliderChanged"/><controls:AmpKnob x:Name="PitchFall" Label="RETORNO" Minimum="10" Maximum="2000" Value="250" ResetValue="250" Unit="ms" SmallChange="10" ValueChanged="SliderChanged"/><controls:AmpKnob x:Name="PitchMix" Label="MIX" Minimum="0" Maximum="100" Value="100" ResetValue="100" Unit="%" SmallChange="1" ValueChanged="SliderChanged"/></UniformGrid></DockPanel>
+     <TextBlock Text="Só nesta janela · segure e solte a tecla ou o botão · janela de análise 2048 amostras (~43 ms a 48 kHz), além do áudio do sistema. Pode alterar ataques e acordes." Foreground="#ADA58E" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"/>
+    </StackPanel>
+   </Border>
+   <Border Style="{StaticResource Card}" Margin="0,0,0,16" BorderBrush="#806797" Background="#30273B">
+    <StackPanel>
+     <DockPanel><CheckBox x:Name="FilterEnabled" DockPanel.Dock="Right" Content="ATIVAR FILTER LAB" Checked="ControlsChanged" Unchecked="ControlsChanged"/><TextBlock Text="FILTER LAB · filtros e synth" FontWeight="Bold" Foreground="#DDBBF5"/></DockPanel>
+     <DockPanel Margin="0,12,0,10"><StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0"><Button Content="A · FUNK" Tag="0" Click="FilterQuick" Padding="12,7" Margin="0,0,6,0"/><Button Content="B · WAH" Tag="1" Click="FilterQuick" Padding="12,7" Margin="0,0,6,0"/><Button Content="C · STEP" Tag="2" Click="FilterQuick" Padding="12,7" Margin="0,0,6,0"/><Button Content="D · SYNTH" Tag="3" Click="FilterQuick" Padding="12,7"/></StackPanel><ComboBox x:Name="FilterModeBox" SelectionChanged="PedalSelectionChanged"/></DockPanel>
+     <UniformGrid Columns="6"><controls:AmpKnob x:Name="FilterFreq" Label="FREQ" Minimum="100" Maximum="6000" Value="700" ResetValue="700" Unit="Hz" SmallChange="10" ValueChanged="SliderChanged"/><controls:AmpKnob x:Name="FilterQ" Label="Q" Minimum="0.5" Maximum="6" Value="2" ResetValue="2" Unit="" SmallChange=".1" ValueChanged="SliderChanged"/><controls:AmpKnob x:Name="FilterSpeed" Label="SPEED" Minimum="0.1" Maximum="8" Value="2" ResetValue="2" Unit="Hz" SmallChange=".1" ValueChanged="SliderChanged"/><controls:AmpKnob x:Name="FilterSensitivity" Label="SENS" Minimum="0.1" Maximum="10" Value="3" ResetValue="3" Unit="" SmallChange=".1" ValueChanged="SliderChanged"/><controls:AmpKnob x:Name="FilterDepth" Label="DEPTH" Minimum="0" Maximum="100" Value="65" ResetValue="65" Unit="%" SmallChange="1" ValueChanged="SliderChanged"/><controls:AmpKnob x:Name="FilterMix" Label="MIX" Minimum="0" Maximum="100" Value="80" ResetValue="80" Unit="%" SmallChange="1" ValueChanged="SliderChanged"/></UniformGrid>
+     <TextBlock Text="Oito algoritmos próprios inspirados no conceito da FM4. Os botões A–D carregam ajustes rápidos; salve suas alterações em um preset. Synth monofônico experimental: toque uma nota por vez." Foreground="#BDAACB" TextWrapping="Wrap" FontSize="11"/>
+    </StackPanel>
+   </Border>
+  </StackPanel>
   <Border BorderBrush="#666A55" BorderThickness="1" CornerRadius="10" Padding="22,18" Margin="0,0,0,16">
    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#34372C" Offset="0"/><GradientStop Color="#24271F" Offset="0.55"/><GradientStop Color="#1B1E18" Offset="1"/></LinearGradientBrush></Border.Background>
    <StackPanel>
@@ -90,11 +118,21 @@
   </Border>
   <Border Style="{StaticResource Card}" Margin="0,0,0,16" Padding="22,14">
    <DockPanel>
+    <ComboBox x:Name="CabPositionBox" DockPanel.Dock="Right" Width="210" Margin="16,0,0,0" SelectedIndex="0" SelectionChanged="PedalSelectionChanged" ToolTip="Pare o monitor para mudar a posição do IR."><ComboBoxItem Content="IR antes dos efeitos"/><ComboBoxItem Content="IR depois dos efeitos"/></ComboBox>
     <CheckBox x:Name="CabBypass" DockPanel.Dock="Right" Content="BYPASS CAB" Margin="16,0,0,0" Checked="ControlsChanged" Unchecked="ControlsChanged"/>
     <Button x:Name="ImportIrButton" DockPanel.Dock="Right" Content="+ IR" Click="ImportIr" Padding="12,6" Margin="8,0,0,0"/>
     <TextBlock Text="03   CAIXA / IR" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,24,0"/>
     <ComboBox x:Name="IrBox" SelectionChanged="LibraryChanged" ToolTip="{Binding SelectedItem.Details, RelativeSource={RelativeSource Self}}"/>
    </DockPanel>
+  </Border>
+
+  <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+   <Expander Header="PHASER / TREMOLO · depois do AMP" Foreground="#F1F0ED" IsExpanded="False">
+    <Grid x:Name="ModulationPanel" Margin="0,16,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="24"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <StackPanel><CheckBox x:Name="PhaserEnabled" Content="PHASER · 6 estágios" Checked="ControlsChanged" Unchecked="ControlsChanged"/><UniformGrid Columns="4" Margin="0,14,0,0"><controls:AmpKnob x:Name="PhaserRate" Label="SPEED" Minimum="0.1" Maximum="8" Value="0.4" ResetValue="0.4" Unit="Hz" SmallChange=".1" ValueChanged="SliderChanged"/><controls:AmpKnob x:Name="PhaserDepth" Label="DEPTH" Minimum="0" Maximum="100" Value="70" ResetValue="70" Unit="%" SmallChange="1" ValueChanged="SliderChanged"/><controls:AmpKnob x:Name="PhaserMix" Label="MIX" Minimum="0" Maximum="100" Value="50" ResetValue="50" Unit="%" SmallChange="1" ValueChanged="SliderChanged"/><controls:AmpKnob x:Name="PhaserFeedback" Label="FEEDBACK" Minimum="0" Maximum="75" Value="20" ResetValue="20" Unit="%" SmallChange="1" ValueChanged="SliderChanged"/></UniformGrid></StackPanel>
+     <StackPanel Grid.Column="2"><CheckBox x:Name="TremoloEnabled" Content="TREMOLO / PAN" Checked="ControlsChanged" Unchecked="ControlsChanged"/><UniformGrid Columns="3" Margin="0,14,0,0"><controls:AmpKnob x:Name="TremoloRate" Label="SPEED" Minimum="0.1" Maximum="12" Value="4" ResetValue="4" Unit="Hz" SmallChange=".1" ValueChanged="SliderChanged"/><controls:AmpKnob x:Name="TremoloDepth" Label="DEPTH" Minimum="0" Maximum="100" Value="60" ResetValue="60" Unit="%" SmallChange="1" ValueChanged="SliderChanged"/><controls:AmpKnob x:Name="TremoloStereo" Label="STEREO" Minimum="0" Maximum="100" Value="0" ResetValue="0" Unit="%" SmallChange="1" ValueChanged="SliderChanged"/></UniformGrid></StackPanel>
+    </Grid>
+   </Expander>
   </Border>
   <Border Style="{StaticResource Card}" Margin="0,0,0,16" Padding="18,14">
    <Expander Header="04   CHORUS / DELAY / REVERB" Foreground="#F1F0ED" IsExpanded="True">

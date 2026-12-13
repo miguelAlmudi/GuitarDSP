@@ -5,7 +5,13 @@ namespace GuitarDsp.Core.Dsp;
 public sealed class DspChain : IDisposable
 {
     public const int BlockSize = 128;
-    private readonly NativeModel? _amp, _cab;
+    private readonly NativeModel? _amp, _cab, _cabSecond;
+    private readonly bool _cabAfter;
+    private readonly PitchPedal _pitch;
+    private readonly FilterLab _filter;
+    private readonly PedalCompressor _compressor;
+    private readonly StudioModulation _modulation;
+    private readonly float[] _pedal = new float[BlockSize], _shifted = new float[BlockSize], _unused = new float[BlockSize];
     private readonly StereoEffects _effects;
     private readonly ToneStack _tone;
     private readonly BasicDrive _basicDrive;
@@ -24,6 +30,11 @@ public sealed class DspChain : IDisposable
         var ampSettings = controls.Amp ?? AmpSettings.Default;
         ampSettings.Validate();
         controls.Gate?.Validate();
+        controls.Pedals?.Validate();
+        var pedals = controls.Pedals ?? PedalSettings.Default;
+        _cabAfter = pedals.CabAfterEffects;
+        _pitch = new(sampleRate); _compressor = new(sampleRate); _filter = new(sampleRate, pedals.Filter ?? FilterSettings.Default);
+        _modulation = new(sampleRate);
         _gate = new(sampleRate);
         _tone = new(sampleRate, ampSettings);
         _basicDrive = new(sampleRate, ampSettings);
@@ -34,7 +45,10 @@ public sealed class DspChain : IDisposable
         _gain = MathF.Pow(10, controls.GainDb / 20); _master = MathF.Pow(10, controls.MasterDb / 20);
         try {
             if (modelPath != null) _amp = NativeModel.Open(modelPath, sampleRate, BlockSize, false);
-            if (irPath != null) _cab = NativeModel.Open(irPath, sampleRate, BlockSize, true);
+            if (irPath != null) {
+                _cab = NativeModel.Open(irPath, sampleRate, BlockSize, true);
+                if (_cabAfter) _cabSecond = NativeModel.Open(irPath, sampleRate, BlockSize, true);
+            }
             ModelNote = _amp == null ? "Drive básico · saturação algorítmica" : _amp.ExpectedRate <= 0
                 ? $"NAM sem sample_rate: usando {sampleRate} Hz; taxa de treino desconhecida."
                 : $"NAM · taxa de treino {_amp.ExpectedRate:0} Hz";
@@ -44,10 +58,16 @@ public sealed class DspChain : IDisposable
     public void Process(float[] input, float[] left, float[] right, int count, DspControls controls)
     {
         if (count < 0 || count > BlockSize) throw new ArgumentOutOfRangeException(nameof(count));
+        var pedals = controls.Pedals ?? PedalSettings.Default;
+        if (pedals.CabAfterEffects != _cabAfter) throw new InvalidOperationException("Pare o monitor para mudar a posição do CAB.");
+        Array.Copy(input, _pedal, count);
+        _compressor.Process(_pedal, count, pedals.Compressor ?? CompressorSettings.Default);
+        _pitch.Process(_pedal, _shifted, count, pedals.Pitch ?? PitchSettings.Default, controls.PitchActive);
+        _filter.Process(_shifted, count, pedals.Filter ?? FilterSettings.Default);
         var targetGain = MathF.Pow(10, Math.Clamp(controls.GainDb, -24, 36) / 20);
         var targetMaster = MathF.Pow(10, Math.Clamp(controls.MasterDb, -60, 6) / 20);
         for (int n = 0; n < count; n++) {
-            _gain += _smooth * (targetGain - _gain); _driven[n] = input[n] * _gain;
+            _gain += _smooth * (targetGain - _gain); _driven[n] = _shifted[n] * _gain;
         }
         // Keep model histories warm while bypassed. No loading or Reset in the audio loop.
         if (_amp != null) _amp.Process(_driven, _ampL, _ampR, count);
@@ -60,13 +80,20 @@ public sealed class DspChain : IDisposable
             _ampL[n] *= _ampVolume;
         }
         if (controls.AmpBypass) Array.Copy(_driven, _ampL, count);
-        if (_cab != null) _cab.Process(_ampL, _cabL, _cabR, count);
+        if (_cab != null && !_cabAfter) _cab.Process(_ampL, _cabL, _cabR, count);
         for (int n = 0; n < count; n++) {
-            left[n] = _cab == null || controls.CabBypass ? _ampL[n] : _cabL[n];
-            right[n] = _cab == null || controls.CabBypass ? _ampL[n] : _cabR[n];
+            left[n] = _cab == null || _cabAfter || controls.CabBypass ? _ampL[n] : _cabL[n];
+            right[n] = _cab == null || _cabAfter || controls.CabBypass ? _ampL[n] : _cabR[n];
         }
         _gate.Process(input, left, right, count, controls.Gate ?? NoiseGateSettings.Default);
+        _modulation.Process(left, right, count, pedals.Modulation ?? ModulationSettings.Default);
         _effects.Process(left, right, count, controls.Effects ?? EffectSettings.Default);
+        if (_cabAfter && _cab != null && _cabSecond != null) {
+            // Diagonal stereo convolution: IR L on L, IR R on R; never sum stereo FX to mono.
+            _cab.Process(left, _cabL, _unused, count);
+            _cabSecond.Process(right, _unused, _cabR, count);
+            if (!controls.CabBypass) { Array.Copy(_cabL, left, count); Array.Copy(_cabR, right, count); }
+        }
         for (int n = 0; n < count; n++) {
             _master += _smooth * (targetMaster - _master); _fade = Math.Min(1, _fade + _fadeStep);
             var l = left[n] * _master * _fade;
@@ -77,5 +104,5 @@ public sealed class DspChain : IDisposable
             right[n] = controls.Muted ? 0 : Math.Clamp(r, -.98f, .98f);
         }
     }
-    public void Dispose() { _cab?.Dispose(); _amp?.Dispose(); }
+    public void Dispose() { _cabSecond?.Dispose(); _cab?.Dispose(); _amp?.Dispose(); }
 }
