@@ -1,0 +1,1 @@
+Viewport 643x665 DIP; board 626x1822; vertical scroll 1273; 40 knobs 76x96 DIP unscaled; reflow, scroll reachability, no overlap, preset preservation, overlays, pitch LED and live resize passed.

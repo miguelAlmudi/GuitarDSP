@@ -13,9 +13,11 @@ public partial class MainWindow
     private void BoardSizeChanged(object sender,SizeChangedEventArgs e)=>UpdateBoardLayout();
     private void UpdateBoardLayout()
     {
-        if(BoardRoot==null || ViewportRoot==null)return;
-        // Keep a readable design width. Viewbox uniformly fits both axes on smaller windows.
-        BoardRoot.Width=Math.Clamp(ViewportRoot.ActualWidth,1280,1600);
+        if(ViewportRoot==null || HeaderStack==null || TunerPanel==null || DiagnosticsPanel==null)return;
+        double width=Math.Max(280,ViewportRoot.ActualWidth-24),top=HeaderStack.ActualHeight+8;
+        TunerPanel.Width=Math.Min(780,width);DiagnosticsPanel.Width=Math.Min(900,width);
+        TunerPanel.Margin=DiagnosticsPanel.Margin=new Thickness(0,top,0,0);
+        TunerPanel.MaxHeight=DiagnosticsPanel.MaxHeight=Math.Max(180,ViewportRoot.ActualHeight-top-8);
     }
     private bool CloseBoardOverlay()
     {
@@ -37,27 +39,54 @@ public partial class MainWindow
             foreach(var nested in Descendants<T>(child))yield return nested;
         }
     }
-    internal void VerifyCompactLayout()
+    private void VerifyResponsiveBounds()
     {
         UpdateLayout();
-        var viewport=new Rect(new Point(),ViewportRoot.RenderSize);
-        var required=new FrameworkElement[]{CompressorCard,PitchCard,FilterCard,AmpCard,GatePanel,ModulationCard,TremoloCard,ChorusCard,DelayCard,ReverbCard,CabPanel,PresetsRow,StatsText,PerformanceText,StartButton,ChainText};
-        foreach(var card in required){
-            var bounds=card.TransformToAncestor(ViewportRoot).TransformBounds(new Rect(card.RenderSize));
-            if(bounds.Left<-.5 || bounds.Top<-.5 || bounds.Right>viewport.Right+.5 || bounds.Bottom>viewport.Bottom+.5)
-                throw new InvalidOperationException("Painel fora da tela: "+card.Name+" "+bounds+" viewport "+viewport);
+        var content=new Rect(BoardRoot.RenderSize);
+        foreach(var card in new FrameworkElement[]{AudioCard,CompressorCard,PitchCard,FilterCard,AmpCard,GatePanel,ModulationCard,TremoloCard,ChorusCard,DelayCard,ReverbCard,CabPanel,PresetsRow,StatsText,PerformanceText}){
+            var bounds=card.TransformToAncestor(BoardRoot).TransformBounds(new Rect(card.RenderSize));
+            if(bounds.Left<-.5 || bounds.Right>content.Right+.5 || bounds.Bottom>content.Bottom+.5)
+                throw new InvalidOperationException("Controle cortado no board: "+card.Name+" "+bounds+" content "+content);
         }
+        if(BoardScroll.ExtentWidth>BoardScroll.ViewportWidth+1)throw new InvalidOperationException("Rolagem horizontal inesperada.");
         var knobs=Descendants<AmpKnob>(BoardRoot).ToArray();
-        if(knobs.Length!=40 || Descendants<Slider>(BoardRoot).Any())throw new InvalidOperationException("Controles do pedalboard incompletos.");
+        if(knobs.Length!=40 || Descendants<Slider>(BoardRoot).Any())throw new InvalidOperationException("Controles incompletos.");
         foreach(var knob in knobs){
-            var bounds=knob.TransformToAncestor(ViewportRoot).TransformBounds(new Rect(knob.RenderSize));
-            if(bounds.Left<0 || bounds.Right>viewport.Right+.5 || bounds.Bottom>viewport.Bottom+.5 || bounds.Width<42 || bounds.Height<52)
-                throw new InvalidOperationException("Potenciômetro cortado ou pequeno demais: "+knob.Name+" "+bounds);
-            // Detect overlap with adjacent controls in the same bank, not just viewport clipping.
-            var parent=VisualTreeHelper.GetParent(knob);
-            var at=knob.TransformToAncestor((Visual)parent).TransformBounds(new Rect(knob.RenderSize));
-            if(at.Right>((FrameworkElement)parent).ActualWidth+.5)throw new InvalidOperationException("Banco de knobs cortado: "+knob.Name);
+            var bounds=knob.TransformToAncestor(BoardRoot).TransformBounds(new Rect(knob.RenderSize));
+            var parent=(FrameworkElement)VisualTreeHelper.GetParent(knob);
+            var local=knob.TransformToAncestor(parent).TransformBounds(new Rect(knob.RenderSize));
+            if(bounds.Left<0 || bounds.Right>content.Right+.5 || local.Right>parent.ActualWidth+.5 ||
+                Math.Abs(bounds.Width-76)>.5 || Math.Abs(bounds.Height-96)>.5)
+                throw new InvalidOperationException("Knob cortado ou redimensionado: "+knob.Name+" "+bounds);
         }
+        foreach(var panel in Descendants<ResponsivePanel>(BoardRoot)){
+            var children=panel.Children.Cast<FrameworkElement>().Where(c=>c.Visibility==Visibility.Visible).ToArray();
+            for(int a=0;a<children.Length;a++)for(int b=a+1;b<children.Length;b++){
+                var first=children[a].TransformToAncestor(panel).TransformBounds(new Rect(children[a].RenderSize));
+                var second=children[b].TransformToAncestor(panel).TransformBounds(new Rect(children[b].RenderSize));
+                first.Inflate(-.5,-.5);second.Inflate(-.5,-.5);
+                if(first.IntersectsWith(second))throw new InvalidOperationException("Cartões sobrepostos: "+children[a].Name+" / "+children[b].Name);
+            }
+        }
+        var action=StartButton.TransformToAncestor(ViewportRoot).TransformBounds(new Rect(StartButton.RenderSize));
+        if(action.Right>ViewportRoot.ActualWidth+.5 || action.Bottom>HeaderStack.ActualHeight+.5)
+            throw new InvalidOperationException("Botão monitor fora do cabeçalho.");
+    }
+    internal void ScrollBoardToEndForSmoke(){BoardScroll.ScrollToEnd();UpdateLayout();}
+    internal void VerifyCompactLayout()
+    {
+        VerifyResponsiveBounds();
+        ScrollBoardToEndForSmoke();
+        var presets=PresetsRow.TransformToAncestor(BoardScroll).TransformBounds(new Rect(PresetsRow.RenderSize));
+        if(presets.Top<-.5 || presets.Bottom>BoardScroll.ViewportHeight+1)throw new InvalidOperationException("Presets inacessíveis ao rolar.");
+        BoardScroll.ScrollToTop();UpdateLayout();
+        var untouched=CurrentTone();StartButton.Focus();
+        GainSlider.RaiseEvent(new System.Windows.Input.MouseWheelEventArgs(System.Windows.Input.Mouse.PrimaryDevice,Environment.TickCount,-120){RoutedEvent=System.Windows.Input.Mouse.MouseWheelEvent});
+        UpdateLayout();
+        if(CurrentTone()!=untouched || BoardScroll.ScrollableHeight>0 && BoardScroll.VerticalOffset<=0)
+            throw new InvalidOperationException("Roda em knob sem foco alterou timbre ou não rolou o painel.");
+        BoardScroll.ScrollToTop();UpdateLayout();
+        var viewport=new Rect(new Point(),ViewportRoot.RenderSize);
         var old=CurrentTone();
         ChorusEnabled.IsChecked=DelayEnabled.IsChecked=ReverbEnabled.IsChecked=true;
         foreach(var pair in new[]{(ChorusRate,1.7),(ChorusDepth,4.2),(ChorusMix,39.0),(DelayTime,475.0),(DelayFeedback,43.0),(DelayMix,29.0),(ReverbDecay,2.7),(ReverbMix,31.0)}){
@@ -78,18 +107,18 @@ public partial class MainWindow
         var escape=new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,PresentationSource.FromVisual(this)!,Environment.TickCount,System.Windows.Input.Key.Escape){RoutedEvent=System.Windows.Input.Keyboard.PreviewKeyDownEvent};
         RaiseEvent(escape);
         if(!escape.Handled || DiagnosticsPanel.Visibility!=Visibility.Collapsed)throw new InvalidOperationException("Escape não fechou o painel.");
-        var amp=AmpCard.TransformToAncestor(ViewportRoot).TransformBounds(new Rect(AmpCard.RenderSize));
-        var post=ModulationPanel.TransformToAncestor(ViewportRoot).TransformBounds(new Rect(ModulationPanel.RenderSize));
-        var cab=CabPanel.TransformToAncestor(ViewportRoot).TransformBounds(new Rect(CabPanel.RenderSize));
-        if(amp.Bottom>post.Top+.5 || post.Bottom>cab.Top+.5)throw new InvalidOperationException("Ordem visual incorreta.");
+
+        var amp=AmpCard.TransformToAncestor(BoardRoot).TransformBounds(new Rect(AmpCard.RenderSize));
+        var post=ModulationPanel.TransformToAncestor(BoardRoot).TransformBounds(new Rect(ModulationPanel.RenderSize));
+        var cab=CabPanel.TransformToAncestor(BoardRoot).TransformBounds(new Rect(CabPanel.RenderSize));
+        if(amp.Bottom>post.Top+.5 || post.Bottom>cab.Top+.5)throw new InvalidOperationException("Ordem dos efeitos incorreta.");
+        var savedTone=CurrentTone();var originalKnobs=Descendants<AmpKnob>(BoardRoot).ToArray();
         double previousWidth=Width,previousHeight=Height;
-        Width=Math.Min(1440,previousWidth+120);Height=Math.Min(980,previousHeight+80);UpdateLayout();
-        if(Math.Abs(BoardRoot.Width-Math.Clamp(ViewportRoot.ActualWidth,1280,1600))>.5)
-            throw new InvalidOperationException("Board não acompanhou redimensionamento.");
-        Width=previousWidth;Height=previousHeight;UpdateLayout();
-        if(Math.Abs(BoardRoot.Width-Math.Clamp(ViewportRoot.ActualWidth,1280,1600))>.5)
-            throw new InvalidOperationException("Board não restaurou o tamanho.");
+        Width=previousWidth>=1000?700:1500;Height=Math.Max(620,Math.Min(previousHeight,900));UpdateLayout();
+        VerifyResponsiveBounds();
+        if(CurrentTone()!=savedTone || !Descendants<AmpKnob>(BoardRoot).SequenceEqual(originalKnobs))throw new InvalidOperationException("Resize perdeu parâmetros ou recriou controles.");
+        Width=previousWidth;Height=previousHeight;UpdateLayout();VerifyResponsiveBounds();
         string? report=Environment.GetEnvironmentVariable("GUITARDSP_UI_REPORT");
-        if(!string.IsNullOrWhiteSpace(report))File.WriteAllText(report,$"Viewport: {viewport.Width:0}x{viewport.Height:0} DIP; board {BoardRoot.ActualWidth:0}x{BoardRoot.ActualHeight:0}; scale {BoardFit.ActualWidth/BoardRoot.ActualWidth:F3}; 40 knobs in bounds; chorus/delay/reverb automation + persistence, overlays and live resize passed.");
+        if(!string.IsNullOrWhiteSpace(report))File.WriteAllText(report,$"Viewport {ViewportRoot.ActualWidth:0}x{ViewportRoot.ActualHeight:0} DIP; board {BoardRoot.ActualWidth:0}x{BoardRoot.ActualHeight:0}; vertical scroll {BoardScroll.ScrollableHeight:0}; 40 knobs 76x96 DIP unscaled; reflow, scroll reachability, no overlap, preset preservation, overlays, pitch LED and live resize passed.");
     }
 }

@@ -27,7 +27,7 @@ public sealed class AmpKnob : RangeBase
 
     public AmpKnob()
     {
-        Height = 90; Width = 72; MinWidth = 64; Focusable = true; IsTabStop = true; Cursor = Cursors.Hand;
+        Height = 96; Width = 76; MinWidth = 72; Margin = new Thickness(6, 2, 6, 2); Focusable = true; IsTabStop = true; Cursor = Cursors.Hand;
         SmallChange = .5; LargeChange = 3;
         ToolTipService.SetShowOnDisabled(this, true);
         IsEnabledChanged += (_, _) => { if (!IsEnabled) ReleaseMouseCapture(); InvalidateVisual(); };
@@ -51,8 +51,8 @@ public sealed class AmpKnob : RangeBase
     {
         base.OnRender(dc); dc.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
         dc.PushOpacity(IsEnabled ? 1 : .42);
-        var center = new Point(ActualWidth / 2, 40);
-        Text(dc, Label, 10, Ivory, new(center.X, 0));
+        var center = new Point(ActualWidth / 2, 43);
+        Text(dc, Label, 11, Ivory, new(center.X, 0));
         for (int n=0;n<=10;n++) {
             double angle=-135+n*27;
             dc.DrawLine(new Pen(n==5?Ivory:Dim,n==5?1.2:.7),Polar(center,25.5,angle),Polar(center,28.5,angle));
@@ -72,8 +72,8 @@ public sealed class AmpKnob : RangeBase
         dc.DrawEllipse(null,new Pen(FrozenBrush("#808274"),.5),center,17,17);
         string number=Value.ToString(Unit=="dB"?"+0.0;-0.0;0.0":SmallChange>=1?"0":"0.0",CultureInfo.CurrentCulture);
         string formatted=number+(string.IsNullOrEmpty(Unit)?"":" "+Unit);
-        Text(dc,IsEnabled?formatted:DisabledText,11,IsEnabled?Amber:Dim,new(center.X,73));
-        if(IsKeyboardFocused)dc.DrawRoundedRectangle(null,new Pen(Amber,1),new Rect(1,0,Math.Max(0,ActualWidth-2),88),4,4);
+        Text(dc,IsEnabled?formatted:DisabledText,12,IsEnabled?Amber:Dim,new(center.X,79));
+        if(IsKeyboardFocused)dc.DrawRoundedRectangle(null,new Pen(Amber,1),new Rect(1,0,Math.Max(0,ActualWidth-2),94),4,4);
         dc.Pop();
     }
     private void Text(DrawingContext dc, string value, double size, Brush brush, Point centeredAt)
@@ -103,7 +103,7 @@ public sealed class AmpKnob : RangeBase
     protected override void OnLostMouseCapture(MouseEventArgs e) { base.OnLostMouseCapture(e); _dragging = false; Cursor = Cursors.Hand; }
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
-        base.OnMouseWheel(e); if (!IsEnabled) return;
+        base.OnMouseWheel(e); if (!IsEnabled || !IsKeyboardFocused) return;
         Change(Value + e.Delta / 120.0 * SmallChange * (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? .1 : 1)); e.Handled = true;
     }
     protected override void OnKeyDown(KeyEventArgs e)

@@ -1,3 +1,26 @@
+# Validação da versão 0.9 — Reorganização por largura
+
+Data: **13 de dezembro de 2026**. O Viewbox foi removido. Um painel WPF próprio distribui os cartões em linhas conforme a largura disponível; bancos de knobs quebram de linha e não são reduzidos por escala. Mais espaçamento: 12 DIP entre cartões de uma linha, margem de 6 DIP nas laterais de cada knob e cartões com padding de 8 DIP. Os knobs medem 76×96 DIP em todos os tamanhos testados. Áudio, cabeçalho do AMP, caixa, presets e painéis de afinador/diagnóstico também se reorganizam. Cabeçalho com Iniciar/Parar fica fixo. Em janelas pequenas há rolagem vertical; não horizontal.
+
+**58 testes sem hardware aprovados, 0 falhas**; build Release sem avisos/erros. Smoke WPF real em perfis isolados, sem abrir áudio, com capturas visuais inspecionadas. Foram mantidos os cenários anteriores de biblioteca, presets, afinador, pitch/LED, bypass e UI Automation dos oito knobs de ambiência.
+
+| Janela externa do ensaio | Área útil medida | Largura do board | Altura do conteúdo |
+|---|---:|---:|---:|
+| 1920×1040 | 1880×977 DIP | 1860 DIP | 902 DIP, sem rolagem |
+| 960×1040 | 920×977 DIP | 903 DIP | 1252 DIP, rolagem vertical |
+| 683×728 | 643×665 DIP | 626 DIP | 1822 DIP, rolagem vertical |
+| 560×728 | 520×665 DIP | 503 DIP | 2303 DIP, rolagem vertical |
+
+Verificações: os 40 knobs mantêm 76×96 DIP; nenhum está fora da largura do conteúdo ou do próprio banco; cartões não se sobrepõem; scroll horizontal inexistente; caixa e último preset acessíveis no fim da rolagem; botão de monitor dentro do cabeçalho fixo; ordem dos grupos preservada até CAB final. Resize em tempo real atravessa modos largo/estreito e restaura a janela original, comprovando mesma identidade dos controles e igualdade do Tone antes/depois. Nada é destruído/recriado para trocar de layout.
+
+Roda do mouse: sobre knob sem foco, o gesto chega ao ScrollViewer, avança a rolagem quando necessária e mantém o Tone igual. Após foco por clique, a roda ajusta o valor como antes. Teclado/setas/reset continuam aprovados. Painéis de afinador e diagnóstico têm limites ajustados, campos responsivos e rolagem própria; exclusão mútua e Esc verificados também nas janelas menores.
+
+Logs em validation/v0.9-ui-*.txt e build em validation/v0.9-build.txt. A captura do fim da janela 683×728 mostra caixa/presets alcançáveis enquanto o cabeçalho permanece visível. Os ensaios usam dimensões lógicas WPF do ambiente; não verificam fisicamente todos os monitores e configurações de DPI.
+
+Nenhum fonte do motor DSP, arquivo NAM/IR ou formato de preset foi modificado. Nova classe ResponsivePanel é implementação própria MIT, sem dependências adicionais. Não foi feito novo teste de áudio em hardware, audição com BandLab ou medição de latência nesta versão de interface. Pacote e licenças anteriores preservados. Guia em LAYOUT.md.
+
+---
+
 # Validação da versão 0.8.1 — LED do pitch
 
 Data: **13 de dezembro de 2026**. Indicador circular vermelho de 12 DIP no cabeçalho do pitch, com brilho enquanto o comando está acionado e aparência escurecida em repouso. Acende por tecla ou mouse; no modo Alternar permanece aceso até o próximo toque. Segue a liberação já existente ao desativar janela, desligar o pitch, mudar tecla/modo, parar monitor ou carregar preset. Indica o comando de acionamento, não medição do processamento ou conclusão da rampa Retorno.

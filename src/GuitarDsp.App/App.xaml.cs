@@ -17,7 +17,7 @@ public partial class App : Application
             window.WindowState=WindowState.Normal;
             string[] dimensions=(Environment.GetEnvironmentVariable("GUITARDSP_UI_SIZE") ?? "1366x728").Split('x');
             if(dimensions.Length==2 && int.TryParse(dimensions[0],out int width) && int.TryParse(dimensions[1],out int height)){
-                window.Width=Math.Clamp(width,1000,2560);window.Height=Math.Clamp(height,560,1440);
+                window.Width=Math.Clamp(width,520,2560);window.Height=Math.Clamp(height,560,1440);
             }
         }
         window.Show();
@@ -25,6 +25,7 @@ public partial class App : Application
             window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => {
                 try {
                     window.VerifyUiForSmoke();
+                    if(Environment.GetEnvironmentVariable("GUITARDSP_UI_SCROLL")=="end")window.ScrollBoardToEndForSmoke();
                     window.UpdateLayout();
                     var content = (FrameworkElement)window.Content;
                     var bitmap = new RenderTargetBitmap((int)content.ActualWidth, (int)content.ActualHeight, 96, 96, PixelFormats.Pbgra32);

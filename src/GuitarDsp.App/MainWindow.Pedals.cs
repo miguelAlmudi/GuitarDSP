@@ -164,7 +164,7 @@ public partial class MainWindow
         _engine=new GuitarDsp.Core.Audio.WasapiEngine();SetBusy(false);
         Ensure(!IrBox.IsEnabled,"IR ficou editável durante monitor.");
         Ensure(FindName("CabPositionBox")==null,"Seletor de ordem obsoleto permaneceu na interface.");
-        Ensure(CabPanel.Parent==BoardRoot && Grid.GetColumn(ReverbCard)>Grid.GetColumn(DelayCard),"Cadeia visual não segue até a caixa final.");
+        Ensure(CabPanel.Parent==BoardRoot && ModulationPanel.Children.IndexOf(ReverbCard)>ModulationPanel.Children.IndexOf(DelayCard),"Cadeia visual não segue até a caixa final.");
         _engine.DisposeAsync().AsTask().GetAwaiter().GetResult();_engine=null;SetBusy(false);
         ApplyTone(original);PitchKeyBox.SelectedItem=keys.PitchKey;PitchToggleBox.IsChecked=keys.Toggle;Persist();
     }

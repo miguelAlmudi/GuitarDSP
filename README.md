@@ -1,10 +1,12 @@
-# GuitarDSP 0.8.1 — Windows x64
+# GuitarDSP 0.9 — Windows x64
 
-[Interface compacta](LAYOUT.md) · [Pitch, Filter Lab e novos pedais](PEDALS.md) · [Áudio 44,1/48 kHz e noise gate](AUDIO-GATE.md) · [Afinador e afinações](TUNER.md) · [Potenciômetros e controles do AMP](AMP-CONTROLS.md) · [Timbres e efeitos incluídos](TONES.md) · [Resultados dos testes](VALIDATION.md)
+[Interface responsiva](LAYOUT.md) · [Pitch, Filter Lab e novos pedais](PEDALS.md) · [Áudio 44,1/48 kHz e noise gate](AUDIO-GATE.md) · [Afinador e afinações](TUNER.md) · [Potenciômetros e controles do AMP](AMP-CONTROLS.md) · [Timbres e efeitos incluídos](TONES.md) · [Resultados dos testes](VALIDATION.md)
 
 ![Interface do GuitarDSP](GuitarDSP-interface.png)
 
 Monitor de guitarra independente: entrada física → detector dry do gate / conversão de taxa → Compressor → Pitch → Filter Lab → Gain → AMP NAM/drive básico → EQ do app → Volume → atenuação do gate → Phaser → Tremolo → Chorus → Delay → Reverb → CAB IR → Master → saída física. O CAB fica sempre no final dos efeitos; a interface segue essa mesma ordem. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
+
+A versão **0.9** reorganiza os grupos e os knobs pela largura real da janela, com mais espaçamento. Em meia tela, os componentes passam para novas linhas e ficam acessíveis por rolagem vertical, mantendo seu tamanho. Iniciar/Parar permanece no topo. Modelos, valores, presets e LED são preservados ao redimensionar. A roda rola o painel quando o knob não tem foco; clique nele para ajustar pela roda. Guia em [LAYOUT.md](LAYOUT.md).
 
 A versão **0.8.1** acrescenta um LED vermelho no Pitch: aceso durante o acionamento por tecla/mouse ou alternância, apagado em repouso/bypass. O pitch e o restante do áudio mantêm o mesmo funcionamento.
 

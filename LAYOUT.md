@@ -1,37 +1,32 @@
-# Interface compacta — GuitarDSP 0.8.1
+# Interface responsiva — GuitarDSP 0.9
 
-O pedalboard inteiro fica visível em uma tela, sem expandir cada efeito. O aplicativo abre maximizado e ajusta a escala do conjunto à área disponível ao redimensionar a janela. Os controles são vetoriais WPF; não é uma imagem estática nem uma nova cadeia de áudio.
+A janela agora reorganiza os componentes pela largura disponível. Não reduz o pedalboard inteiro para caber: os 40 knobs mantêm tamanho e texto legíveis, com mais espaço entre eles e entre os cartões.
 
-## Organização
+## Tela cheia e meia tela
 
-- Faixa superior: iniciar/parar, afinador, diagnóstico, estado do monitor e seleção de entrada/saída/canal/período/reserva.
-- Primeira linha: Compressor → Pitch → Filter Lab, com os atalhos A Funk / B Wah / C Step / D Synth.
-- Segunda linha: AMP/EQ/Volume e Gate, na ordem do processamento.
-- Terceira linha: Phaser → Tremolo/Pan → Chorus → Delay → Reverb.
-- Final: Caixa/IR, medidores dry/wet, Mudo e presets. A caixa continua fixa após o reverb.
+Em uma janela larga, Compressor, Pitch e Filter Lab ficam juntos, seguidos do AMP, dos efeitos e da caixa final. Ao encaixar em metade da tela, os cartões passam para novas linhas, os controles do AMP podem ocupar mais de uma linha e os campos de áudio/presets também se reorganizam. A ordem continua sendo Compressor → Pitch → Filter Lab → AMP → Gate → Phaser → Tremolo → Chorus → Delay → Reverb → CAB.
 
-Os 40 potenciômetros têm o mesmo gesto: arrastar para cima/baixo, roda do mouse ou setas. Shift faz ajuste fino; PageUp/PageDown fazem passos maiores; Home/End levam aos limites; duplo clique restaura o valor padrão. O nome, o valor e a unidade continuam visíveis. Controles indisponíveis no modelo/modo continuam desabilitados. Os botões ON e caixas de seleção mantêm o bypass de cada efeito.
+Quando a altura não comporta todos os grupos, aparece **somente rolagem vertical**. A caixa, os medidores e os presets continuam acessíveis ao rolar. Iniciar/Parar, Afinador, Diagnóstico e o estado do monitor ficam fixos no topo. O redimensionamento reaproveita os mesmos controles: não recarrega modelos, reinicia áudio ou zera valores.
 
-Chorus, delay e reverb agora têm potenciômetros, preservando os parâmetros anteriores:
+A janela permite largura mínima de 520 DIP do Windows. Tela cheia continua cabendo sem rolagem na janela 1920×1040 usada no ensaio; em meia tela a rolagem é parte do layout, para preservar o tamanho dos controles. A quantidade de linhas depende também da escala do Windows e da altura útil.
 
-| Efeito | Controles |
-|---|---|
-| Chorus | Speed em Hz, Depth em ms e Mix em % |
-| Delay | Time em ms, Repeat (feedback) em % e Mix em % |
-| Reverb Room | Decay em segundos e Mix em % |
+## Ajustar e navegar
 
-Depth do chorus mostra décimos de milissegundo; os valores fracionários não se perdem na apresentação. Tempos, faixas, valores padrão e formato dos presets continuam compatíveis. Os ajustes feitos nos novos knobs chegam ao mesmo motor de efeitos da 0.7.1. Nenhum efeito foi removido.
+- Arraste um knob para cima/baixo ou use as setas para ajustar.
+- Clique no knob antes de usar a roda para alterar seu valor. Sobre um knob sem foco, a roda rola o painel e mantém o timbre intacto.
+- Shift faz ajuste fino; PageUp/PageDown usam passos maiores; Home/End levam aos limites; duplo clique restaura o padrão.
+- Os campos de modelo, IR, status e contadores mantêm tooltip com o texto completo.
 
-O **LED vermelho do Pitch** acende enquanto o comando está acionado pela tecla ou pelo botão. No modo Alternar, fica aceso até o próximo toque. Soltar o comando, desligar o efeito, trocar de janela, parar o monitor ou carregar um preset apaga o LED. Ele indica o acionamento; Subida/Retorno continuam sendo processados com os tempos definidos.
+Chorus, delay e reverb continuam em knobs: Speed/Depth/Mix, Time/Repeat/Mix e Decay/Mix, respectivamente. Todos os efeitos, faixas e presets anteriores são preservados. Controles indisponíveis no modelo/modo continuam desabilitados.
 
-## Afinador, diagnóstico e textos completos
+O LED vermelho do pitch acende enquanto o comando está acionado por tecla/mouse ou modo Alternar. Ele indica o acionamento, não uma medição do processamento; os tempos de Subida e Retorno continuam independentes. O atalho permanece local ao GuitarDSP.
 
-**AFINADOR** abre o painel sobre o pedalboard; **DIAGNÓSTICO** mostra os detalhes do driver e a pasta da biblioteca em outro painel. Só um aparece por vez. Feche pelo botão, pelo mesmo comando superior ou por **Esc**. A afinação em silêncio continua temporária e restaura o estado de Mudo ao fechar.
+## Afinador e diagnóstico
 
-Descrições longas de modelos, nomes dos dispositivos, estado e contadores têm tooltip para leitura completa. Os contadores e a carga DSP continuam atualizados no rodapé; o texto da carga não é uma medida de CPU total ou latência. O atalho do pitch permanece local, configurável e liberado ao trocar de janela.
+Os painéis se ajustam à largura da janela e reorganizam seus campos. Se necessário, têm rolagem própria. Só um fica aberto por vez. Feche pelo botão, pelo comando superior ou por Esc. Afinar em silêncio continua temporário e restaura o Mudo anterior.
 
-## Validação
+## Verificação
 
-Smoke WPF em perfis de teste separados, janelas externas 1920×1040, 1366×728 e 1100×620 pixels lógicos de WPF no ambiente usado. As duas primeiras deixam espaço para a barra de tarefas em telas de 1920×1080 e 1366×768. Foram verificadas as áreas visíveis reais da janela, a posição dos 40 knobs, ausência de sliders no pedalboard e de controles fora dos limites, acesso por UI Automation aos oito knobs de chorus/delay/reverb, persistência, teclado do pitch, afinador e diagnóstico. A última janela verifica o ajuste para uma área menor; não é um ensaio em todos os monitores/DPI do Windows.
+Foram exercitadas janelas externas de 1920×1040, 960×1040, 683×728 e 560×728 no ambiente WPF usado. Os ensaios conferem cartões sem sobreposição, 40 knobs sem escala ou cortes, rolagem até o último preset, ausência de rolagem horizontal, campos sobrepostos adaptados, LED/atalho do pitch, UI Automation, preservação de parâmetros e identidade dos controles após redimensionar em tempo real. É uma verificação em tamanhos lógicos de janela; não um teste físico de todos os monitores/DPI.
 
-A interface mantém WASAPI compartilhado, modelos, IRs, efeitos, presets e licenças existentes. O aplicativo não modifica as configurações de som do Windows. Resultados detalhados em VALIDATION.md e guias de som em PEDALS.md.
+O motor de áudio é o mesmo da 0.8.1. Não foram alterados drivers, modelos, IRs ou formato de presets. Resultados detalhados em VALIDATION.md; controles de som em PEDALS.md.

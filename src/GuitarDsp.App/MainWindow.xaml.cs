@@ -386,6 +386,7 @@ public partial class MainWindow : Window
         BassKnob.ResetToDefault(); GainSlider.ResetToDefault();
         GainSlider.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(this)!, Environment.TickCount, Key.Up) { RoutedEvent = Keyboard.KeyDownEvent });
         if (GainSlider.Value != .5) throw new InvalidOperationException("Ajuste por teclado falhou.");
+        GainSlider.Focus();
         GainSlider.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, 120) { RoutedEvent = Mouse.MouseWheelEvent });
         if (GainSlider.Value != 1) throw new InvalidOperationException("Ajuste por roda do mouse falhou.");
         GainSlider.ResetToDefault(); BrightKnob.Value = 6; SagKnob.Value = 4;
