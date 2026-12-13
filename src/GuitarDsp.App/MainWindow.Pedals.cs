@@ -63,8 +63,8 @@ public partial class MainWindow
         CompThreshold.IsEnabled=CompRatio.IsEnabled=CompMakeup.IsEnabled=!_busy && CompressorEnabled.IsChecked==true;
         PhaserRate.IsEnabled=PhaserDepth.IsEnabled=PhaserMix.IsEnabled=PhaserFeedback.IsEnabled=!_busy && PhaserEnabled.IsChecked==true;
         TremoloRate.IsEnabled=TremoloDepth.IsEnabled=TremoloStereo.IsEnabled=!_busy && TremoloEnabled.IsChecked==true;
-        PitchHoldButton.Content=PitchToggleBox.IsChecked==true?"ALTERNAR PITCH":"SEGURAR PITCH";
-        PitchStateText.Text=PitchEnabled.IsChecked!=true?"BYPASS":PitchPressed?"● ACIONADO · "+PitchTarget.Value.ToString("+0;-0;0")+" st":"PRONTO · solte para retornar";
+        PitchHoldButton.Content=PitchToggleBox.IsChecked==true?"ALTERNAR":"SEGURAR";
+        PitchStateText.Text=PitchEnabled.IsChecked!=true?"BYPASS":PitchPressed?"● "+PitchTarget.Value.ToString("+0;-0;0")+" st":"PRONTO";
         ChainText.Text="WET MONITOR / COMP → PITCH → FILTER → AMP → GATE → PHASER/TREM → CHORUS → DELAY → REVERB → CAB";
     }
     private void PedalSelectionChanged(object sender,SelectionChangedEventArgs e)=>UpdateControls();
@@ -103,6 +103,7 @@ public partial class MainWindow
     }
     private void PitchKeyDown(object sender,KeyEventArgs e)
     {
+        if(e.Key==Key.Escape && CloseBoardOverlay()){e.Handled=true;return;}
         if(HandlePitchKey(e.Key,true,e.IsRepeat,IsPitchEditor(e.OriginalSource as DependencyObject),Keyboard.Modifiers,IsActive))e.Handled=true;
     }
     private void PitchKeyUp(object sender,KeyEventArgs e)
@@ -159,10 +160,7 @@ public partial class MainWindow
         _engine=new GuitarDsp.Core.Audio.WasapiEngine();SetBusy(false);
         Ensure(!IrBox.IsEnabled,"IR ficou editável durante monitor.");
         Ensure(FindName("CabPositionBox")==null,"Seletor de ordem obsoleto permaneceu na interface.");
-        var board=(StackPanel)CabPanel.Parent;
-        Ensure(board.Children.IndexOf(CabPanel)>board.Children.IndexOf(TimeEffectsCard) &&
-            board.Children.IndexOf(TimeEffectsCard)>board.Children.IndexOf(ModulationCard) &&
-            board.Children.IndexOf(ModulationCard)>board.Children.IndexOf(GatePanel),"Cartões não seguem a cadeia de áudio.");
+        Ensure(CabPanel.Parent==BoardRoot && Grid.GetColumn(ReverbCard)>Grid.GetColumn(DelayCard),"Cadeia visual não segue até a caixa final.");
         _engine.DisposeAsync().AsTask().GetAwaiter().GetResult();_engine=null;SetBusy(false);
         ApplyTone(original);PitchKeyBox.SelectedItem=keys.PitchKey;PitchToggleBox.IsChecked=keys.Toggle;Persist();
     }

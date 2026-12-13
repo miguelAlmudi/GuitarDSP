@@ -1,3 +1,23 @@
+# Validação da versão 0.8 — Pedalboard compacto
+
+Data: **13 de dezembro de 2026**. Alteração de interface WPF: 40 potenciômetros menores, grupos próximos, compressor/pitch/filtro lado a lado, AMP e gate na segunda linha, phaser/tremolo/chorus/delay/reverb na terceira e CAB no final. Chorus, delay e reverb usam oito novos controles AmpKnob com as mesmas faixas, valores padrão e parâmetros anteriores. Nenhum arquivo DSP, modelo, IR ou formato de preset foi alterado nesta entrega; a ABI nativa continua 2.
+
+**58 testes sem hardware aprovados, 0 falhas**, build Release com 0 avisos/erros. Smoke WPF real em três perfis isolados, sem iniciar monitor, com os testes anteriores de modelos/presets/knobs/afinador/pitch e novos testes de apresentação, acessibilidade e persistência dos controles de ambiência. Capturas inspecionadas visualmente.
+
+| Janela externa usada no ensaio | Área útil medida em DIP | Escala do board | Resultado |
+|---|---:|---:|---|
+| 1920×1040 | 1888×985 | 1,180 | 40 knobs, todos os painéis e rodapé dentro da janela |
+| 1366×728 | 1334×673 | 0,915 | Mesmos controles sem rolagem |
+| 1100×620 | 1068×565 | 0,768 | Ajuste para janela menor, sem cortes nos controles |
+
+As duas primeiras dimensões externas deixam margem para a barra de tarefas em telas de 1920×1080 e 1366×768. Isso não equivale a teste físico de todos os monitores/escalas de DPI. O Viewbox ajusta a interface vetorial ao espaço disponível; textos/controles ficam menores em áreas menores. Logs: validation/v0.8-ui-1920-1040.txt, v0.8-ui-1366-728.txt e v0.8-ui-1100-620.txt. Perfil separado impede sobrescrever a biblioteca/presets reais.
+
+Verificados: 40 controles visíveis, ausência de sliders no board, limites dos cartões/knobs e bancos; oito novos knobs ajustados via UI Automation e persistidos no timbre; leitura de fração de ms no chorus; teclado/roda/reset e controles indisponíveis do amp; ordem de leitura por linhas e CAB final; atalho local do pitch com Espaço/tecla configurada; repetição, liberação e mouse; afinador/mute temporário; diagnóstico sobreposto e exclusão mútua com afinador; limites dos painéis sobrepostos e fechamento por Esc. Atualização automática da geometria ao redimensionar a janela. A interface normal abre maximizada.
+
+Não houve novo ensaio de áudio/hardware ou medição de latência nesta mudança de layout. O motor de áudio é o da 0.7.1; resultados anteriores abaixo conservam suas datas/configurações. Biblioteca 25 NAMs/24 IRs/25 presets e licenças preservadas. Build em validation/v0.8-build.txt. Guia de uso: LAYOUT.md.
+
+---
+
 # Validação da versão 0.7.1 — Caixa fixa no final
 
 Data: **13 de dezembro de 2026**. A cadeia agora é fixa: Compressor → Pitch → Filter Lab → Gain/AMP/EQ/Volume → Gate → Phaser → Tremolo → Chorus → Delay → Reverb → CAB → Master/limite. Interface e processamento usam a mesma ordem; o cartão do gate também foi alinhado à sua posição após o AMP. O seletor de posição da caixa e a opção correspondente no motor foram removidos.

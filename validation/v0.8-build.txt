@@ -1,0 +1,153 @@
+  Determinando os projetos a serem restaurados...
+  C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.Core\GuitarDsp.Core.csproj restaurado (em 768 ms).
+  C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\tests\GuitarDsp.Tests\GuitarDsp.Tests.csproj restaurado (em 768 ms).
+  C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.App\GuitarDsp.App.csproj restaurado (em 768 ms).
+  GuitarDsp.Core -> C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.Core\bin\Release\net10.0-windows\win-x64\GuitarDsp.Core.dll
+  GuitarDsp.Tests -> C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\tests\GuitarDsp.Tests\bin\Release\net10.0-windows\win-x64\GuitarDsp.Tests.dll
+  GuitarDsp.App -> C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.App\bin\Release\net10.0-windows\win-x64\GuitarDSP.dll
+
+Compilação com êxito.
+    0 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:01.40
+PASS Driver periods respect minimum, maximum and fundamental
+PASS Sample codecs PCM16/24/32 + float32 and non-finite input
+PASS Bounded queue drops oldest and never grows indefinitely
+PASS Native CAB short FIR / stereo matches reference convolution
+PASS Native partitioned FFT IR matches direct oracle across blocks
+PASS IR sample-rate adaptation produces finite reproducible output
+PASS Real NAM LSTM, WaveNet A1 and A2 load and process
+PASS NAM rate mismatch / invalid models rejected with managed error
+PASS Independent AMP/CAB bypass, gain/master, output guard
+PASS Library hash import, duplicate detection, Unicode and preset persistence
+PASS Malformed WAV and oversized IR rejected during import
+  Factory verified: Fender Twin clean - Tim R
+  Factory verified: Vox AC15 Top Boost - Phillipe P
+  Factory verified: Marshall JCM2000 crunch - Tim R
+  Factory verified: 5150 high gain - Helga B
+  Factory verified: Jester Brutal 4x12 - Patch 1
+  Factory verified: Jester Brutal 4x12 - Patch 2
+  Factory verified: Jester Brutal 4x12 - Blend 6
+  Factory verified: Jester Emerald 4x12 - Patch 1
+  Factory verified: Marshall JCM900 crunch - Tim R
+  Factory verified: Marshall JVM OD2 red - Phillipe P
+  Factory verified: Marshall JVM clean - Phillipe P
+  Factory verified: Orange Rockerverb via Axe-Fx II - Tom C
+  Factory verified: ENGL Savage via Axe-Fx II - Tom C
+  Factory verified: ENGL e530 840 DS1 - Tom C
+  Factory verified: Mesa Mark IV origem LT - Roman A
+  Factory verified: Friedman Dirty Shirley clean - Sascha S
+  Factory verified: Friedman Dirty Shirley crunch - Sascha S
+  Factory verified: Laney GH100S mid gain - Phillipe P
+  Factory verified: Sovtek MIG50 - Mikhail K
+  Factory verified: Magnatone Super59 driven - Tim R
+  Factory verified: Ceriatone King Kong 60s - George B
+  Factory verified: Splawn Pro Mod gear3 - Tim R
+  Factory verified: Driftwood Nightmare low gain - Tudor N
+  Factory verified: Bugera 333 lead - Phillipe P
+  Factory verified: MATCHIR - Engl Retro Tube
+  Factory verified: MATCHIR - Engl Special Edition
+  Factory verified: MATCHIR - Mesa Boogie Mark V
+  Factory verified: MATCHIR - Marshall JMP 2203 Jose Arredondo mod
+  Factory verified: MATCHIR - EVH 5150 III
+  Factory verified: MATCHIR - Laney ironheart
+  Factory verified: Jester Emerald - lower dynamic
+  Factory verified: Jester Emerald - upper dynamic 2
+  Factory verified: Jester Emerald - upper e606
+  Factory verified: Jester Brutal - dark60 dynamic
+  Factory verified: Jester Brutal - dark60 e606
+  Factory verified: Jester Brutal - dark bright blend
+  Factory verified: Jester Brutal - 75W dynamic 3
+  Factory verified: EXP American Clean
+  Factory verified: EXP British Crunch
+  Factory verified: EXP Brasil Solid Drive
+  Factory verified: EXP Modern Tight
+  Factory verified: EXP Desert Fuzz
+  Factory verified: EXP 1x12 Open Bright
+  Factory verified: EXP 2x12 Alnico Warm
+  Factory verified: EXP 4x12 Vintage Mid
+  Factory verified: EXP 4x12 Modern Tight
+  Factory verified: EXP 4x12 Dark Doom
+  Factory verified: EXP 1x10 Small Bright
+  Factory verified: EXP 2x12 Stereo Wide
+PASS Factory pack: hashes, native compatibility, stereo IRs and idempotent menus
+PASS Tone pack presets preserve personal state, collisions and deletion across restarts
+  Dynamics high/low: clean 14,48, fuzz 2,91
+PASS Tone pack experiments have explicit provenance, quiet silence and distinct dynamics
+PASS Tone pack synthetic IRs have the specified band limiting and cabinet variety
+PASS FX off preserves stereo dry samples exactly, with zero block delay
+PASS Delay echoes occur at selected time with geometric feedback
+PASS Chorus has immediate dry signal and modulated stereo wet signal
+PASS Room reverb has a finite decaying diffuse tail at 44.1/48/96 kHz
+PASS FX output is invariant across partial block sizes
+PASS Realtime FX processing allocates no managed memory after warmup
+PASS FX preset persistence, legacy v0.1 migration and invalid controls
+PASS Amp EQ neutral and bypass preserve samples
+PASS Bass/Mid/Treble/Presence/Depth match independent sine/RMS expectations
+PASS EQ changes are partition-independent, bounded and allocate no hot-path memory
+PASS Builtin Bright and Sag act on audio and neutral drive is backwards compatible
+PASS NAM ignores unsupported Bright/Sag; bypass ignores amp EQ and volume
+PASS Control capabilities and preset migration are explicit and persisted
+PASS Tuning catalogue: standard, drops, open and seven-string targets
+PASS Tuner cents, manual string, calibration and octave handling
+  Worst pure-sine pitch error: 1,477 cents (synthetic, not hardware accuracy)
+PASS Pitch detector covers all open strings and cents offsets at decimated rates
+PASS Pitch detector handles guitar-like harmonics, decay and DC offset
+PASS Pitch detector rejects silence, DC, weak input and aperiodic noise
+PASS Live dry tuner decimates capture rates and requires fresh data on re-enable
+PASS Capture tap and repeated pitch analysis allocate no hot-path memory
+PASS Tuner preferences persist separately from old timbre presets
+PASS Chorus circular interpolation survives float rounding at the buffer boundary
+PASS Streaming FIR preserves pitch/amplitude and rejects downsampling aliases
+PASS FIR conversion and gate processing allocate no steady-state memory
+  44100->48000 drift -1000 ppm: correction -1000, queue 76, missing 0, dropped 0
+  44100->48000 drift 1000 ppm: correction 1000, queue 476, missing 0, dropped 0
+  48000->44100 drift -1000 ppm: correction -1000, queue 103, missing 0, dropped 0
+  48000->44100 drift 1000 ppm: correction 1000, queue 534, missing 0, dropped 0
+  48000->48000 drift -1000 ppm: correction -1000, queue 72, missing 0, dropped 0
+  48000->48000 drift 1000 ppm: correction 1000, queue 503, missing 0, dropped 0
+PASS Independent device clocks +/-1000 ppm stay bounded for 180 simulated seconds
+PASS Startup waits for an entire render buffer including converter lookahead
+  20 ms capture scheduling delay: missing frames reserve 0 ms = 612, reserve 20 ms = 0
+PASS Additional app reserve absorbs a delayed capture packet independently of driver periods
+PASS Native audio floating-point mode is thread-local and restored
+PASS Audio reserve persists and older configurations default to 10 ms
+PASS Noise gate closes quiet hum, opens on notes, holds, releases and bypasses exactly
+PASS Gate stays independent of AMP/CAB bypass and preserves delay tails
+PASS Gate presets round-trip; legacy presets remain bypassed
+PASS Pedal Pedal validation and legacy state migration / transient gesture excluded
+PASS Pedal Pitch disabled is sample exact; rise and return follow milliseconds
+  Pitch 44100 Hz: 82,41 / -12 st -> 41,19 Hz (target 41,20)
+  Pitch 44100 Hz: 82,41 / -5 st -> 61,72 Hz (target 61,74)
+  Pitch 44100 Hz: 82,41 / +7 st -> 123,45 Hz (target 123,47)
+  Pitch 44100 Hz: 82,41 / +12 st -> 164,82 Hz (target 164,81)
+  Pitch 44100 Hz: 440,00 / -12 st -> 220,01 Hz (target 220,00)
+  Pitch 44100 Hz: 440,00 / -5 st -> 329,62 Hz (target 329,63)
+  Pitch 44100 Hz: 440,00 / +7 st -> 659,24 Hz (target 659,26)
+  Pitch 44100 Hz: 440,00 / +12 st -> 879,99 Hz (target 880,00)
+  Pitch 48000 Hz: 82,41 / -12 st -> 41,22 Hz (target 41,20)
+  Pitch 48000 Hz: 82,41 / -5 st -> 61,75 Hz (target 61,74)
+  Pitch 48000 Hz: 82,41 / +7 st -> 123,49 Hz (target 123,47)
+  Pitch 48000 Hz: 82,41 / +12 st -> 164,81 Hz (target 164,81)
+  Pitch 48000 Hz: 440,00 / -12 st -> 220,02 Hz (target 220,00)
+  Pitch 48000 Hz: 440,00 / -5 st -> 329,63 Hz (target 329,63)
+  Pitch 48000 Hz: 440,00 / +7 st -> 659,26 Hz (target 659,26)
+  Pitch 48000 Hz: 440,00 / +12 st -> 879,98 Hz (target 880,00)
+PASS Pedal Pitch spectrum reaches positive/negative intervals on low E and A4
+PASS Pedal Pitch arbitrary block boundaries and parameter transitions remain finite
+PASS Pedal Compressor static ratio and neutral bypass
+PASS Pedal Filter bank eight distinct modes / parameter extremes / silence
+PASS Pedal Filter live mode changes and effect toggles stay bounded
+PASS Pedal Filter envelope responds to playing level
+PASS Pedal Phaser changes spectrum; tremolo stereo phase; neutral bypass
+PASS Pedal Fixed final CAB processes all stereo effects, bypass and legacy settings
+PASS Pedal New pedals bypass matches legacy pipeline reference and allocates no processing memory
+RESULT: 58 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\01b9a29b8ffb40a79e0a8801653a6feb
+  Determinando os projetos a serem restaurados...
+  C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.App\GuitarDsp.App.csproj restaurado (em 46 ms).
+  C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.Core\GuitarDsp.Core.csproj restaurado (em 46 ms).
+  GuitarDsp.Core -> C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.Core\bin\Release\net10.0-windows\win-x64\GuitarDsp.Core.dll
+  GuitarDsp.App -> C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.App\bin\Release\net10.0-windows\win-x64\GuitarDSP.dll
+  GuitarDsp.App -> C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\GuitarDSP-win-x64\
+Aplicativo pronto: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\GuitarDSP-win-x64\GuitarDSP.exe

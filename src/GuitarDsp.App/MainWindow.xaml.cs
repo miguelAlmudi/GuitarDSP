@@ -186,7 +186,7 @@ public partial class MainWindow : Window
         TunerToggleButton.IsEnabled = TunerPanel.IsEnabled = !busy && !_closing;
         SavePresetButton.IsEnabled = DeletePresetButton.IsEnabled = !busy;
         GainSlider.IsEnabled = MasterSlider.IsEnabled = AmpBypass.IsEnabled = CabBypass.IsEnabled = MuteBox.IsEnabled = !busy;
-        EffectsPanel.IsEnabled = !busy;
+
         GatePanel.IsEnabled = PedalPanel.IsEnabled = ModulationPanel.IsEnabled = !busy;
         StartButton.Content = _engine == null ? "INICIAR MONITOR" : "PARAR MONITOR";
         if (_loaded) UpdateLabels();
@@ -307,6 +307,7 @@ public partial class MainWindow : Window
     private void ToggleTuner(object sender, RoutedEventArgs e) => SetTunerActive(!_tunerActive);
     private void SetTunerActive(bool enabled)
     {
+        if(enabled) DiagnosticsPanel.Visibility=Visibility.Collapsed;
         _tunerActive = enabled; TunerPanel.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
         _engine?.SetTunerEnabled(enabled); UpdateTunerMode(); ClearTuner("Aguardando sinal");
     }
@@ -426,10 +427,10 @@ public partial class MainWindow : Window
         var packExample = _state.Presets.Single(p=>p.Tone.Model?.EndsWith("EXP Brasil Solid Drive.nam",StringComparison.Ordinal)==true);
         ApplyTone(packExample.Tone);
         if (!AmpKindText.Text.Contains("EXPERIMENTAL",StringComparison.Ordinal)) throw new InvalidOperationException("Experimento não identificado na interface.");
+        PresetBox.SelectedItem = packExample; PresetName.Text = packExample.Name;
         PitchEnabled.IsChecked = FilterEnabled.IsChecked = true;
-        ModulationExpander.IsExpanded = true;
-        UpdateLayout();
-        MainScroll.ScrollToVerticalOffset(Math.Max(0, ModulationCard.TranslatePoint(new Point(), (UIElement)MainScroll.Content).Y-20));
+        UpdateBoardLayout();
+        VerifyCompactLayout();
         StatusText.Text = "Board · AMP → gate → modulações → delay → reverb → CAB final · prévia sem captura real";
     }
     private void VerifyTunerUiForSmoke()

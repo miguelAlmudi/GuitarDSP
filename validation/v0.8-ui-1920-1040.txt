@@ -1,0 +1,1 @@
+Viewport: 1888x985 DIP; board 1600x735; scale 1,180; 40 knobs in bounds; chorus/delay/reverb automation + persistence, overlays and live resize passed.

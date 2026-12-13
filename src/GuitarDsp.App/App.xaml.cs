@@ -12,7 +12,15 @@ public partial class App : Application
         base.OnStartup(e);
         bool smoke = e.Args.Length == 2 && e.Args[0] == "--smoke-test";
         if (smoke && string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GUITARDSP_DATA_DIR"))) { Shutdown(2); return; }
-        var window = new MainWindow(); MainWindow = window; window.Show();
+        var window = new MainWindow(); MainWindow = window;
+        if(smoke) {
+            window.WindowState=WindowState.Normal;
+            string[] dimensions=(Environment.GetEnvironmentVariable("GUITARDSP_UI_SIZE") ?? "1366x728").Split('x');
+            if(dimensions.Length==2 && int.TryParse(dimensions[0],out int width) && int.TryParse(dimensions[1],out int height)){
+                window.Width=Math.Clamp(width,1000,2560);window.Height=Math.Clamp(height,560,1440);
+            }
+        }
+        window.Show();
         if (smoke) {
             window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => {
                 try {

@@ -1,10 +1,12 @@
-# GuitarDSP 0.7.1 — Windows x64
+# GuitarDSP 0.8 — Windows x64
 
-[Pitch, Filter Lab e novos pedais](PEDALS.md) · [Áudio 44,1/48 kHz e noise gate](AUDIO-GATE.md) · [Afinador e afinações](TUNER.md) · [Potenciômetros e controles do AMP](AMP-CONTROLS.md) · [Timbres e efeitos incluídos](TONES.md) · [Resultados dos testes](VALIDATION.md)
+[Interface compacta](LAYOUT.md) · [Pitch, Filter Lab e novos pedais](PEDALS.md) · [Áudio 44,1/48 kHz e noise gate](AUDIO-GATE.md) · [Afinador e afinações](TUNER.md) · [Potenciômetros e controles do AMP](AMP-CONTROLS.md) · [Timbres e efeitos incluídos](TONES.md) · [Resultados dos testes](VALIDATION.md)
 
 ![Interface do GuitarDSP](GuitarDSP-interface.png)
 
 Monitor de guitarra independente: entrada física → detector dry do gate / conversão de taxa → Compressor → Pitch → Filter Lab → Gain → AMP NAM/drive básico → EQ do app → Volume → atenuação do gate → Phaser → Tremolo → Chorus → Delay → Reverb → CAB IR → Master → saída física. O CAB fica sempre no final dos efeitos; a interface segue essa mesma ordem. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
+
+A versão **0.8** reorganiza os controles como um pedalboard compacto: 40 potenciômetros visíveis na mesma tela, com chorus/delay/reverb em knobs, pedais agrupados, escala automática ao redimensionar e painéis de afinador/diagnóstico sobre a interface. Nenhum efeito ou parâmetro foi removido; biblioteca e presets continuam compatíveis. Veja [LAYOUT.md](LAYOUT.md).
 
 A versão **0.7.1** fixa a caixa após todos os pedais, move seu cartão para depois de Chorus/Delay/Reverb e remove o seletor de ordem. Presets antigos usam a cadeia fixa ao carregar, preservando seus outros parâmetros. O gate aparece depois do AMP, como no processamento.
 

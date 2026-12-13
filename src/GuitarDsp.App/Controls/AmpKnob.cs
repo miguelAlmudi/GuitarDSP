@@ -27,7 +27,7 @@ public sealed class AmpKnob : RangeBase
 
     public AmpKnob()
     {
-        Height = 144; MinWidth = 80; Focusable = true; IsTabStop = true; Cursor = Cursors.Hand;
+        Height = 90; Width = 72; MinWidth = 64; Focusable = true; IsTabStop = true; Cursor = Cursors.Hand;
         SmallChange = .5; LargeChange = 3;
         ToolTipService.SetShowOnDisabled(this, true);
         IsEnabledChanged += (_, _) => { if (!IsEnabled) ReleaseMouseCapture(); InvalidateVisual(); };
@@ -50,31 +50,30 @@ public sealed class AmpKnob : RangeBase
     protected override void OnRender(DrawingContext dc)
     {
         base.OnRender(dc); dc.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
-        dc.PushOpacity(IsEnabled ? 1 : .36);
-        var center = new Point(ActualWidth / 2, 63);
-        Text(dc, Label, 11, Ivory, new(center.X, 1));
-        for (int n = 0; n <= 10; n++) {
-            double angle = -135 + n * 27;
-            dc.DrawLine(new Pen(n == 5 ? Ivory : Dim, n == 5 ? 1.6 : 1), Polar(center, 38, angle), Polar(center, 42, angle));
+        dc.PushOpacity(IsEnabled ? 1 : .42);
+        var center = new Point(ActualWidth / 2, 40);
+        Text(dc, Label, 10, Ivory, new(center.X, 0));
+        for (int n=0;n<=10;n++) {
+            double angle=-135+n*27;
+            dc.DrawLine(new Pen(n==5?Ivory:Dim,n==5?1.2:.7),Polar(center,25.5,angle),Polar(center,28.5,angle));
         }
-        Text(dc, "0", 9, Dim, Polar(center, 51, -135)); Text(dc, "10", 9, Dim, Polar(center, 51, 135));
-        dc.DrawGeometry(null, new Pen(FrozenBrush("#111211"), 3.5), Arc(center, 34.5, 270));
-        double portion = Maximum > Minimum ? (Value - Minimum) / (Maximum - Minimum) : 0;
-        if (portion > .0001) dc.DrawGeometry(null, new Pen(Amber, 2.5), Arc(center, 34.5, Math.Clamp(portion, 0, 1) * 270));
-        dc.DrawEllipse(FrozenBrush("#10110F"), new Pen(FrozenBrush("#77766B"), 1), center, 30, 30);
-        var face = new RadialGradientBrush { Center = new(.34, .23), GradientOrigin = new(.27, .18), RadiusX = .85, RadiusY = .85 };
-        face.GradientStops.Add(new((Color)ColorConverter.ConvertFromString("#77796D"), 0));
-        face.GradientStops.Add(new((Color)ColorConverter.ConvertFromString("#35382F"), .4));
-        face.GradientStops.Add(new((Color)ColorConverter.ConvertFromString("#151711"), 1));
-        dc.DrawEllipse(face, new Pen(FrozenBrush("#25271F"), 1), center, 27.5, 27.5);
-        var angleValue = -135 + portion * 270;
-        dc.DrawLine(new Pen(FrozenBrush("#15160F"), 5), Polar(center, 8, angleValue), Polar(center, 24, angleValue));
-        dc.DrawLine(new Pen(Ivory, 2.8) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, Polar(center, 10, angleValue), Polar(center, 24, angleValue));
-        dc.DrawEllipse(null, new Pen(FrozenBrush("#808274"), .6), center, 24.5, 24.5);
-        var formatted = Unit == "dB" ? Value.ToString("+0.0;-0.0;0.0", CultureInfo.CurrentCulture) + " dB"
-            : Value.ToString(Unit == "ms" ? "0" : "0.0", CultureInfo.CurrentCulture) + (string.IsNullOrEmpty(Unit) ? "" : " " + Unit);
-        Text(dc, IsEnabled ? formatted : DisabledText, 12, IsEnabled ? Amber : Dim, new(center.X, 113));
-        if (IsKeyboardFocused) dc.DrawRoundedRectangle(null, new Pen(Amber, 1), new Rect(2, 0, Math.Max(0, ActualWidth - 4), 138), 5, 5);
+        dc.DrawGeometry(null,new Pen(FrozenBrush("#111211"),3),Arc(center,23,270));
+        double portion=Maximum>Minimum?(Value-Minimum)/(Maximum-Minimum):0;
+        if(portion>.0001)dc.DrawGeometry(null,new Pen(Amber,2),Arc(center,23,Math.Clamp(portion,0,1)*270));
+        dc.DrawEllipse(FrozenBrush("#10110F"),new Pen(FrozenBrush("#77766B"),.8),center,21,21);
+        var face=new RadialGradientBrush {Center=new(.34,.23),GradientOrigin=new(.27,.18),RadiusX=.85,RadiusY=.85};
+        face.GradientStops.Add(new((Color)ColorConverter.ConvertFromString("#77796D"),0));
+        face.GradientStops.Add(new((Color)ColorConverter.ConvertFromString("#35382F"),.4));
+        face.GradientStops.Add(new((Color)ColorConverter.ConvertFromString("#151711"),1));
+        dc.DrawEllipse(face,new Pen(FrozenBrush("#25271F"),.8),center,19,19);
+        var angleValue=-135+portion*270;
+        dc.DrawLine(new Pen(FrozenBrush("#15160F"),3.8),Polar(center,6,angleValue),Polar(center,17,angleValue));
+        dc.DrawLine(new Pen(Ivory,2) {StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round},Polar(center,7,angleValue),Polar(center,17,angleValue));
+        dc.DrawEllipse(null,new Pen(FrozenBrush("#808274"),.5),center,17,17);
+        string number=Value.ToString(Unit=="dB"?"+0.0;-0.0;0.0":SmallChange>=1?"0":"0.0",CultureInfo.CurrentCulture);
+        string formatted=number+(string.IsNullOrEmpty(Unit)?"":" "+Unit);
+        Text(dc,IsEnabled?formatted:DisabledText,11,IsEnabled?Amber:Dim,new(center.X,73));
+        if(IsKeyboardFocused)dc.DrawRoundedRectangle(null,new Pen(Amber,1),new Rect(1,0,Math.Max(0,ActualWidth-2),88),4,4);
         dc.Pop();
     }
     private void Text(DrawingContext dc, string value, double size, Brush brush, Point centeredAt)

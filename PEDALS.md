@@ -1,4 +1,6 @@
-# Pedais — GuitarDSP 0.7.1
+# Pedais — GuitarDSP 0.8
+
+Interface compacta, gestos dos knobs e painéis: [LAYOUT.md](LAYOUT.md).
 
 ## Usar o pitch por tecla
 
