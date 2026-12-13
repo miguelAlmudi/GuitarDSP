@@ -1,10 +1,12 @@
-# GuitarDSP 0.7 — Windows x64
+# GuitarDSP 0.7.1 — Windows x64
 
 [Pitch, Filter Lab e novos pedais](PEDALS.md) · [Áudio 44,1/48 kHz e noise gate](AUDIO-GATE.md) · [Afinador e afinações](TUNER.md) · [Potenciômetros e controles do AMP](AMP-CONTROLS.md) · [Timbres e efeitos incluídos](TONES.md) · [Resultados dos testes](VALIDATION.md)
 
 ![Interface do GuitarDSP](GuitarDSP-interface.png)
 
-Monitor de guitarra independente: entrada física → detector dry do gate / conversão de taxa → Compressor → Pitch → Filter Lab → Gain → AMP NAM/drive básico → EQ do app → Volume → CAB IR → atenuação do gate → Phaser → Tremolo → Chorus → Delay → Reverb → Master → saída física. O CAB também pode ser colocado no final, com o monitor parado. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
+Monitor de guitarra independente: entrada física → detector dry do gate / conversão de taxa → Compressor → Pitch → Filter Lab → Gain → AMP NAM/drive básico → EQ do app → Volume → atenuação do gate → Phaser → Tremolo → Chorus → Delay → Reverb → CAB IR → Master → saída física. O CAB fica sempre no final dos efeitos; a interface segue essa mesma ordem. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
+
+A versão **0.7.1** fixa a caixa após todos os pedais, move seu cartão para depois de Chorus/Delay/Reverb e remove o seletor de ordem. Presets antigos usam a cadeia fixa ao carregar, preservando seus outros parâmetros. O gate aparece depois do AMP, como no processamento.
 
 A versão **0.7** acrescenta pitch de −24 a +24 semitons com tecla local configurável (Espaço por padrão), tempos independentes de subida/retorno, oito filtros/synths originais no Filter Lab, compressor, phaser e tremolo/pan. A tecla não é global e se libera ao trocar de janela. Os efeitos são próprios, sem algoritmos/presets proprietários da FM4 ou UltraRig. O pitch é experimental: a janela de 2048 amostras corresponde a ~43 ms em 48 kHz e pode alterar ataques/acordes; não foi medida latência total. Guia e exemplos em [PEDALS.md](PEDALS.md).
 

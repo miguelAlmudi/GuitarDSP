@@ -1,0 +1,30 @@
+PASS Pedal Pedal validation and legacy state migration / transient gesture excluded
+PASS Pedal Pitch disabled is sample exact; rise and return follow milliseconds
+  Pitch 44100 Hz: 82,41 / -12 st -> 41,19 Hz (target 41,20)
+  Pitch 44100 Hz: 82,41 / -5 st -> 61,72 Hz (target 61,74)
+  Pitch 44100 Hz: 82,41 / +7 st -> 123,45 Hz (target 123,47)
+  Pitch 44100 Hz: 82,41 / +12 st -> 164,82 Hz (target 164,81)
+  Pitch 44100 Hz: 440,00 / -12 st -> 220,01 Hz (target 220,00)
+  Pitch 44100 Hz: 440,00 / -5 st -> 329,62 Hz (target 329,63)
+  Pitch 44100 Hz: 440,00 / +7 st -> 659,24 Hz (target 659,26)
+  Pitch 44100 Hz: 440,00 / +12 st -> 879,99 Hz (target 880,00)
+  Pitch 48000 Hz: 82,41 / -12 st -> 41,22 Hz (target 41,20)
+  Pitch 48000 Hz: 82,41 / -5 st -> 61,75 Hz (target 61,74)
+  Pitch 48000 Hz: 82,41 / +7 st -> 123,49 Hz (target 123,47)
+  Pitch 48000 Hz: 82,41 / +12 st -> 164,81 Hz (target 164,81)
+  Pitch 48000 Hz: 440,00 / -12 st -> 220,02 Hz (target 220,00)
+  Pitch 48000 Hz: 440,00 / -5 st -> 329,63 Hz (target 329,63)
+  Pitch 48000 Hz: 440,00 / +7 st -> 659,26 Hz (target 659,26)
+  Pitch 48000 Hz: 440,00 / +12 st -> 879,98 Hz (target 880,00)
+PASS Pedal Pitch spectrum reaches positive/negative intervals on low E and A4
+PASS Pedal Pitch arbitrary block boundaries and parameter transitions remain finite
+PASS Pedal Compressor static ratio and neutral bypass
+PASS Pedal Filter bank eight distinct modes / parameter extremes / silence
+PASS Pedal Filter live mode changes and effect toggles stay bounded
+PASS Pedal Filter envelope responds to playing level
+PASS Pedal Phaser changes spectrum; tremolo stereo phase; neutral bypass
+PASS Pedal Fixed final CAB processes all stereo effects, bypass and legacy settings
+PASS Pedal New pedals bypass matches legacy pipeline reference and allocates no processing memory
+  Marshall + IR + all effects, CAB final: avg 0,6666 ms, p95 0,9455, p99 1,1425, max 1,5212; load 25,0%; allocated 0
+PASS Pedal all effects throughput (synthetic, not latency)
+RESULT: 12 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\6196be9bd64e4343aec8ada298c619f7

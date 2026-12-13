@@ -188,7 +188,6 @@ public partial class MainWindow : Window
         GainSlider.IsEnabled = MasterSlider.IsEnabled = AmpBypass.IsEnabled = CabBypass.IsEnabled = MuteBox.IsEnabled = !busy;
         EffectsPanel.IsEnabled = !busy;
         GatePanel.IsEnabled = PedalPanel.IsEnabled = ModulationPanel.IsEnabled = !busy;
-        CabPositionBox.IsEnabled = editing;
         StartButton.Content = _engine == null ? "INICIAR MONITOR" : "PARAR MONITOR";
         if (_loaded) UpdateLabels();
     }
@@ -428,8 +427,10 @@ public partial class MainWindow : Window
         ApplyTone(packExample.Tone);
         if (!AmpKindText.Text.Contains("EXPERIMENTAL",StringComparison.Ordinal)) throw new InvalidOperationException("Experimento não identificado na interface.");
         PitchEnabled.IsChecked = FilterEnabled.IsChecked = true;
-        MainScroll.ScrollToVerticalOffset(440);
-        StatusText.Text = "Pedal Lab · pitch local + oito filtros próprios · prévia sem captura real";
+        ModulationExpander.IsExpanded = true;
+        UpdateLayout();
+        MainScroll.ScrollToVerticalOffset(Math.Max(0, ModulationCard.TranslatePoint(new Point(), (UIElement)MainScroll.Content).Y-20));
+        StatusText.Text = "Board · AMP → gate → modulações → delay → reverb → CAB final · prévia sem captura real";
     }
     private void VerifyTunerUiForSmoke()
     {

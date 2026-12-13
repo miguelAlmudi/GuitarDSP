@@ -36,6 +36,6 @@ Referências: [headers do NAM Core 0.6.2](https://github.com/sdatkinson/NeuralAm
 
 Todos os novos valores são salvos nos presets e na última configuração. Presets 0.1/0.2 sem a seção Amp usam EQ neutro, Bright/Sag em zero e Volume em 0 dB; Gain, Master e efeitos anteriores são preservados. Mudar de modelo não apaga os valores: controles indisponíveis ficam apagados e são ignorados pelo áudio. Ao voltar ao Drive básico, Bright/Sag voltam a atuar com seus valores anteriores.
 
-**Zerar EQ** centraliza Bass/Mid/Treble/Presence/Depth sem alterar Gain, Volume, Master ou os efeitos. O checkbox **EQ do GuitarDSP** permite comparar com a captura sem essa equalização. A cadeia é: **Gain/Input → AMP (Bright/Sag apenas no Drive básico) → EQ do app → Volume → CAB → Chorus → Delay → Reverb → Master**.
+**Zerar EQ** centraliza Bass/Mid/Treble/Presence/Depth sem alterar Gain, Volume, Master ou os efeitos. O checkbox **EQ do GuitarDSP** permite comparar com a captura sem essa equalização. A cadeia é: **Gain/Input → AMP (Bright/Sag apenas no Drive básico) → EQ do app → Volume → Gate → Phaser → Tremolo → Chorus → Delay → Reverb → CAB → Master**.
 
 O EQ usa filtros com estado e suavização de ganho, sem acrescentar um bloco de espera. Isso não significa latência total zero: não houve medição de round-trip. Ganhos de EQ somados podem elevar o nível e acionar o clamp de saída; confira os medidores e reduza Volume/Master se necessário. A resposta numérica dos controles foi testada, mas o timbre precisa ser conferido tocando sua guitarra.

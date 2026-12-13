@@ -1,4 +1,4 @@
-# Pedais — GuitarDSP 0.7
+# Pedais — GuitarDSP 0.7.1
 
 ## Usar o pitch por tecla
 
@@ -38,21 +38,19 @@ No synth, notas isoladas com sinal limpo e captador do braço tendem a facilitar
 - **Tremolo / Pan**: Speed, Depth e Stereo. Stereo 0% modula os canais juntos; 100% os modula em oposição. Preserva os canais recebidos, sem cruzá-los. Não cria largura a partir de silêncio em um dos canais.
 - Chorus, delay, reverb Room e noise gate anteriores continuam disponíveis.
 
-## Posição da caixa: antes ou depois dos efeitos?
+## Cadeia fixa com caixa no final
 
-**CAB antes de chorus/delay/reverb é válido**: representa efeitos de estúdio depois do sinal de amplificador/caixa microfonado. CAB no fim aplica a resposta da caixa também aos efeitos, aproximando outra escolha de roteamento. Não existe uma ordem universalmente correta. Um IR mono linear e um delay linear ideal podem comutar e produzir o mesmo resultado; modulação variável no tempo, caminhos estéreo e processos não lineares podem tornar a diferença audível.
+A ordem do áudio e dos cartões na tela é: **Compressor → Pitch → Filter Lab → Gain → AMP → EQ/Volume → Noise Gate → Phaser → Tremolo → Chorus → Delay → Reverb → Caixa/IR → Master/limite de saída**. O afinador e o detector do gate continuam lendo a entrada dry original em paralelo. O BandLab recebe a mesma entrada física, independente do processamento do GuitarDSP.
 
-Em **CAIXA / IR**, escolha “IR antes dos efeitos” ou “IR depois dos efeitos”, com o **monitor parado**. A linha superior mostra a ordem lógica. O cartão da caixa permanece no mesmo lugar na interface. Posição padrão e de presets antigos: antes dos efeitos, preservando o comportamento anterior.
+Na **0.7.1**, o CAB fica sempre depois de todos os pedais, conforme solicitado, e seu cartão aparece logo depois de Chorus/Delay/Reverb. O seletor de posição foi removido. O gate fica depois do AMP e antes das modulações/ambiências para controlar o ruído do modelo e preservar as caudas. Essa é a cadeia escolhida para este aplicativo; outras ordens são possíveis em equipamentos e estúdios.
 
-Ordem padrão: detector dry do gate/afinador → Compressor → Pitch → Filter Lab → Gain → AMP → EQ/Volume → CAB → atenuação do gate → Phaser → Tremolo → Chorus → Delay → Reverb → Master/limite de saída.
+A caixa usa dois estados independentes de convolução: IR esquerdo no canal esquerdo, IR direito no direito; IR mono é aplicado a ambos. Não soma os efeitos estéreo para mono. É convolução estéreo diagonal, não matriz de quatro IRs “true stereo”. O bypass CAB continua independente; a resposta permanece aquecida durante o bypass. Trocar o arquivo IR exige parar o monitor.
 
-Com IR no final: detector dry → Compressor → Pitch → Filter Lab → Gain → AMP → EQ/Volume → gate → Phaser → Tremolo → Chorus → Delay → Reverb → CAB → Master/limite. O detector lê o raw original; as setas descrevem o caminho processado, não uma modificação do dry entregue ao BandLab. O gate continua antes das caudas dos efeitos.
-
-A posição final usa **dois estados independentes de convolução**: IR esquerdo no canal esquerdo, IR direito no direito; IR mono é aplicado a ambos. Não soma os efeitos estéreo para mono. É convolução estéreo diagonal, não matriz de quatro IRs “true stereo”, e custa mais CPU. A ordem não pode mudar durante uma sessão porque exigiria recarregar estados nativos.
+Presets antigos passam a usar a cadeia fixa, inclusive os que tinham o campo de posição configurado antes dos efeitos. Esse campo obsoleto é ignorado ao ler e omitido ao salvar, mantendo os demais controles, modelos, IRs e nomes dos presets. O timbre de um preset que usava a caixa antes das modulações pode mudar com a nova ordem.
 
 ## Persistência, build e teste
 
-Todos os parâmetros, habilitações e posição do CAB são salvos no timbre/preset local. A tecla e o modo momentâneo/alternar ficam em preferências separadas. A tecla pressionada e a alternância ativa **não são gravadas**. Configurações anteriores carregam os novos pedais desligados; biblioteca e presets pessoais são preservados. O TonePack Vol.1 permanece incluído.
+Todos os parâmetros e habilitações são salvos no timbre/preset local. A tecla e o modo momentâneo/alternar ficam em preferências separadas. A tecla pressionada e a alternância ativa **não são gravadas**. Configurações anteriores carregam os novos pedais desligados; biblioteca e presets pessoais são preservados. O TonePack Vol.1 permanece incluído.
 
 Execute `./Build.ps1 -SkipNative` para compilar, testar e publicar usando a DLL incluída. A v0.7 não altera a ABI nativa 2. Mais detalhes em README.md. Para testes focados: `dotnet run --project tests/GuitarDsp.Tests -c Release -- . --pedals-only`. Para desempenho sintético: `--perf-only --pedal-perf`. Para UI: defina `GUITARDSP_DATA_DIR` para uma pasta de teste e execute `GuitarDSP.exe --smoke-test caminho-absoluto.png`. Sem a variável, o modo de teste de UI é recusado.
 

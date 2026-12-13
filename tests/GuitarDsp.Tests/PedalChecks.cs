@@ -20,7 +20,7 @@ static class PedalChecks
             var legacy=JsonSerializer.Deserialize<Tone>("{\"GainDb\":12}")!;
             Check(legacy.Pedals==null && !legacy.Controls.PitchActive,"Legacy behavior changed");
             var store=new LocalStore(Path.Combine(scratch,"pedals"));
-            var pedals=new PedalSettings(new(true,-12,140,430,.8f),new(true,FilterMode.Vowel,600,3,1.5f,2,.6f,.7f),new(true,-20,4,2),new(true,.5f,.8f,.6f,.3f,true,4,.7f,1),true);
+            var pedals=new PedalSettings(new(true,-12,140,430,.8f),new(true,FilterMode.Vowel,600,3,1.5f,2,.6f,.7f),new(true,-20,4,2),new(true,.5f,.8f,.6f,.3f,true,4,.7f,1));
             var tone=new Tone(Pedals:pedals);var state=new AppState{LastTone=tone,PedalKeys=new("F8",true),Presets=[new("pedals",tone)]};
             store.Save(state);var loaded=store.Load();Check(loaded.LastTone==tone && loaded.Presets[0].Tone==tone && loaded.PedalKeys==state.PedalKeys,"Roundtrip");
             Check(!File.ReadAllText(Path.Combine(store.Root,"state.json")).Contains("PitchActive"),"Transient key saved");
@@ -103,20 +103,27 @@ static class PedalChecks
             for(int k=0;k<400;k++){for(int n=0;n<128;n++)l[n]=r[n]=(float)(.1*Math.Sin((k*128+n)*.08));var dry=(float[])l.Clone();m.Process(l,r,128,new(true,.5f,.8f,.5f,.3f));change+=l.Zip(dry).Sum(pair=>Math.Abs(pair.First-pair.Second));}
             Check(change>100,"Phaser absent");
         });
-        test("CAB after effects preserves stereo and matches two-channel convolution oracle",()=>{
+        test("Fixed final CAB processes all stereo effects, bypass and legacy settings",()=>{
             var path=Path.Combine(scratch,"post-stereo.wav");
             using(var wav=new WaveFileWriter(path,WaveFormat.CreateIeeeFloatWaveFormat(48000,2))){foreach(var pair in new[]{(.5f,.25f),(.1f,-.05f)}){wav.WriteSample(pair.Item1);wav.WriteSample(pair.Item2);}}
-            var controls=new DspControls(AmpBypass:true,MasterDb:0,Pedals:new(Modulation:new(TremoloEnabled:true,TremoloStereo:1),CabAfterEffects:true));
-            using var reference=new DspChain(null,null,48000,controls);using var actual=new DspChain(null,path,48000,controls);
+            var controls=new DspControls(AmpBypass:true,MasterDb:0,Effects:new(ChorusEnabled:true,DelayEnabled:true,DelayTimeMs:40,ReverbEnabled:true),Pedals:new(Modulation:new(TremoloEnabled:true,TremoloStereo:1)));
+            // An obsolete false field cannot restore pre-FX routing.
+            var node=System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(new Tone(Effects:controls.Effects,Pedals:controls.Pedals)))!;
+            node["Pedals"]!["CabAfterEffects"]=false;
+            var legacyTone=JsonSerializer.Deserialize<Tone>(node.ToJsonString())!;
+            Check(legacyTone.Pedals==controls.Pedals,"Legacy field lost pedal settings");
+            Check(!JsonSerializer.Serialize(legacyTone).Contains("CabAfterEffects"),"Obsolete routing persisted");
+            using var reference=new DspChain(null,null,48000,controls);
+            using var actual=new DspChain(null,path,48000,controls with {Pedals=legacyTone.Pedals});
             var x=new float[128];var a=new float[128];var b=new float[128];var l=new float[128];var r=new float[128];
             for(int k=0;k<30;k++){reference.Process(x,a,b,128,controls);actual.Process(x,l,r,128,controls);}
             float prevL=0,prevR=0;double difference=0;
             for(int k=0;k<80;k++){
+                controls=controls with {CabBypass=k%7==0};
                 for(int n=0;n<128;n++)x[n]=(float)(.1*Math.Sin((k*128+n)*.07));reference.Process(x,a,b,128,controls);actual.Process(x,l,r,128,controls);
-                for(int n=0;n<128;n++){Near(l[n],a[n]*.5f+prevL*.1f);Near(r[n],b[n]*.25f-prevR*.05f);prevL=a[n];prevR=b[n];difference+=Math.Abs(l[n]-r[n]);}
+                for(int n=0;n<128;n++){Near(l[n],controls.CabBypass?a[n]:a[n]*.5f+prevL*.1f);Near(r[n],controls.CabBypass?b[n]:b[n]*.25f-prevR*.05f);prevL=a[n];prevR=b[n];difference+=Math.Abs(l[n]-r[n]);}
             }
             Check(difference>1,"Stereo collapsed");
-            bool rejected=false;try{actual.Process(x,l,r,128,controls with{Pedals=new(CabAfterEffects:false)});}catch(InvalidOperationException){rejected=true;}Check(rejected,"Live routing allowed");
         });
         test("New pedals bypass matches legacy pipeline reference and allocates no processing memory",()=>{
             var controls=new DspControls(AmpBypass:true,MasterDb:0);using var chain=new DspChain(null,null,48000,controls);
@@ -137,9 +144,9 @@ static class PedalChecks
             var rows=new List<string>{"scenario,avg_ms,p95_ms,p99_ms,max_ms,dsp_load_percent,allocated_bytes"};
             uint mode=NativeModel.BeginAudioThread();
             try {
-                foreach(bool after in new[]{false,true}){
+                {
                     var controls=new DspControls(GainDb:18,MasterDb:-24,Effects:new(ChorusEnabled:true,DelayEnabled:true,ReverbEnabled:true),
-                        Pedals:new(new(true,12),new(true,FilterMode.Vowel),new(true),new(true,TremoloEnabled:true),after),PitchActive:true);
+                        Pedals:new(new(true,12),new(true,FilterMode.Vowel),new(true),new(true,TremoloEnabled:true)),PitchActive:true);
                     using var chain=new DspChain(Path.Combine(root,"assets","factory","Models","Marshall JCM2000 crunch - Tim R.nam"),
                         Path.Combine(root,"assets","factory","IRs","Jester Brutal 4x12 - Blend 6.wav"),48000,controls);
                     var x=new float[128];var l=new float[128];var r=new float[128];
@@ -150,12 +157,12 @@ static class PedalChecks
                     allocated=GC.GetAllocatedBytesForCurrentThread()-allocated;
                     Check(l.All(float.IsFinite) && r.All(float.IsFinite) && allocated==0,"Performance safety/allocation");
                     var sorted=times.Order().ToArray();double load=times.Sum()/(blocks*128.0/48000*1000)*100;
-                    Console.WriteLine($"  Marshall + IR + all effects, CAB after={after}: avg {times.Average():F4} ms, p95 {sorted[(int)(blocks*.95)]:F4}, p99 {sorted[(int)(blocks*.99)]:F4}, max {times.Max():F4}; load {load:F1}%; allocated {allocated}");
-                    rows.Add(FormattableString.Invariant($"cab-after-{after},{times.Average():F6},{sorted[(int)(blocks*.95)]:F6},{sorted[(int)(blocks*.99)]:F6},{times.Max():F6},{load:F3},{allocated}"));
+                    Console.WriteLine($"  Marshall + IR + all effects, CAB final: avg {times.Average():F4} ms, p95 {sorted[(int)(blocks*.95)]:F4}, p99 {sorted[(int)(blocks*.99)]:F4}, max {times.Max():F4}; load {load:F1}%; allocated {allocated}");
+                    rows.Add(FormattableString.Invariant($"cab-final,{times.Average():F6},{sorted[(int)(blocks*.95)]:F6},{sorted[(int)(blocks*.99)]:F6},{times.Max():F6},{load:F3},{allocated}"));
                     Check(load<80,"Sustained DSP workload exceeds 80% budget on this machine");
                 }
             } finally {NativeModel.EndAudioThread(mode);}
-            File.WriteAllLines(Path.Combine(root,"validation","v0.7-pedal-cost.csv"),rows);
+            File.WriteAllLines(Path.Combine(root,"validation","v0.7.1-pedal-cost.csv"),rows);
         });
     }
     private static float[] Pitch(PitchPedal p,float[] input,PitchSettings settings,int block)

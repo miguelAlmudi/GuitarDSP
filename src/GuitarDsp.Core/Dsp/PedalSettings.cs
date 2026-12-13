@@ -43,7 +43,7 @@ public sealed record ModulationSettings(bool PhaserEnabled = false, float Phaser
     }
 }
 public sealed record PedalSettings(PitchSettings? Pitch = null, FilterSettings? Filter = null, CompressorSettings? Compressor = null,
-    ModulationSettings? Modulation = null, bool CabAfterEffects = false)
+    ModulationSettings? Modulation = null)
 {
     public static readonly PedalSettings Default = new();
     internal static bool Valid(float v,float min,float max) => float.IsFinite(v) && v>=min && v<=max;

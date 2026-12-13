@@ -6,7 +6,6 @@ public sealed class DspChain : IDisposable
 {
     public const int BlockSize = 128;
     private readonly NativeModel? _amp, _cab, _cabSecond;
-    private readonly bool _cabAfter;
     private readonly PitchPedal _pitch;
     private readonly FilterLab _filter;
     private readonly PedalCompressor _compressor;
@@ -32,7 +31,6 @@ public sealed class DspChain : IDisposable
         controls.Gate?.Validate();
         controls.Pedals?.Validate();
         var pedals = controls.Pedals ?? PedalSettings.Default;
-        _cabAfter = pedals.CabAfterEffects;
         _pitch = new(sampleRate); _compressor = new(sampleRate); _filter = new(sampleRate, pedals.Filter ?? FilterSettings.Default);
         _modulation = new(sampleRate);
         _gate = new(sampleRate);
@@ -47,7 +45,7 @@ public sealed class DspChain : IDisposable
             if (modelPath != null) _amp = NativeModel.Open(modelPath, sampleRate, BlockSize, false);
             if (irPath != null) {
                 _cab = NativeModel.Open(irPath, sampleRate, BlockSize, true);
-                if (_cabAfter) _cabSecond = NativeModel.Open(irPath, sampleRate, BlockSize, true);
+                _cabSecond = NativeModel.Open(irPath, sampleRate, BlockSize, true);
             }
             ModelNote = _amp == null ? "Drive básico · saturação algorítmica" : _amp.ExpectedRate <= 0
                 ? $"NAM sem sample_rate: usando {sampleRate} Hz; taxa de treino desconhecida."
@@ -59,7 +57,6 @@ public sealed class DspChain : IDisposable
     {
         if (count < 0 || count > BlockSize) throw new ArgumentOutOfRangeException(nameof(count));
         var pedals = controls.Pedals ?? PedalSettings.Default;
-        if (pedals.CabAfterEffects != _cabAfter) throw new InvalidOperationException("Pare o monitor para mudar a posição do CAB.");
         Array.Copy(input, _pedal, count);
         _compressor.Process(_pedal, count, pedals.Compressor ?? CompressorSettings.Default);
         _pitch.Process(_pedal, _shifted, count, pedals.Pitch ?? PitchSettings.Default, controls.PitchActive);
@@ -80,15 +77,14 @@ public sealed class DspChain : IDisposable
             _ampL[n] *= _ampVolume;
         }
         if (controls.AmpBypass) Array.Copy(_driven, _ampL, count);
-        if (_cab != null && !_cabAfter) _cab.Process(_ampL, _cabL, _cabR, count);
         for (int n = 0; n < count; n++) {
-            left[n] = _cab == null || _cabAfter || controls.CabBypass ? _ampL[n] : _cabL[n];
-            right[n] = _cab == null || _cabAfter || controls.CabBypass ? _ampL[n] : _cabR[n];
+            left[n] = _ampL[n];
+            right[n] = _ampL[n];
         }
         _gate.Process(input, left, right, count, controls.Gate ?? NoiseGateSettings.Default);
         _modulation.Process(left, right, count, pedals.Modulation ?? ModulationSettings.Default);
         _effects.Process(left, right, count, controls.Effects ?? EffectSettings.Default);
-        if (_cabAfter && _cab != null && _cabSecond != null) {
+        if (_cab != null && _cabSecond != null) {
             // Diagonal stereo convolution: IR L on L, IR R on R; never sum stereo FX to mono.
             _cab.Process(left, _cabL, _unused, count);
             _cabSecond.Process(right, _unused, _cabR, count);

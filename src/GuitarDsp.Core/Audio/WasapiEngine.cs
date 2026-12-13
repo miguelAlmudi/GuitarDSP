@@ -42,8 +42,6 @@ public sealed class WasapiEngine : IAsyncDisposable
         value.Amp?.Validate();
         value.Gate?.Validate();
         value.Pedals?.Validate();
-        if (_thread != null && (value.Pedals?.CabAfterEffects ?? false) != (_controls.Pedals?.CabAfterEffects ?? false))
-            throw new InvalidOperationException("Pare o monitor antes de mudar a posição da caixa.");
         if (!float.IsFinite(value.GainDb) || !float.IsFinite(value.MasterDb) || value.GainDb is < -24 or > 36 || value.MasterDb is < -60 or > 6)
             throw new ArgumentOutOfRangeException(nameof(value));
         Volatile.Write(ref _controls, value);

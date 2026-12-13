@@ -1,3 +1,17 @@
+# Validação da versão 0.7.1 — Caixa fixa no final
+
+Data: **13 de dezembro de 2026**. A cadeia agora é fixa: Compressor → Pitch → Filter Lab → Gain/AMP/EQ/Volume → Gate → Phaser → Tremolo → Chorus → Delay → Reverb → CAB → Master/limite. Interface e processamento usam a mesma ordem; o cartão do gate também foi alinhado à sua posição após o AMP. O seletor de posição da caixa e a opção correspondente no motor foram removidos.
+
+**58 testes sem hardware aprovados, 0 falhas**, build Release sem avisos/erros. O teste de convolução foi ampliado: tremolo estéreo, chorus, delay e reverb são processados primeiro; a saída com IR estéreo é comparada a uma convolução independente calculada por canal. Também alterna CAB bypass, comprovando que os estados permanecem aquecidos e os canais não são somados. Um preset JSON antigo com CabAfterEffects=false é aceito, mantém os outros efeitos e não recupera a ordem anterior; o campo obsoleto deixa de ser salvo. Presets sem esse campo também seguem o único caminho do motor.
+
+Smoke WPF aprovado em perfil isolado, com teste da ordem dos cartões Gate → Modulação → Ambiência → CAB, ausência do seletor antigo, preservação do bloqueio de troca do arquivo IR durante o monitor e regressões de teclado/pitch/afinador/presets. Captura de tela inspecionada: caixa visível após o reverb.
+
+Ensaio sintético com Marshall JCM2000 + IR Brutal Blend 6 + todos os efeitos, DSP 48 kHz, blocos de 128: média **0,6666 ms**, p99 **1,1425 ms**, máximo observado **1,5212 ms**, carga de processamento **25,0%**, **0 bytes** de alocação gerenciada após aquecimento. Não é medição de latência nem garantia de deadlines em Windows. Dados em validation/v0.7.1-pedal-cost.csv e v0.7.1-pedals.txt; build em v0.7.1-build.txt e UI em v0.7.1-ui-smoke.txt.
+
+O ensaio USB mudo anterior da 0.7 já exercitou esse caminho de convolução final. **Não foi repetido hardware nem realizada audição com guitarra/BandLab nesta correção.** Resultados anteriores abaixo conservam suas próprias configurações e não descrevem a ordem atual. A ordem fixa pode alterar o timbre de presets antigos que usavam CAB antes das modulações. Motor NAM, dados, licenças e ABI nativa 2 permanecem iguais.
+
+---
+
 # Validação da versão 0.7 — Pedal Lab
 
 Data: **13 de dezembro de 2026**. Novos pedais próprios MIT; motor nativo ABI 2 e arquivos do TonePack Vol.1 sem alteração. Esta seção descreve somente os ensaios da 0.7; resultados anteriores abaixo têm suas respectivas datas e configurações.
