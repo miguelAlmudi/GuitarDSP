@@ -1,4 +1,4 @@
-# Interface compacta — GuitarDSP 0.8
+# Interface compacta — GuitarDSP 0.8.1
 
 O pedalboard inteiro fica visível em uma tela, sem expandir cada efeito. O aplicativo abre maximizado e ajusta a escala do conjunto à área disponível ao redimensionar a janela. Os controles são vetoriais WPF; não é uma imagem estática nem uma nova cadeia de áudio.
 
@@ -21,6 +21,8 @@ Chorus, delay e reverb agora têm potenciômetros, preservando os parâmetros an
 | Reverb Room | Decay em segundos e Mix em % |
 
 Depth do chorus mostra décimos de milissegundo; os valores fracionários não se perdem na apresentação. Tempos, faixas, valores padrão e formato dos presets continuam compatíveis. Os ajustes feitos nos novos knobs chegam ao mesmo motor de efeitos da 0.7.1. Nenhum efeito foi removido.
+
+O **LED vermelho do Pitch** acende enquanto o comando está acionado pela tecla ou pelo botão. No modo Alternar, fica aceso até o próximo toque. Soltar o comando, desligar o efeito, trocar de janela, parar o monitor ou carregar um preset apaga o LED. Ele indica o acionamento; Subida/Retorno continuam sendo processados com os tempos definidos.
 
 ## Afinador, diagnóstico e textos completos
 

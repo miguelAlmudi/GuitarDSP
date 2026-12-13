@@ -1,3 +1,13 @@
+# Validação da versão 0.8.1 — LED do pitch
+
+Data: **13 de dezembro de 2026**. Indicador circular vermelho de 12 DIP no cabeçalho do pitch, com brilho enquanto o comando está acionado e aparência escurecida em repouso. Acende por tecla ou mouse; no modo Alternar permanece aceso até o próximo toque. Segue a liberação já existente ao desativar janela, desligar o pitch, mudar tecla/modo, parar monitor ou carregar preset. Indica o comando de acionamento, não medição do processamento ou conclusão da rampa Retorno.
+
+Build Release aprovado, 0 avisos/erros. Smoke WPF em perfil isolado aprovado, reutilizando os cenários reais de teclado/mouse/alternância e verificando o estado do LED junto com o comando, incluindo repetição, perda de captura, janela, bypass e carregamento de timbre. Testes de layout, acessibilidade dos oito knobs de ambiência, persistência, overlays e redimensionamento continuam aprovados em janela externa 1366×728, área útil 1334×673 DIP. Relatório em validation/v0.8.1-ui.txt.
+
+Mudança apenas visual; motor DSP, formato de presets, modelos e IRs inalterados. A suíte de áudio completa de 58 testes foi executada na 0.8, descrita abaixo; não foi repetida para esta alteração de indicador. Não houve abertura de áudio ou ensaio de latência na 0.8.1.
+
+---
+
 # Validação da versão 0.8 — Pedalboard compacto
 
 Data: **13 de dezembro de 2026**. Alteração de interface WPF: 40 potenciômetros menores, grupos próximos, compressor/pitch/filtro lado a lado, AMP e gate na segunda linha, phaser/tremolo/chorus/delay/reverb na terceira e CAB no final. Chorus, delay e reverb usam oito novos controles AmpKnob com as mesmas faixas, valores padrão e parâmetros anteriores. Nenhum arquivo DSP, modelo, IR ou formato de preset foi alterado nesta entrega; a ABI nativa continua 2.

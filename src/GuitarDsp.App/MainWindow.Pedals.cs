@@ -64,7 +64,10 @@ public partial class MainWindow
         PhaserRate.IsEnabled=PhaserDepth.IsEnabled=PhaserMix.IsEnabled=PhaserFeedback.IsEnabled=!_busy && PhaserEnabled.IsChecked==true;
         TremoloRate.IsEnabled=TremoloDepth.IsEnabled=TremoloStereo.IsEnabled=!_busy && TremoloEnabled.IsChecked==true;
         PitchHoldButton.Content=PitchToggleBox.IsChecked==true?"ALTERNAR":"SEGURAR";
-        PitchStateText.Text=PitchEnabled.IsChecked!=true?"BYPASS":PitchPressed?"● "+PitchTarget.Value.ToString("+0;-0;0")+" st":"PRONTO";
+        PitchLed.Opacity=PitchPressed?1:.18;
+        PitchLedGlow.Opacity=PitchPressed?.85:0;
+        PitchLed.ToolTip=PitchPressed?"Pitch acionado":"Pitch em repouso";
+        PitchStateText.Text=PitchEnabled.IsChecked!=true?"BYPASS":PitchPressed?PitchTarget.Value.ToString("+0;-0;0")+" st":"PRONTO";
         ChainText.Text="WET MONITOR / COMP → PITCH → FILTER → AMP → GATE → PHASER/TREM → CHORUS → DELAY → REVERB → CAB";
     }
     private void PedalSelectionChanged(object sender,SelectionChangedEventArgs e)=>UpdateControls();
@@ -128,7 +131,8 @@ public partial class MainWindow
     private void VerifyPedalUiForSmoke()
     {
         var original=CurrentTone();var keys=CurrentPedalKeys();
-        void Ensure(bool result,string message){if(!result)throw new InvalidOperationException(message);}
+        void Ensure(bool result,string message){if(!result)throw new InvalidOperationException(message);
+            if((PitchLed.Opacity==1)!=PitchPressed || (PitchLedGlow.Opacity>0)!=PitchPressed)throw new InvalidOperationException("LED do pitch não acompanhou o acionamento.");}
         PitchEnabled.IsChecked=true;PitchKeyBox.SelectedItem="Space";PitchToggleBox.IsChecked=false;
         Ensure(HandlePitchKey(Key.Space,true,false,false,ModifierKeys.None,true) && MonitorControls().PitchActive,"Space não acionou pitch.");
         Ensure(HandlePitchKey(Key.Space,true,true,false,ModifierKeys.None,true) && MonitorControls().PitchActive,"Repetição de tecla falhou.");
