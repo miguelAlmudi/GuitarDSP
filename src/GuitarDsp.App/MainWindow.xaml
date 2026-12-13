@@ -1,5 +1,5 @@
 <Window x:Class="GuitarDsp.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:GuitarDsp.App.Controls"
- Title="GuitarDSP 0.5.1 · Wet Monitor" Width="1160" Height="980" MinWidth="1000" MinHeight="700" Background="#141619" Foreground="#F1F0ED" FontFamily="Segoe UI" FontSize="14" Loaded="OnLoaded" Closing="OnClosing">
+ Title="GuitarDSP 0.6 · TonePack Vol.1" Width="1160" Height="980" MinWidth="1000" MinHeight="700" Background="#141619" Foreground="#F1F0ED" FontFamily="Segoe UI" FontSize="14" Loaded="OnLoaded" Closing="OnClosing">
  <ScrollViewer VerticalScrollBarVisibility="Auto" Background="#141619">
  <StackPanel Margin="30,24">
   <DockPanel Margin="0,0,0,22">

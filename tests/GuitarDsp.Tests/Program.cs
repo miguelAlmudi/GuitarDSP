@@ -14,7 +14,9 @@ Directory.CreateDirectory(scratch);
 int passed = 0, failed = 0;
 void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
 void Near(float actual, double expected, double tolerance = 2e-5) => Check(Math.Abs(actual - expected) <= tolerance, $"{actual} != {expected}");
-void Test(string name, Action body, bool hardware = false, bool performance = false) {
+void Test(string name, Action body, bool hardware = false, bool performance = false, bool pack = false) {
+    if (args.Contains("--pack-profile")) return;
+    if (args.Contains("--pack-only") && !pack) return;
     if (args.Contains("--perf-only") && !performance) return;
     if (args.Contains("--audio-only") && !hardware) return;
     try { body(); passed++; Console.WriteLine("PASS " + name); }
@@ -144,16 +146,20 @@ Test("Malformed WAV and oversized IR rejected during import", () => {
 Test("Factory pack: hashes, native compatibility, stereo IRs and idempotent menus", () => {
     var directory = Path.Combine(root, "assets", "factory");
     var assets = FactoryPack.Read(directory);
-    Check(assets.Count(a => a.Kind == "model") == 4 && assets.Count(a => a.Kind == "ir") == 4, "Expected four NAMs and four IRs");
+    Check(assets.Count(a => a.Kind == "model") == 25 && assets.Count(a => a.Kind == "ir") == 24, "Expected 25 NAMs and 24 IRs");
+    Check(assets.Select(a=>a.Sha256).Distinct(StringComparer.OrdinalIgnoreCase).Count()==assets.Count,"Duplicate content in pack");
     foreach (var asset in assets) {
         var path = FactoryPack.Resolve(directory, asset);
         using var model = NativeModel.Open(path, 48000, 128, asset.Kind == "ir");
         var processed = RunNative(path, stimulus, asset.Kind == "ir", 113);
         Check(processed.All(float.IsFinite) && processed.Any(x => Math.Abs(x) > 1e-8f), "Factory audio " + asset.Name);
-        if (asset.Kind == "model") Check(model.ExpectedRate < 0, "Legacy models retain their original unspecified training rate");
+        if (asset.Kind == "model") {
+            if(asset.TrainingSampleRate is {} expected) Near((float)model.ExpectedRate,expected,1);
+            else Check(model.ExpectedRate < 0,"Legacy model rate must not be invented");
+        }
         else {
             using var wav = new WaveFileReader(path);
-            Check(wav.TotalTime.TotalSeconds <= 1 && wav.WaveFormat.SampleRate == 48000, "IR limits");
+            Check(wav.TotalTime.TotalSeconds <= 1 && wav.WaveFormat.SampleRate == asset.TrainingSampleRate, "IR limits and source rate");
         }
         Console.WriteLine("  Factory verified: " + asset.Name);
     }
@@ -162,9 +168,72 @@ Test("Factory pack: hashes, native compatibility, stereo IRs and idempotent menu
     store.Save(previous);
     store.SeedFactory(directory); var files = store.List(false).Concat(store.List(true)).ToArray();
     store.SeedFactory(directory);
-    Check(store.List(false).Count == 4 && store.List(true).Count == 4 && files.All(x => x.Details != null), "Menu items and credits");
+    Check(store.List(false).Count == 25 && store.List(true).Count == 24 && files.All(x => x.Details != null), "Menu items and credits");
     Check(store.Load().LastTone == previous.LastTone && store.Load().Presets.Count == 1, "Do not replace user settings");
-});
+},pack:true);
+Test("Tone pack presets preserve personal state, collisions and deletion across restarts",()=>{
+    string directory=Path.Combine(root,"assets","factory");
+    var pack=FactoryPack.ReadPresets(directory)!;Check(pack.Presets.Count==25,"Preset count");
+    // The MinGW native filesystem has a legacy path-length limit. Use a short isolated
+    // library like the real AppData library, not the deeply nested source checkout.
+    string temporaryParent=Path.Combine(Path.GetTempPath(),"GuitarDspPackTests");
+    string temporaryLibrary=Path.Combine(temporaryParent,Guid.NewGuid().ToString("N"));
+    try {
+    var store=new LocalStore(temporaryLibrary);store.SeedFactory(directory);
+    var personal=new Preset(pack.Presets[0].Name,new(GainDb:3));
+    var state=new AppState{LastTone=new(GainDb:6,MasterDb:-26),LastAudio=new("i","o",1,256,20),Presets=[personal]};
+    Tone tone=state.LastTone;AudioSettings audio=state.LastAudio;
+    Check(store.SeedFactoryPresets(state,directory)==24,"Collision should be preserved");
+    Check(state.Presets[0]==personal && state.LastTone==tone && state.LastAudio==audio,"Personal configuration overwritten");
+    Check(store.SeedFactoryPresets(state,directory)==0 && state.Presets.Count==25,"Duplicate seeding");
+    foreach(var preset in pack.Presets) {
+        LocalStore.ValidateTone(preset.Tone);Check(preset.Tone.MasterDb<=-18 && preset.Tone.Gate?.Enabled!=true,"Safe neutral defaults");
+        using var chain=new DspChain(store.Resolve(preset.Tone.Model!,false),store.Resolve(preset.Tone.Ir!,true),48000,preset.Tone.Controls);
+        var input=Enumerable.Repeat(.02f,128).ToArray();var l=new float[128];var r=new float[128];
+        for(int n=0;n<5;n++)chain.Process(input,l,r,128,preset.Tone.Controls);
+        Check(l.Concat(r).All(float.IsFinite),"Preset produced invalid samples");
+    }
+    state.Presets.RemoveAt(1);store.Save(state);var restored=store.Load();
+    Check(store.SeedFactoryPresets(restored,directory)==0 && restored.Presets.Count==24,"Deleted preset reappeared");
+    } finally {
+        string allowed=Path.GetFullPath(temporaryParent)+Path.DirectorySeparatorChar;
+        string target=Path.GetFullPath(temporaryLibrary);
+        if(!target.StartsWith(allowed,StringComparison.OrdinalIgnoreCase))throw new Exception("Unsafe test cleanup target");
+        if(Directory.Exists(target))Directory.Delete(target,true);
+    }
+},pack:true);
+Test("Tone pack experiments have explicit provenance, quiet silence and distinct dynamics",()=>{
+    var assets=FactoryPack.Read(Path.Combine(root,"assets","factory"));
+    var experimental=assets.Where(a=>a.Kind=="model"&&a.OriginType=="experimental").ToArray();
+    Check(experimental.Length==5 && assets.Count(a=>a.Kind=="ir"&&a.OriginType=="experimental")==7,"Experimental count");
+    double Ratio(string name) {
+        string path=FactoryPack.Resolve(Path.Combine(root,"assets","factory"),experimental.Single(a=>a.Name==name));
+        var quiet=RunNative(path,new float[2048],false);Check(quiet.Max(Math.Abs)<.00001,"Experimental DC/silence");
+        var low=RunNative(path,Enumerable.Range(0,12000).Select(n=>(float)(.01*Math.Sin(2*Math.PI*220*n/48000))).ToArray(),false);
+        var high=RunNative(path,Enumerable.Range(0,12000).Select(n=>(float)(.15*Math.Sin(2*Math.PI*220*n/48000))).ToArray(),false);
+        double Rms(float[] values)=>Math.Sqrt(values.Skip(4000).Average(v=>(double)v*v));
+        Check(high.All(v=>Math.Abs(v)<1.5),"Experimental unbounded output");return Rms(high)/Rms(low);
+    }
+    foreach(var asset in experimental) Check(asset.Name.StartsWith("EXP ") && asset.License=="MIT" && asset.TrainingSampleRate==48000,"Mislabelled experimental asset");
+    double clean=Ratio("EXP American Clean"),fuzz=Ratio("EXP Desert Fuzz");
+    Check(clean>fuzz*1.5,"Experimental models lack different gain dynamics");
+    Console.WriteLine($"  Dynamics high/low: clean {clean:F2}, fuzz {fuzz:F2}");
+    Check(assets.Where(a=>a.OriginType=="digital-modeler").All(a=>a.Name.Contains("Axe-Fx")),"Digital source must be visible in menu");
+},pack:true);
+Test("Tone pack synthetic IRs have the specified band limiting and cabinet variety",()=>{
+    string directory=Path.Combine(root,"assets","factory");var assets=FactoryPack.Read(directory);
+    double Gain(string name,double frequency) {
+        string path=FactoryPack.Resolve(directory,assets.Single(a=>a.Name==name));
+        var signal=Enumerable.Range(0,24000).Select(n=>(float)(.1*Math.Sin(2*Math.PI*frequency*n/48000))).ToArray();
+        var output=RunNative(path,signal,true);
+        return Math.Sqrt(output.Skip(12000).Average(v=>(double)v*v))/(.1/Math.Sqrt(2));
+    }
+    double middle=Gain("EXP 1x12 Open Bright",1000);
+    Check(middle>.1 && Gain("EXP 1x12 Open Bright",25)<middle*.15 && Gain("EXP 1x12 Open Bright",18000)<middle*.15,"Expected cabinet band pass");
+    Check(Gain("EXP 4x12 Modern Tight",8000)>Gain("EXP 4x12 Dark Doom",8000)*1.5,"Dark and modern cabinets should differ");
+    using var stereo=new WaveFileReader(FactoryPack.Resolve(directory,assets.Single(a=>a.Name=="EXP 2x12 Stereo Wide")));
+    Check(stereo.WaveFormat.Channels==2,"Stereo experimental IR");
+},pack:true);
 Test("FX off preserves stereo dry samples exactly, with zero block delay", () => {
     var fx = new StereoEffects(48000, EffectSettings.Default);
     var l = stimulus.Take(128).ToArray(); var r = l.Select(x => -x).ToArray();
@@ -566,6 +635,32 @@ Test("Gate presets round-trip; legacy presets remain bypassed", () => {
     Check(store.Load().LastTone.Gate==null && !NoiseGateSettings.Default.Enabled,"Legacy gate must default off");
     Throws(()=>LocalStore.ValidateTone(tone with {Gate=new(true,-50,0)}));
 });
+if(args.Contains("--pack-profile")) {
+    var assets=FactoryPack.Read(Path.Combine(root,"assets","factory"));
+    var rows=new List<string>{"Model,Origin,MeanMs,P95Ms,MaxMs,DspBudgetPercent,Peak"};
+    uint mode=NativeModel.BeginAudioThread();
+    try {
+        foreach(var asset in assets.Where(a=>a.Kind=="model")) {
+            var controls=new DspControls(MasterDb:-24);
+            using var chain=new DspChain(FactoryPack.Resolve(Path.Combine(root,"assets","factory"),asset),
+                Path.Combine(root,"assets","factory","IRs","Jester Emerald 4x12 - Patch 1.wav"),48000,controls);
+            var input=Enumerable.Range(0,128).Select(n=>(float)(.08*Math.Sin(2*Math.PI*110*n/48000)+.02*Math.Sin(2*Math.PI*330*n/48000))).ToArray();
+            var l=new float[128];var r=new float[128];var times=new double[300];float peak=0;
+            for(int n=0;n<100;n++)chain.Process(input,l,r,128,controls);
+            for(int n=0;n<times.Length;n++) {
+                long started=System.Diagnostics.Stopwatch.GetTimestamp();chain.Process(input,l,r,128,controls);
+                times[n]=System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+                for(int f=0;f<128;f++){Check(float.IsFinite(l[f])&&float.IsFinite(r[f]),"Invalid profile sample");peak=Math.Max(peak,Math.Abs(l[f]));}
+            }
+            Array.Sort(times);double mean=times.Average();double load=mean/(128.0/48)*100;
+            string F(double n)=>n.ToString("F5",System.Globalization.CultureInfo.InvariantCulture);
+            rows.Add($"\"{asset.Name}\",{asset.OriginType},{F(mean)},{F(times[285])},{F(times[^1])},{F(load)},{F(peak)}");
+            Console.WriteLine($"  {asset.Name}: {mean:F3} ms / 128 frames; {load:F1}% do orçamento DSP; peak {peak:F4}");
+        }
+    } finally {NativeModel.EndAudioThread(mode);}
+    File.WriteAllLines(Path.Combine(root,"validation","v0.6-model-cost.csv"),rows);
+    Console.WriteLine("PROFILE: all 25 models finite; synthetic offline workload, not measured audio latency.");return 0;
+}
 if (args.Contains("--devices")) Test("WASAPI endpoint enumeration (no streams started)", () => {
     foreach (var flow in new[] { DataFlow.Capture, DataFlow.Render }) {
         var devices = WasapiEngine.Devices(flow); Console.WriteLine($"  {flow}: {devices.Count} endpoints");

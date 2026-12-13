@@ -1,5 +1,14 @@
 # Componentes e licenças
 
+Na 0.6, TonePack Vol.1 amplia os dados externos para 20 NAMs do repositório `pelennor2170/NAM_models` (mesma revisão `944ca6718581c60cc5365586d2f378d740e181f3`, GPL-3.0), 11 IRs Jester (CC0, mesmo espelho/revisão já documentado) e seis IRs BestPlugins de **David Fau Casquel**, sob **GPL-2.0-or-later**, preservados do diretório `trunk/IR/BestPlugins_Amps` de [Guitarix](https://github.com/brummer10/guitarix/tree/c18479644306d148985196336f1c291bcfaac632/trunk/IR/BestPlugins_Amps). O aviso específico acompanha os arquivos em `assets/factory/licenses/BestPlugins-origin.txt`; `BestPlugins-GPL-2.0.txt` preserva o COPYING upstream, incluindo textos integrais GPL 2 e 3. São dados externos carregados em runtime, com licença separada do app. Nenhum código Guitarix foi incorporado.
+
+Cinco NAMs experimentais (LSTM4 com pesos matemáticos próprios, sem treinamento) e sete IRs sintéticos foram criados pelo gerador MIT `tools/Create-TonePack.py`; receita, licença e metadados acompanham o pack. Não foram derivados de gravações de amps/caixas comerciais. Não são modelos Meteoro, Orange ou de qualquer outro fabricante. A estrutura do arquivo NAM segue a API/formato aberto do NAM Core MIT; nenhum peso dos exemplos upstream foi copiado.
+
+Os NAMs Orange Rockerverb e ENGL Savage de Tom C declaram origem **Axe-Fx II**; não são anunciados como capturas de hardware Orange/ENGL. O arquivo Mesa `LT_MESA_MARKIV_1` de Roman A mantém origem LT não detalhada, sem inferir equipamento físico. Os seis `MATCHIR` são respostas de correspondência espectral, sem atribuir uma caixa física não informada. Origem e notas por arquivo estão no manifesto.
+
+Meteoro no TONE3000 e os samplers profissionais externos do guia **não estão incluídos nos arquivos redistribuídos**. Seus termos próprios devem ser observados no download pessoal. Não houve download com conta, compra, republicação ou tentativa de remover restrições desses pacotes.
+
+
 Na 0.5.1, a ponte usa a API `Activation::enable_lut` já presente no NAM Core 0.6.2 MIT para Tanh e configura FTZ/DAZ por thread. Não foram alterados fontes do NAM ou Eigen, arquivos `.nam` ou IRs. A nova DLL tem ABI 2; as demais dependências e licenças permanecem as mesmas.
 
 Na versão 0.5, o conversor de taxa FIR sinc/Blackman, sincronização de relógios, noise gate e seu botão WPF são implementações próprias MIT. Não há nova dependência nem código de efeitos Tank-G. As licenças dos modelos e IRs externos continuam separadas, conforme abaixo.

@@ -29,6 +29,7 @@ public sealed class AppState
     public AudioSettings? LastAudio { get; set; }
     public List<Preset> Presets { get; set; } = [];
     public TunerPreferences? Tuner { get; set; }
+    public List<string> InstalledPacks { get; set; } = [];
 }
 
 public sealed class LocalStore
@@ -103,8 +104,30 @@ public sealed class LocalStore
                 valid = Convert.ToHexString(SHA256.HashData(current)).Equals(entry.Sha256, StringComparison.OrdinalIgnoreCase);
             }
             if (!valid) File.Copy(FactoryPack.Resolve(directory, entry), target, true);
-            _factoryDetails[name] = $"{entry.Author} · {entry.License}\nTestado em {entry.TestedSampleRate} Hz\n{entry.Notes}\n{entry.SourceUrl}";
+            string origin = entry.OriginType switch {
+                "experimental" => "EXPERIMENTAL · sintético, sem captura de hardware",
+                "digital-modeler" => "Captura de MODELADOR DIGITAL, não do amp físico",
+                "tone-match" => "IR de correspondência espectral · caixa não identificada",
+                "unspecified-source" => "Origem não detalhada · não atesta hardware físico",
+                "cabinet-ir" => "IR de caixa capturada", _ => "Modelo comunitário · não oficial"
+            };
+            _factoryDetails[name] = $"{entry.Author} · {entry.License}\n{origin}\nTestado em {entry.TestedSampleRate} Hz\n{entry.Notes}\n{entry.SourceUrl}";
         }
+    }
+    public int SeedFactoryPresets(AppState state, string directory)
+    {
+        var collection = FactoryPack.ReadPresets(directory);
+        if (collection == null || state.InstalledPacks.Contains(collection.Id, StringComparer.Ordinal)) return 0;
+        // Validate the entire collection before changing personal state; never replace a name collision.
+        foreach (var preset in collection.Presets) {
+            ValidateTone(preset.Tone);
+            if (preset.Tone.Model != null) Resolve(preset.Tone.Model, false);
+            if (preset.Tone.Ir != null) Resolve(preset.Tone.Ir, true);
+        }
+        var existing = state.Presets.Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var added = collection.Presets.Where(p => existing.Add(p.Name)).ToArray();
+        state.Presets.AddRange(added); state.InstalledPacks.Add(collection.Id);
+        return added.Length;
     }
     public AppState Load()
     {
@@ -116,6 +139,7 @@ public sealed class LocalStore
                 state.Presets.Any(p => p == null || p.Tone == null || string.IsNullOrWhiteSpace(p.Name)))
                 throw new InvalidDataException("Formato de estado inválido.");
             ValidateTone(state.LastTone);
+            state.InstalledPacks ??= [];
             state.Tuner?.Validate();
             foreach (var p in state.Presets) ValidateTone(p.Tone);
             return state;

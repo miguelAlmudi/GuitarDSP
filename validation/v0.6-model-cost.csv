@@ -1,0 +1,26 @@
+Model,Origin,MeanMs,P95Ms,MaxMs,DspBudgetPercent,Peak
+"Fender Twin clean - Tim R",community,0.56262,0.74310,1.01770,21.09829,0.00595
+"Vox AC15 Top Boost - Phillipe P",community,0.69368,1.14800,2.17660,26.01315,0.02123
+"Marshall JCM2000 crunch - Tim R",community,0.77319,1.20530,2.13580,28.99462,0.07204
+"5150 high gain - Helga B",community,0.54993,0.84270,1.38290,20.62245,0.01970
+"Marshall JCM900 crunch - Tim R",community,0.48528,0.63930,1.00300,18.19785,0.01349
+"Marshall JVM OD2 red - Phillipe P",community,0.48338,0.62950,0.83550,18.12694,0.04650
+"Marshall JVM clean - Phillipe P",community,0.46974,0.62330,0.70920,17.61512,0.03510
+"Orange Rockerverb via Axe-Fx II - Tom C",digital-modeler,0.55236,0.91070,1.19230,20.71334,0.04263
+"ENGL Savage via Axe-Fx II - Tom C",digital-modeler,0.54589,0.86510,1.56320,20.47090,0.02828
+"ENGL e530 840 DS1 - Tom C",community,0.49966,0.67570,0.86540,18.73725,0.03063
+"Mesa Mark IV origem LT - Roman A",unspecified-source,0.49190,0.65960,0.91770,18.44644,0.17506
+"Friedman Dirty Shirley clean - Sascha S",community,0.48937,0.69380,0.98750,18.35126,0.04817
+"Friedman Dirty Shirley crunch - Sascha S",community,0.48929,0.67290,0.83770,18.34846,0.08285
+"Laney GH100S mid gain - Phillipe P",community,0.68939,0.83940,1.09540,25.85199,0.10400
+"Sovtek MIG50 - Mikhail K",community,0.49726,0.68760,1.11580,18.64719,0.02062
+"Magnatone Super59 driven - Tim R",community,0.46530,0.58570,0.72830,17.44884,0.01998
+"Ceriatone King Kong 60s - George B",community,0.47795,0.63960,0.90130,17.92299,0.02246
+"Splawn Pro Mod gear3 - Tim R",community,0.47868,0.61370,0.72550,17.95044,0.07257
+"Driftwood Nightmare low gain - Tudor N",community,0.46931,0.60750,0.67230,17.59904,0.07138
+"Bugera 333 lead - Phillipe P",community,0.47442,0.63520,0.76510,17.79067,0.04697
+"EXP American Clean",experimental,0.16399,0.25370,0.36400,6.14959,0.02531
+"EXP British Crunch",experimental,0.16203,0.27110,0.37260,6.07623,0.09513
+"EXP Brasil Solid Drive",experimental,0.16653,0.26610,0.43720,6.24472,0.12456
+"EXP Modern Tight",experimental,0.17225,0.27040,0.50650,6.45925,0.13450
+"EXP Desert Fuzz",experimental,0.16305,0.24300,0.34470,6.11431,0.08363

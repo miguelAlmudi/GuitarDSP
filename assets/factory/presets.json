@@ -1,0 +1,430 @@
+{
+  "Id": "guitardsp-tonepack-vol1-20261212",
+  "Presets": [
+    {
+      "Name": "PACK 01 | Fender Twin clean - Tim R",
+      "Tone": {
+        "Model": "6146d1758ddab94c529dba77f1feda8b804051f0e19117086a58db6b73b2e46b-Fender Twin clean - Tim R.nam",
+        "Ir": "c1d0a337732ae6407b30055305e3ae579a9231b0a515b27795fb206946ef19fb-Jester Emerald 4x12 - Patch 1.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 02 | Vox AC15 Top Boost - Phillipe P",
+      "Tone": {
+        "Model": "382d0bb88d1b6ee59aa9413ec5a419df857abe8c3b9f7d269221463d9daa6e14-Vox AC15 Top Boost - Phillipe P.nam",
+        "Ir": "fe3f632a09366758e640b67a826b19009544c428483dd69df3dad584c4624030-Jester Brutal 4x12 - Patch 2.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 03 | Marshall JCM2000 crunch - Tim R",
+      "Tone": {
+        "Model": "d687c5829ae246a36d573d705bd296e8c26be48385f2948edf2db67f2ba67e87-Marshall JCM2000 crunch - Tim R.nam",
+        "Ir": "a81271eab39d32dd44aa4bb888d1f2eae07891012dd6002b8eedac65ed74a17b-Jester Brutal 4x12 - Blend 6.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 04 | 5150 high gain - Helga B",
+      "Tone": {
+        "Model": "eb5074a3288d214bc446d526c1e636271aec587b0c64009538be037b62e7ab9e-5150 high gain - Helga B.nam",
+        "Ir": "bfcc5c43865558108af4e13874ed267054bafd25983b55e324b76eafb04acf2b-EXP 1x12 Open Bright.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 05 | Marshall JCM900 crunch - Tim R",
+      "Tone": {
+        "Model": "bc4672fa2825a79090112e1fb22ab2e46da98b9401fbb157454c0fdfa79622a9-Marshall JCM900 crunch - Tim R.nam",
+        "Ir": "69304c38a62345407d16448e84c84dcc07c019eb486e8b976e4baca605cbbfa0-EXP 2x12 Alnico Warm.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 06 | Marshall JVM OD2 red - Phillipe P",
+      "Tone": {
+        "Model": "47afafd463206cda2b0c13417ed2f7efcd9d18c2f827b577090d6f71730963ce-Marshall JVM OD2 red - Phillipe P.nam",
+        "Ir": "f667e1471afb2a77326981e9671a908b1729f6b0f970252766ff30c06fa97a0e-EXP 4x12 Vintage Mid.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 07 | Marshall JVM clean - Phillipe P",
+      "Tone": {
+        "Model": "b070dedeaa9fe24df7bac05400667dd4bd82a6b2d906450f9d2256ff6f5a52a2-Marshall JVM clean - Phillipe P.nam",
+        "Ir": "d4e8e3d2634edc51331f7474a1a9c93b3483e2c745582762e31f6db3261635ce-EXP 4x12 Modern Tight.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 08 | Orange Rockerverb via Axe-Fx II - Tom C",
+      "Tone": {
+        "Model": "6334cc2f49cda2bf6d1d1255bbfce30128956bdd2681e0952681e028ea206094-Orange Rockerverb via Axe-Fx II - Tom C.nam",
+        "Ir": "40b45a719f29cde223169fad811c131eac56668fdc7d6a62726ccee3a4b10825-EXP 4x12 Dark Doom.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": true,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 09 | ENGL Savage via Axe-Fx II - Tom C",
+      "Tone": {
+        "Model": "d12b4e68e48194fc8c58abfe6ad690c4faaf8dbc46437a386443ee7ccebfad38-ENGL Savage via Axe-Fx II - Tom C.nam",
+        "Ir": "82fdaf0a37090ff1022d8b2d62c863888b3f3ec1ff5c2a2280eb367a1201fa58-EXP 2x12 Stereo Wide.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": true,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 10 | ENGL e530 840 DS1 - Tom C",
+      "Tone": {
+        "Model": "4c0f0c0576e55c2e362dba70616f7e6cc745fdbf3cc489e53d98a38956c97239-ENGL e530 840 DS1 - Tom C.nam",
+        "Ir": "c1d0a337732ae6407b30055305e3ae579a9231b0a515b27795fb206946ef19fb-Jester Emerald 4x12 - Patch 1.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 11 | Mesa Mark IV origem LT - Roman A",
+      "Tone": {
+        "Model": "f4c06c5f01f1af7a6243c4fc2a1480bbed9036295735b99e9d20842b7dd23431-Mesa Mark IV origem LT - Roman A.nam",
+        "Ir": "fe3f632a09366758e640b67a826b19009544c428483dd69df3dad584c4624030-Jester Brutal 4x12 - Patch 2.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 12 | Friedman Dirty Shirley clean - Sascha S",
+      "Tone": {
+        "Model": "505e06d6ad4545c17fa0031f6ac335eb9e737ff2816a5d9eb063c7e3bf096779-Friedman Dirty Shirley clean - Sascha S.nam",
+        "Ir": "a81271eab39d32dd44aa4bb888d1f2eae07891012dd6002b8eedac65ed74a17b-Jester Brutal 4x12 - Blend 6.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 13 | Friedman Dirty Shirley crunch - Sascha S",
+      "Tone": {
+        "Model": "57272783023a4a1394ebae25737a6bae12f34db1b4566f4979e276516f722f52-Friedman Dirty Shirley crunch - Sascha S.nam",
+        "Ir": "bfcc5c43865558108af4e13874ed267054bafd25983b55e324b76eafb04acf2b-EXP 1x12 Open Bright.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 14 | Laney GH100S mid gain - Phillipe P",
+      "Tone": {
+        "Model": "d632665bbd4f5b951b44cc1ce21ec1d7474abcc7fafcbde5507f7965e4025400-Laney GH100S mid gain - Phillipe P.nam",
+        "Ir": "69304c38a62345407d16448e84c84dcc07c019eb486e8b976e4baca605cbbfa0-EXP 2x12 Alnico Warm.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 15 | Sovtek MIG50 - Mikhail K",
+      "Tone": {
+        "Model": "1c2800336a25e31c5a88930e0f093968123f24cae1c54241b4b0b920a6d1574c-Sovtek MIG50 - Mikhail K.nam",
+        "Ir": "f667e1471afb2a77326981e9671a908b1729f6b0f970252766ff30c06fa97a0e-EXP 4x12 Vintage Mid.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 16 | Magnatone Super59 driven - Tim R",
+      "Tone": {
+        "Model": "edc7e1dfa4b411c567fe82bdb969c90ce4e20180d3d60c6b9a455e0190ba8952-Magnatone Super59 driven - Tim R.nam",
+        "Ir": "d4e8e3d2634edc51331f7474a1a9c93b3483e2c745582762e31f6db3261635ce-EXP 4x12 Modern Tight.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 17 | Ceriatone King Kong 60s - George B",
+      "Tone": {
+        "Model": "e25bd89d99a6eaf1caf05dabaffab5958160cb3dd0fae51035bf0ae18d513e0c-Ceriatone King Kong 60s - George B.nam",
+        "Ir": "40b45a719f29cde223169fad811c131eac56668fdc7d6a62726ccee3a4b10825-EXP 4x12 Dark Doom.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 18 | Splawn Pro Mod gear3 - Tim R",
+      "Tone": {
+        "Model": "7aa912d118bb0eabc6481aed6bfaff5c873d1f285e5bf01f91e800ac3bdd6356-Splawn Pro Mod gear3 - Tim R.nam",
+        "Ir": "82fdaf0a37090ff1022d8b2d62c863888b3f3ec1ff5c2a2280eb367a1201fa58-EXP 2x12 Stereo Wide.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 19 | Driftwood Nightmare low gain - Tudor N",
+      "Tone": {
+        "Model": "deb2f9be397313b8caf032c36e3e9932629cb649ab7e25234730f1807ff22e54-Driftwood Nightmare low gain - Tudor N.nam",
+        "Ir": "c1d0a337732ae6407b30055305e3ae579a9231b0a515b27795fb206946ef19fb-Jester Emerald 4x12 - Patch 1.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 20 | Bugera 333 lead - Phillipe P",
+      "Tone": {
+        "Model": "ca5fcf74bf271716ff6d02975926e717056585a7918f327a8b306bf7ca6e65a9-Bugera 333 lead - Phillipe P.nam",
+        "Ir": "fe3f632a09366758e640b67a826b19009544c428483dd69df3dad584c4624030-Jester Brutal 4x12 - Patch 2.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 21 | EXP American Clean",
+      "Tone": {
+        "Model": "ee2d2297b8fc9cec08d1693449c9df913ffe2c2171e0bc9a92d278b3db0550ff-EXP American Clean.nam",
+        "Ir": "bfcc5c43865558108af4e13874ed267054bafd25983b55e324b76eafb04acf2b-EXP 1x12 Open Bright.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 22 | EXP British Crunch",
+      "Tone": {
+        "Model": "442e9cbdcd2cf240c06b1dc773f58bd07c5692ff92960eac7765b64d354d3528-EXP British Crunch.nam",
+        "Ir": "f667e1471afb2a77326981e9671a908b1729f6b0f970252766ff30c06fa97a0e-EXP 4x12 Vintage Mid.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 23 | EXP Brasil Solid Drive",
+      "Tone": {
+        "Model": "1e40a3fd465876e293d7282bb1aec415ea455046c9a6042c37314400ab859734-EXP Brasil Solid Drive.nam",
+        "Ir": "69304c38a62345407d16448e84c84dcc07c019eb486e8b976e4baca605cbbfa0-EXP 2x12 Alnico Warm.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 24 | EXP Modern Tight",
+      "Tone": {
+        "Model": "489059d3f46a0f59339ec6135f96de5aeae294a14c72231bfc822b85bce0d423-EXP Modern Tight.nam",
+        "Ir": "d4e8e3d2634edc51331f7474a1a9c93b3483e2c745582762e31f6db3261635ce-EXP 4x12 Modern Tight.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 25 | EXP Desert Fuzz",
+      "Tone": {
+        "Model": "122c4b31344df0ccb44f68105dc0b0a2c6c0085d58e76f774c6225e33b673051-EXP Desert Fuzz.nam",
+        "Ir": "40b45a719f29cde223169fad811c131eac56668fdc7d6a62726ccee3a4b10825-EXP 4x12 Dark Doom.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    }
+  ]
+}

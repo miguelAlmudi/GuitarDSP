@@ -1,3 +1,54 @@
+# Validação da versão 0.6 — TonePack Vol.1
+
+Data: **12 de dezembro de 2026**. **47 testes sem hardware aprovados, 0 falhas**; build Release com 0 avisos e 0 erros. Smoke WPF real aprovado em perfil isolado. Logs: `validation/v0.6-build.txt`, `v0.6-pack-tests.txt`, `v0.6-ui-smoke.txt`, `v0.6-profile.txt` e `v0.6-model-cost.csv`.
+
+## Conteúdo e integridade
+
+* **25 NAMs e 24 IRs**, todos com hashes únicos. Oito arquivos da seleção anterior preservados. Vinte NAMs comunitários GPL-3.0, onze IRs Jester CC0, seis MATCHIR BestPlugins GPL-2.0-or-later, cinco NAMs e sete IRs experimentais próprios MIT. Não foram incluídos arquivos T3K ou samplers comerciais sem autorização de redistribuição verificada.
+* Cada download novo foi comparado ao SHA-1 do blob Git da revisão fixada; o manifesto também fornece SHA-256. Todos os 49 arquivos carregaram no NAM Core incluído e produziram áudio finito e não nulo com estímulo sintético e blocos parciais de 113 amostras.
+* Os vinte NAMs antigos não declaram taxa; foram testados em DSP 48 kHz, sem adulterar o arquivo para inventar uma taxa de treino. Os cinco experimentais declaram 48 kHz. Os seis MATCHIR são 44,1 kHz; demais IRs 48 kHz. A adaptação nativa de IR foi exercitada.
+* O gerador foi executado novamente com `--pack-root assets/factory`; manifesto e hashes dos resultados permaneceram idênticos. Usa somente biblioteca padrão Python e parâmetros próprios para os experimentos. Não houve gravação nem uso de áudio pessoal.
+
+## Presets, interface e experimentos
+
+Vinte e cinco presets resolvem seus modelos/IRs e processam sem amostras inválidas. Master −24 dB, Gain 0 dB e gate desligado. Testados: instalação idempotente, preservação de último timbre/áudio/preset pessoal, colisões de nomes e exclusão que permanece após reiniciar. Não se substitui o estado pessoal por uma configuração de fábrica.
+
+O smoke WPF verificou 26 escolhas de AMP (25 arquivos + drive), 26 de CAB (24 arquivos + demo + sem IR), 25 presets PACK, round-trip dos controles, aviso de NAM experimental e regressões de afinador/potenciômetros. A imagem salva é prévia sem captura real.
+
+EXP NAM: silêncio pós-prewarm abaixo de 0,00001, saída limitada no ensaio e respostas dinâmicas distintas. Relação RMS entre estímulos de 0,15 e 0,01: aproximadamente 14,48 no Clean e 2,91 no Fuzz. Isso verifica diferenças do algoritmo, não fidelidade a hardware.
+
+EXP IR: respostas de 25 Hz e 18 kHz abaixo de 15% da resposta de 1 kHz no Open Bright; Modern Tight transmite mais energia a 8 kHz que Dark Doom; Stereo Wide tem dois canais. São testes de filtros sintéticos, não de acústica física.
+
+## Custo de processamento
+
+Perfil offline dos 25 modelos, cada um com o mesmo IR Emerald Patch 1, DSP 48 kHz, blocos de 128, preparação de 100 blocos e medição de 300 blocos. Fragmento sintético curto repetido, Gain 0 dB, Master −24 dB, sem gate/efeitos ativos. Cada combinação foi verificada quanto a amostras finitas. Média/p95/máximo/pico estão no CSV.
+
+Neste computador, médias da cadeia ficaram aproximadamente entre **0,16 e 0,77 ms por bloco**: EXP perto de **6%** do tempo de áudio gerado, capturas comunitárias aproximadamente **17–29%**. Exclui conversão de taxa/I/O, varia com escalonamento/carga e não é CPU total ou latência. Não valida tempo real em toda máquina ou todos os ganhos. Não houve comparação auditiva nem julgamento de qualidade profissional.
+
+## Limites
+
+Motor de áudio e DLL nativa não foram alterados em relação à 0.5.1. SHA-256 nativo: `d46229152e951e8458a5f61df1338adc6628074be8048cba2e07c87947213a38`, ABI 2. Esta versão muda biblioteca/presets e identificação das origens. Os ensaios físicos históricos abaixo continuam sendo resultados daquelas versões; **não houve nova sessão física de guitarra/BandLab ou medição de latência na 0.6**.
+
+Os 25 NAMs não representam 25 amplificadores físicos diferentes: há canais/ajustes do mesmo equipamento, duas capturas de modelador digital, uma origem LT não detalhada e cinco experimentos sem hardware. Os 24 IRs não representam 24 caixas capturadas: há variações de microfone/blend, seis correspondências espectrais sem caixa identificada e sete sínteses próprias. Compatibilidade de carga não comprova som fiel, ausência de ruído, equilíbrio de volume ou imunidade a cortes.
+
+O runtime MinGW nativo apresentou limitação em caminhos de biblioteca muito longos, próximos/acima do limite legado de 260 caracteres. Os testes de presets usam um diretório temporário curto, comparável ao AppData padrão. Prefira o perfil de dados padrão e uma pasta de extração curta. Não foi alterado o motor para alegar suporte a caminhos longos.
+
+Meteoro Wector/Nitrous/F-900 e samplers NVA/Komposition101/Forward Audio foram pesquisados e documentados como **links externos para download pessoal**. Seus arquivos não foram obtidos nem testados. Não se afirma compatibilidade de variantes externas A2/futuras sem importação e teste.
+
+Para repetir, na raiz do projeto:
+
+```powershell
+.\Build.ps1 -SkipNative
+dotnet run --project tests/GuitarDsp.Tests -c Release --no-build -- . --pack-only
+dotnet run --project tests/GuitarDsp.Tests -c Release --no-build -- . --pack-profile
+# Python 3.10+ e acesso às revisões públicas fixadas:
+python tools/Create-TonePack.py
+```
+
+Relatórios históricos abaixo descrevem suas respectivas versões e DLLs.
+
+---
+
 # Validação da versão 0.5.1
 
 Data: **12 de dezembro de 2026**. **44 testes sem hardware**, **2 verificações de hardware** (enumeração e coexistência/reinício) e **1 ensaio de desempenho/comparação** aprovados, totalizando 47 verificações distintas, além do smoke WPF. Build Release: 0 avisos, 0 erros. Logs em `validation/v0.5.1-*.txt`. A DLL nativa mudou; modelos, IRs e dependências não mudaram.

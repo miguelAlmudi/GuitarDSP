@@ -42,6 +42,7 @@ public partial class MainWindow : Window
             _store.SeedCab(Path.Combine(AppContext.BaseDirectory, "assets", "GuitarDSP-Cab-Demo.wav"));
             _store.SeedFactory(Path.Combine(AppContext.BaseDirectory, "assets", "factory"));
             _state = _store.Load();
+            _store.SeedFactoryPresets(_state, Path.Combine(AppContext.BaseDirectory, "assets", "factory"));
             var tuner = _state.Tuner ?? new TunerPreferences();
             TuningBox.ItemsSource = TuningCatalog.All;
             TunerA4Box.ItemsSource = Enumerable.Range(430,21).ToArray();
@@ -204,7 +205,9 @@ public partial class MainWindow : Window
         AmpVolumeKnob.DisabledText = "BYPASS"; BrightKnob.DisabledText = SagKnob.DisabledText = bypass ? "BYPASS" : "FIXO";
         AmpKindText.Text = bypass ? "AMP em bypass · Gain/Input e Master continuam ajustando os níveis."
             : builtIn ? "DRIVE BÁSICO · Bright e Sag atuam no algoritmo do app. Bass/Mid/Treble/Presence/Depth são EQ do GuitarDSP."
-            : "CAPTURA NAM FIXA · EQ e Volume do GuitarDSP; não são os knobs originais do amplificador. Bright e Sag indisponíveis.";
+            : (ModelBox.SelectedItem as LibraryItem)?.Details?.Contains("EXPERIMENTAL", StringComparison.Ordinal) == true
+                ? "NAM EXPERIMENTAL · síntese própria, sem captura de hardware. EQ/Volume do app; Bright e Sag indisponíveis."
+                : "MODELO NAM FIXO · EQ e Volume do GuitarDSP; não são os knobs originais do amplificador. Bright e Sag indisponíveis.";
     }
     private void SliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => UpdateControls();
     private void ControlsChanged(object sender, RoutedEventArgs e) => UpdateControls();
@@ -361,6 +364,8 @@ public partial class MainWindow : Window
     internal void VerifyUiForSmoke()
     {
         if (!_loaded) throw new InvalidOperationException("A biblioteca não foi carregada.");
+        if (ModelBox.Items.Count != 26 || IrBox.Items.Count != 26 || _state.Presets.Count(p=>p.Name.StartsWith("PACK ",StringComparison.Ordinal)) != 25)
+            throw new InvalidOperationException("TonePack não apareceu completo nos menus e presets.");
         var original = CurrentTone();
         if (CurrentAudio()?.SafetyBufferMs != 10) throw new InvalidOperationException("Reserva padrão inesperada.");
         SafetyBufferBox.SelectedIndex = 2; Persist();
@@ -412,7 +417,10 @@ public partial class MainWindow : Window
         VerifyTunerUiForSmoke();
         SetTunerActive(false);
         GateEnabled.IsChecked = true; GateThreshold.Value = -55; GateRelease.Value = 150;
-        StatusText.Text = "Prévia da interface 0.5.1 · reserva de áudio ajustável · sem captura real";
+        var packExample = _state.Presets.Single(p=>p.Tone.Model?.EndsWith("EXP Brasil Solid Drive.nam",StringComparison.Ordinal)==true);
+        ApplyTone(packExample.Tone);
+        if (!AmpKindText.Text.Contains("EXPERIMENTAL",StringComparison.Ordinal)) throw new InvalidOperationException("Experimento não identificado na interface.");
+        StatusText.Text = "TonePack Vol.1 · 25 NAMs / 24 IRs / 25 presets · prévia sem captura real";
     }
     private void VerifyTunerUiForSmoke()
     {

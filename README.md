@@ -1,10 +1,12 @@
-# GuitarDSP 0.5.1 — Windows x64
+# GuitarDSP 0.6 — Windows x64
 
 [Áudio 44,1/48 kHz e noise gate](AUDIO-GATE.md) · [Afinador e afinações](TUNER.md) · [Potenciômetros e controles do AMP](AMP-CONTROLS.md) · [Timbres e efeitos incluídos](TONES.md) · [Resultados dos testes](VALIDATION.md)
 
 ![Interface do GuitarDSP](GuitarDSP-interface.png)
 
 Monitor de guitarra independente: entrada física → detector dry do gate / conversão de taxa → Gain → AMP NAM/drive básico → EQ do app → Volume → CAB IR → atenuação do gate → Chorus → Delay → Reverb → Master → saída física. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
+
+A versão 0.6 inclui **TonePack Vol.1: 25 NAMs, 24 IRs e 25 presets de partida**. Os arquivos aparecem nos dropdowns ao abrir; os presets `PACK 01` a `PACK 25` são acrescentados uma única vez sem substituir seus timbres. Há Marshall, Orange via Axe-Fx II, ENGL, Mesa de origem LT não detalhada, Friedman, Peavey, Laney, Sovtek, Magnatone, Ceriatone, Splawn, Driftwood e Bugera. Cinco NAMs e sete IRs são experimentais próprios, claramente identificados. O guia [TONES.md](TONES.md) separa fontes, licenças, tipos de arquivo e links de Meteoro/profissionais para download pessoal. Os arquivos de terceiros não foram rebatizados como capturas oficiais.
 
 A versão 0.5.1 reduz o custo de processamento dos NAMs com Tanh usando uma API real do NAM Core, acrescenta a **Reserva do app** (0/10/20/40/80 ms) e mostra o período efetivamente aceito pelo driver na tela principal. Comece em 10 ms; para investigar cortes, experimente 20 ms. A reserva aumenta o atraso e não altera o período WASAPI. A DLL foi atualizada para ABI 2: **extraia o pacote inteiro**, sem misturar arquivos de versões anteriores. Detalhes e resultados em [AUDIO-GATE.md](AUDIO-GATE.md) e [VALIDATION.md](VALIDATION.md).
 
