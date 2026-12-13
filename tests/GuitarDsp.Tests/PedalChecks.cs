@@ -146,7 +146,7 @@ static class PedalChecks
             try {
                 {
                     var controls=new DspControls(GainDb:18,MasterDb:-24,Effects:new(ChorusEnabled:true,DelayEnabled:true,ReverbEnabled:true),
-                        Pedals:new(new(true,12),new(true,FilterMode.Vowel),new(true),new(true,TremoloEnabled:true)),PitchActive:true);
+                        Pedals:new(new(true,12),new(true,FilterMode.Vowel),new(true),new(true,TremoloEnabled:true),Wah:new(true)),PitchActive:true,WahActive:true);
                     using var chain=new DspChain(Path.Combine(root,"assets","factory","Models","Marshall JCM2000 crunch - Tim R.nam"),
                         Path.Combine(root,"assets","factory","IRs","Jester Brutal 4x12 - Blend 6.wav"),48000,controls);
                     var x=new float[128];var l=new float[128];var r=new float[128];
@@ -162,7 +162,7 @@ static class PedalChecks
                     Check(load<80,"Sustained DSP workload exceeds 80% budget on this machine");
                 }
             } finally {NativeModel.EndAudioThread(mode);}
-            File.WriteAllLines(Path.Combine(root,"validation","v0.7.1-pedal-cost.csv"),rows);
+            File.WriteAllLines(Path.Combine(root,"validation","v0.10-pedal-cost.csv"),rows);
         });
     }
     private static float[] Pitch(PitchPedal p,float[] input,PitchSettings settings,int block)

@@ -686,7 +686,7 @@ if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared ca
                 heavyModel==null?Path.Combine(root, "assets", "GuitarDSP-Cab-Demo.wav"):Path.Combine(root,"assets","factory","IRs","Jester Brutal 4x12 - Blend 6.wav"), new(Muted: true,GainDb:heavyModel==null?0:33,
                     Gate: new(heavyModel==null), Effects: new(ChorusEnabled: true, DelayEnabled: true, ReverbEnabled: true),
                     Amp: new(BassDb: 3, MidDb: -2, TrebleDb: 2, PresenceDb: 1, DepthDb: 2, VolumeDb: -3),
-                    Pedals:withPedals?new(new(true,12),new(true),new(true),new(true,TremoloEnabled:true)):null,PitchActive:withPedals))
+                    Pedals:withPedals?new(new(true,12),new(true),new(true),new(true,TremoloEnabled:true),Wah:new(true)):null,PitchActive:withPedals,WahActive:withPedals))
                 .WaitAsync(TimeSpan.FromSeconds(20)).GetAwaiter().GetResult();
             using var enumerator = new MMDeviceEnumerator();
             using var inDevice = enumerator.GetDevice(input.Id); using var outDevice = enumerator.GetDevice(output.Id);
@@ -752,6 +752,7 @@ if(args.Contains("--perf-only")) Test("Factory NAM/IR throughput and synthetic o
     }
 },performance:true);
 PedalChecks.Run((name,body)=>Test("Pedal "+name,body),root,scratch);
+WahChecks.RunTests((name,body)=>Test("Pedal "+name,body),scratch);
 if(args.Contains("--pedal-perf")) PedalChecks.Performance((name,body)=>Test("Pedal "+name,body,performance:true),root);
 Console.WriteLine($"RESULT: {passed} passed, {failed} failed. Fixtures: {scratch}");
 return failed == 0 ? 0 : 1;

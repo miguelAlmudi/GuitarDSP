@@ -1,3 +1,26 @@
+# Validação da versão 0.10 — Wah por tecla independente
+
+Data: **13 de dezembro de 2026**. WAH · CLASSIC adicionado depois de Pitch e antes de Filter Lab/AMP. Filtro próprio: bandpass TPT ressonante, varredura logarítmica HEEL→TOE, subida/retorno e Mix com transição de 5 ms. Não é simulação de componentes do Cry Baby nem comparação perceptual com hardware. Sem nova dependência ou alteração da DLL/ABI 2, modelos ou IRs.
+
+**66 testes sem hardware aprovados, 0 falhas**, build Release sem avisos/erros: 58 anteriores e oito grupos de wah. Cobrem limites; migração de estado/presets e teclas; pitch=W antigo preservado com wah em F2; rejeição de teclas iguais; comandos ausentes do JSON; bypass/repouso/Mix 0 exatos; retorno ao dry; posição por amostras; varredura logarítmica; resposta estacionária contra fórmula independente de bandpass bilinear em 44,1/48/96 kHz, Q 1,5/6 e sinais de 200/800/2200/4000 Hz; blocos parciais; extremos/trocas ao vivo em 8/44,1/48/96 kHz; rejeição de DC/silêncio e zero alocação após aquecimento.
+
+Posição antes da distorção comparada a um wah externo seguido por outra cadeia com AMP não linear. As quatro combinações pitch/wah acionados/desacionados produziram resultados distintos e finitos. Presets antigos ficam com wah desligado. Sinal raw do afinador/gate preservado.
+
+Smoke WPF em perfis isolados, sem abrir áudio: Espaço+W simultâneos; liberação independente; repetição; Alternar; mouse/perda de captura; perda de foco, editor/modificadores, bypass, mudança de tecla e StopMonitor; LEDs; seletores sem conflito; seis parâmetros persistidos sem restaurar latch; preferências separadas e migração de pitch=W. Layout com 46 knobs, sem cortes/sobreposição, mesmas instâncias/valores após resize, overlays e rolagem aprovados.
+
+| Janela externa | Área útil | Board / rolagem |
+|---|---:|---|
+| 1920×1040 | 1880×977 DIP | 1860×902, sem rolagem |
+| 960×1040 | 920×977 DIP | 903×1444, rolagem vertical |
+| 683×728 | 643×665 DIP | 626×2014, rolagem vertical |
+| 560×728 | 520×665 DIP | 503×2595, rolagem vertical |
+
+Benchmark sintético: Marshall JCM2000 + IR Brutal Blend 6 + pitch/wah acionados + todos os outros efeitos. DSP 48 kHz, blocos de 128, 10 s após aquecimento: média **0,6871 ms**, p99 **1,3230 ms**, máximo **3,1248 ms**, carga de processamento **25,8%**, **0 bytes** alocados no loop. O máximo excedeu o orçamento de 2,667 ms/bloco; médias/p99 não garantem deadlines em Windows. Comparação sem novos efeitos com referências anteriores aprovada. CSV em validation/v0.10-pedal-cost.csv e log em v0.10-performance.txt. São tempos de processamento, não latência física total ou CPU inteira.
+
+Build em validation/v0.10-build.txt; UI em validation/v0.10-ui-*.txt. Nenhum áudio pessoal salvo. Não houve audição com guitarra/Cry Baby real, novo ensaio WASAPI em hardware ou medição de ida/volta. O wah não adiciona FFT/lookahead/buffer de atraso, mas altera fase; não se afirma latência física zero ou equivalência sonora comercial. Guia/referências em WAH.md.
+
+---
+
 # Validação da versão 0.9 — Reorganização por largura
 
 Data: **13 de dezembro de 2026**. O Viewbox foi removido. Um painel WPF próprio distribui os cartões em linhas conforme a largura disponível; bancos de knobs quebram de linha e não são reduzidos por escala. Mais espaçamento: 12 DIP entre cartões de uma linha, margem de 6 DIP nas laterais de cada knob e cartões com padding de 8 DIP. Os knobs medem 76×96 DIP em todos os tamanhos testados. Áudio, cabeçalho do AMP, caixa, presets e painéis de afinador/diagnóstico também se reorganizam. Cabeçalho com Iniciar/Parar fica fixo. Em janelas pequenas há rolagem vertical; não horizontal.

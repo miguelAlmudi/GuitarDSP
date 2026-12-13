@@ -12,9 +12,8 @@ public partial class MainWindow
     private sealed record FilterChoice(FilterMode Mode,string Name) { public override string ToString()=>Name; }
     private void InitializePedals()
     {
-        PitchKeyBox.ItemsSource=PedalKeySettings.AllowedKeys;
         var keys=_state.PedalKeys ?? new PedalKeySettings();
-        PitchKeyBox.SelectedItem=keys.PitchKey;PitchToggleBox.IsChecked=keys.Toggle;
+        ApplyPedalKeys(keys);
         FilterModeBox.ItemsSource=new[]{
             new FilterChoice(FilterMode.EnvelopeUp,"Envelope ↑ · auto wah por dinâmica"),
             new FilterChoice(FilterMode.EnvelopeDown,"Envelope ↓ · filtro invertido"),
@@ -23,19 +22,21 @@ public partial class MainWindow
             new FilterChoice(FilterMode.RingMod,"Ring mod · metálico"),new FilterChoice(FilterMode.MonoSynth,"Mono synth · saw + sub (experimental)")};
         FilterModeBox.SelectedIndex=0;
     }
-    private PedalKeySettings CurrentPedalKeys()=>new(PitchKeyBox.SelectedItem as string ?? "Space",PitchToggleBox.IsChecked==true);
+    private PedalKeySettings CurrentPedalKeys()=>new(PitchKeyBox.SelectedItem as string ?? "Space",PitchToggleBox.IsChecked==true,WahKeyBox.SelectedItem as string,WahToggleBox.IsChecked==true);
     private PedalSettings CurrentPedals()=>new(
         new(PitchEnabled.IsChecked==true,(float)PitchTarget.Value,(float)PitchRise.Value,(float)PitchFall.Value,(float)PitchMix.Value/100),
         new(FilterEnabled.IsChecked==true,(FilterModeBox.SelectedItem as FilterChoice)?.Mode ?? FilterMode.EnvelopeUp,
             (float)FilterFreq.Value,(float)FilterQ.Value,(float)FilterSpeed.Value,(float)FilterSensitivity.Value,(float)FilterDepth.Value/100,(float)FilterMix.Value/100),
         new(CompressorEnabled.IsChecked==true,(float)CompThreshold.Value,(float)CompRatio.Value,(float)CompMakeup.Value),
         new(PhaserEnabled.IsChecked==true,(float)PhaserRate.Value,(float)PhaserDepth.Value/100,(float)PhaserMix.Value/100,(float)PhaserFeedback.Value/100,
-            TremoloEnabled.IsChecked==true,(float)TremoloRate.Value,(float)TremoloDepth.Value/100,(float)TremoloStereo.Value/100));
+            TremoloEnabled.IsChecked==true,(float)TremoloRate.Value,(float)TremoloDepth.Value/100,(float)TremoloStereo.Value/100),CurrentWah());
     private void ApplyPedals(PedalSettings? settings)
     {
         ResetPitchGesture();
+        ResetWahGesture();
         var p=settings ?? PedalSettings.Default;var pitch=p.Pitch ?? PitchSettings.Default;
         PitchEnabled.IsChecked=pitch.Enabled;PitchTarget.Value=pitch.Semitones;PitchRise.Value=pitch.RiseMs;PitchFall.Value=pitch.FallMs;PitchMix.Value=pitch.Mix*100;
+        ApplyWah(p.Wah);
         var f=p.Filter ?? FilterSettings.Default;
         FilterEnabled.IsChecked=f.Enabled;FilterModeBox.SelectedItem=FilterModeBox.Items.Cast<FilterChoice>().Single(x=>x.Mode==f.Mode);
         FilterFreq.Value=f.FrequencyHz;FilterQ.Value=f.Resonance;FilterSpeed.Value=f.SpeedHz;FilterSensitivity.Value=f.Sensitivity;
@@ -51,6 +52,7 @@ public partial class MainWindow
     private void UpdatePedalLabels()
     {
         if(PitchEnabled.IsChecked!=true)ResetPitchGesture(false);
+        UpdateWahLabels();
         bool pitch=!_busy && PitchEnabled.IsChecked==true;
         PitchTarget.IsEnabled=PitchRise.IsEnabled=PitchFall.IsEnabled=PitchMix.IsEnabled=PitchHoldButton.IsEnabled=pitch;
         bool filter=!_busy && FilterEnabled.IsChecked==true;
@@ -68,11 +70,11 @@ public partial class MainWindow
         PitchLedGlow.Opacity=PitchPressed?.85:0;
         PitchLed.ToolTip=PitchPressed?"Pitch acionado":"Pitch em repouso";
         PitchStateText.Text=PitchEnabled.IsChecked!=true?"BYPASS":PitchPressed?PitchTarget.Value.ToString("+0;-0;0")+" st":"PRONTO";
-        ChainText.Text="WET MONITOR / COMP → PITCH → FILTER → AMP → GATE → PHASER/TREM → CHORUS → DELAY → REVERB → CAB";
+        ChainText.Text="WET MONITOR / COMP → PITCH → WAH → FILTER → AMP → GATE → PHASER/TREM → CHORUS → DELAY → REVERB → CAB";
     }
     private void PedalSelectionChanged(object sender,SelectionChangedEventArgs e)=>UpdateControls();
-    private void PitchKeyChanged(object sender,SelectionChangedEventArgs e){if(!_loaded)return;ResetPitchGesture();UpdateControls();}
-    private void PitchKeyModeChanged(object sender,RoutedEventArgs e){if(!_loaded)return;ResetPitchGesture();UpdateControls();}
+    private void PitchKeyChanged(object sender,SelectionChangedEventArgs e){if(!_loaded || _updatingPedalKeys)return;ResetPitchGesture();ResetWahGesture();RefreshPedalKeyChoices();UpdateControls();}
+    private void PitchKeyModeChanged(object sender,RoutedEventArgs e){if(!_loaded || _updatingPedalKeys)return;ResetPitchGesture();UpdateControls();}
     private void FilterQuick(object sender,RoutedEventArgs e)
     {
         int slot=int.Parse((string)((Button)sender).Tag);
@@ -107,11 +109,12 @@ public partial class MainWindow
     private void PitchKeyDown(object sender,KeyEventArgs e)
     {
         if(e.Key==Key.Escape && CloseBoardOverlay()){e.Handled=true;return;}
-        if(HandlePitchKey(e.Key,true,e.IsRepeat,IsPitchEditor(e.OriginalSource as DependencyObject),Keyboard.Modifiers,IsActive))e.Handled=true;
+        if(HandlePitchKey(e.Key,true,e.IsRepeat,IsPitchEditor(e.OriginalSource as DependencyObject),Keyboard.Modifiers,IsActive) ||
+            HandleWahKey(e.Key,true,e.IsRepeat,IsPitchEditor(e.OriginalSource as DependencyObject),Keyboard.Modifiers,IsActive))e.Handled=true;
     }
     private void PitchKeyUp(object sender,KeyEventArgs e)
     {
-        if(HandlePitchKey(e.Key,false,e.IsRepeat,false,Keyboard.Modifiers,IsActive))e.Handled=true;
+        if(HandlePitchKey(e.Key,false,e.IsRepeat,false,Keyboard.Modifiers,IsActive) || HandleWahKey(e.Key,false,e.IsRepeat,false,Keyboard.Modifiers,IsActive))e.Handled=true;
     }
     private void PitchMouseDown(object sender,MouseButtonEventArgs e)
     {
@@ -121,7 +124,7 @@ public partial class MainWindow
     }
     private void PitchMouseUp(object sender,MouseButtonEventArgs e){_pitchMouseHeld=false;PitchHoldButton.ReleaseMouseCapture();e.Handled=true;UpdateControls();}
     private void PitchMouseLost(object sender,MouseEventArgs e){_pitchMouseHeld=false;UpdateControls();}
-    private void PitchWindowDeactivated(object? sender,EventArgs e)=>ResetPitchGesture();
+    private void PitchWindowDeactivated(object? sender,EventArgs e){ResetPitchGesture();ResetWahGesture();}
     private void ResetPitchGesture(bool notify=true)
     {
         _pitchKeyHeld=_pitchMouseHeld=_pitchLatched=false;
@@ -159,7 +162,7 @@ public partial class MainWindow
         FilterModeBox.SelectedIndex=4;FilterFreq.Value=950;
         var tone=CurrentTone();Persist();ApplyTone(new());ApplyTone(tone);
         Ensure(CurrentTone()==tone && _store.Load().LastTone==tone,"Preset perdeu novos pedais.");
-        Ensure(_store.Load().PedalKeys==new PedalKeySettings("F8",true),"Tecla não foi persistida separadamente.");
+        Ensure(_store.Load().PedalKeys==new PedalKeySettings("F8",true,CurrentPedalKeys().WahKey,CurrentPedalKeys().WahToggle),"Tecla não foi persistida separadamente.");
         Ensure(!MonitorControls().PitchActive,"Preset restaurou gesto transitório.");
         _engine=new GuitarDsp.Core.Audio.WasapiEngine();SetBusy(false);
         Ensure(!IrBox.IsEnabled,"IR ficou editável durante monitor.");

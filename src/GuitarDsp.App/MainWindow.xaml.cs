@@ -169,7 +169,7 @@ public partial class MainWindow : Window
         $"Suporte: {r.SupportedPeriods}" + (r.FallbackReason == null ? "" : "\nMotivo do fallback: " + r.FallbackReason);
     private async Task StopMonitor(bool showStatus = true)
     {
-        ResetPitchGesture();
+        ResetPitchGesture();ResetWahGesture();
         SetBusy(true); var engine = _engine; _engine = null;
         if (engine != null) await engine.DisposeAsync();
         InputMeter.Value = OutputMeter.Value = 0; InputDb.Text = OutputDb.Text = "−∞ dBFS";
@@ -302,7 +302,7 @@ public partial class MainWindow : Window
     private void ShowError(Exception ex) { StatusText.Text = "Erro: " + ex.Message; Log("ERROR " + ex); }
     private TunerPreferences CurrentTunerPreferences() => new((TuningBox.SelectedItem as TuningPreset)?.Id ?? "standard",
         TunerA4Box.SelectedItem is int hz ? hz : 440, TunerMuteBox.IsChecked == true);
-    private DspControls MonitorControls() => TunerMonitorControls(CurrentTone().Controls with { PitchActive = PitchPressed }, _tunerActive, TunerMuteBox.IsChecked == true);
+    private DspControls MonitorControls() => TunerMonitorControls(CurrentTone().Controls with { PitchActive = PitchPressed, WahActive = WahPressed }, _tunerActive, TunerMuteBox.IsChecked == true);
     internal static DspControls TunerMonitorControls(DspControls controls, bool active, bool silent) => controls with { Muted = controls.Muted || active && silent };
     private void ToggleTuner(object sender, RoutedEventArgs e) => SetTunerActive(!_tunerActive);
     private void SetTunerActive(bool enabled)
@@ -422,6 +422,7 @@ public partial class MainWindow : Window
         ApplyTone(original);
         _state.Presets.RemoveAll(p => p.Name == "UI smoke test"); ReloadPresets(); Persist();
         VerifyPedalUiForSmoke();
+        VerifyWahUiForSmoke();
         VerifyTunerUiForSmoke();
         SetTunerActive(false);
         GateEnabled.IsChecked = true; GateThreshold.Value = -55; GateRelease.Value = 150;
@@ -429,7 +430,7 @@ public partial class MainWindow : Window
         ApplyTone(packExample.Tone);
         if (!AmpKindText.Text.Contains("EXPERIMENTAL",StringComparison.Ordinal)) throw new InvalidOperationException("Experimento não identificado na interface.");
         PresetBox.SelectedItem = packExample; PresetName.Text = packExample.Name;
-        PitchEnabled.IsChecked = FilterEnabled.IsChecked = true;
+        PitchEnabled.IsChecked = WahEnabled.IsChecked = FilterEnabled.IsChecked = true;
         UpdateBoardLayout();
         VerifyCompactLayout();
         StatusText.Text = "Board · AMP → gate → modulações → delay → reverb → CAB final · prévia sem captura real";

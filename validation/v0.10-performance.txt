@@ -1,0 +1,10 @@
+  drive-ir: avg 0,2191 ms, p95 0,4123, p99 0,5996, max 1,4238; DSP load 8,2%
+  Reference comparison drive-ir: max error 0; relative RMS error 0
+  marshall: avg 0,3908 ms, p95 0,4323, p99 0,5325, max 0,7514; DSP load 14,7%
+  Reference comparison marshall: max error 8,2329E-07; relative RMS error 3,0087E-06
+  marshall-ir: avg 0,5732 ms, p95 0,7823, p99 0,9536, max 1,2178; DSP load 21,5%
+  Reference comparison marshall-ir: max error 1,6894E-06; relative RMS error 1,1297E-06
+PASS Factory NAM/IR throughput and synthetic output comparison
+  Marshall + IR + all effects, CAB final: avg 0,6871 ms, p95 1,0690, p99 1,3230, max 3,1248; load 25,8%; allocated 0
+PASS Pedal all effects throughput (synthetic, not latency)
+RESULT: 2 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\91f0958ccf6d447281e71280d0d5bb72

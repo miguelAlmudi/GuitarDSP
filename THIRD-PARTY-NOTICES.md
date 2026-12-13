@@ -1,5 +1,7 @@
 # Componentes e licenças
 
+Na versão 0.10, o wah por tecla é uma implementação própria MIT de filtro TPT e varredura logarítmica. Cry Baby/Dunlop foram consultados como referência de função/gesto. Não há código, áudio, circuito copiado, marca gráfica, firmware, vínculo ou endosso do fabricante, nem alegação de reprodução exata. Não foram adicionadas dependências.
+
 ## Novos pedais da versão 0.7
 
 Pitch/phase vocoder, banco Filter Lab, compressor, phaser e tremolo são implementações próprias MIT de técnicas DSP usuais. O phase vocoder usa a FFT do NAudio 3.3.0, já licenciado abaixo; não incorpora código de implementação externa de pitch. Não houve nova dependência. Line 6 FM4 e UltraRig foram consultados como referências de funcionalidades, sem incorporar código, firmware, presets, algoritmos proprietários, imagens ou logotipos. As marcas pertencem aos respectivos titulares; não há vínculo nem endosso, emulação oficial ou controle do hardware. O painel roxo é desenhado em XAML.

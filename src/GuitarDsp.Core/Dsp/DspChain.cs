@@ -7,6 +7,7 @@ public sealed class DspChain : IDisposable
     public const int BlockSize = 128;
     private readonly NativeModel? _amp, _cab, _cabSecond;
     private readonly PitchPedal _pitch;
+    private readonly WahPedal _wah;
     private readonly FilterLab _filter;
     private readonly PedalCompressor _compressor;
     private readonly StudioModulation _modulation;
@@ -33,6 +34,7 @@ public sealed class DspChain : IDisposable
         var pedals = controls.Pedals ?? PedalSettings.Default;
         _pitch = new(sampleRate); _compressor = new(sampleRate); _filter = new(sampleRate, pedals.Filter ?? FilterSettings.Default);
         _modulation = new(sampleRate);
+        _wah = new(sampleRate,pedals.Wah);
         _gate = new(sampleRate);
         _tone = new(sampleRate, ampSettings);
         _basicDrive = new(sampleRate, ampSettings);
@@ -60,6 +62,7 @@ public sealed class DspChain : IDisposable
         Array.Copy(input, _pedal, count);
         _compressor.Process(_pedal, count, pedals.Compressor ?? CompressorSettings.Default);
         _pitch.Process(_pedal, _shifted, count, pedals.Pitch ?? PitchSettings.Default, controls.PitchActive);
+        _wah.Process(_shifted,count,pedals.Wah ?? WahSettings.Default,controls.WahActive);
         _filter.Process(_shifted, count, pedals.Filter ?? FilterSettings.Default);
         var targetGain = MathF.Pow(10, Math.Clamp(controls.GainDb, -24, 36) / 20);
         var targetMaster = MathF.Pow(10, Math.Clamp(controls.MasterDb, -60, 6) / 20);
