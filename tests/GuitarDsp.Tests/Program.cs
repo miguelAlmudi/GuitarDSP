@@ -20,6 +20,8 @@ void Test(string name, Action body, bool hardware = false, bool performance = fa
     if (args.Contains("--pack-only") && !pack) return;
     if (args.Contains("--perf-only") && !performance) return;
     if (args.Contains("--audio-only") && !hardware) return;
+    if (args.Contains("--queues-only") && !name.StartsWith("Buffer ",StringComparison.Ordinal)) return;
+    if (args.Contains("--queue-sim-only") && !name.StartsWith("Buffer simulation",StringComparison.Ordinal)) return;
     try { body(); passed++; Console.WriteLine("PASS " + name); }
     catch (Exception ex) { failed++; Console.WriteLine("FAIL " + name + ": " + ex); }
 }
@@ -533,12 +535,13 @@ Test("FIR conversion and gate processing allocate no steady-state memory", () =>
     for(int n=0;n<100;n++) gate.Process(dry,l,r,128,settings);
     Check(GC.GetAllocatedBytesForCurrentThread()==start,"Audio loop allocated");
 });
-Test("Independent device clocks +/-1000 ppm stay bounded for 180 simulated seconds", () => {
+Test("Buffer independent device clocks +/-1000 ppm stay bounded for 180 simulated seconds", () => {
+    var problems=new List<string>();
     foreach (var rates in new[]{(44100,48000),(48000,44100),(48000,48000)}) foreach(double drift in new[]{-.001,.001}) {
         int inputRate=rates.Item1,outputRate=rates.Item2;
         var controls=new DspControls(Muted:true,AmpBypass:true,CabBypass:true,Gate:new(true));
         using var chain=new DspChain(null,null,48000,controls);
-        int target=(int)Math.Ceiling(inputRate*.01+256.0*inputRate/48000)+128;
+        int target=AudioBufferPlan.Create(inputRate,48000,outputRate,inputRate/100,outputRate/100,(int)Math.Ceiling(outputRate*.022),0).CaptureTargetFrames;
         var queue=new MonoQueue(target*8);
         var pipeline=new AudioPipeline(queue,chain,inputRate,48000,outputRate,target,controls);
         double captureRemainder=0;
@@ -549,9 +552,10 @@ Test("Independent device clocks +/-1000 ppm stay bounded for 180 simulated secon
             for(int n=0;n<outputRate/100;n++) { pipeline.Read(out float l,out float r); if(l!=0||r!=0) throw new Exception("Mute leak"); }
         }
         Console.WriteLine($"  {inputRate}->{outputRate} drift {drift*1e6:0} ppm: correction {pipeline.DriftPpm:0}, queue {queue.Count}, missing {pipeline.Underflows}, dropped {queue.Dropped}");
-        Check(pipeline.Primed && pipeline.Underflows==0 && queue.Dropped==0,"Unbounded drift/starvation");
-        Check(Math.Abs(pipeline.DriftPpm-drift*1e6)<250,"Clock tracking did not converge");
+        if(!pipeline.Primed || pipeline.Underflows!=0 || queue.Dropped!=0)problems.Add($"{inputRate}/{outputRate} {drift}: starvation/overflow");
+        if(Math.Abs(pipeline.DriftPpm-drift*1e6)>=250)problems.Add($"{inputRate}/{outputRate} {drift}: clock did not converge");
     }
+    Check(problems.Count==0,string.Join("; ",problems));
 });
 Test("Startup waits for an entire render buffer including converter lookahead", () => {
     var controls=new DspControls(Muted:true,AmpBypass:true,CabBypass:true);
@@ -662,6 +666,7 @@ if(args.Contains("--pack-profile")) {
     File.WriteAllLines(Path.Combine(root,"validation","v0.6-model-cost.csv"),rows);
     Console.WriteLine("PROFILE: all 25 models finite; synthetic offline workload, not measured audio latency.");return 0;
 }
+BufferChecks.Register((name,body)=>Test(name,body),root);
 if (args.Contains("--devices")) Test("WASAPI endpoint enumeration (no streams started)", () => {
     foreach (var flow in new[] { DataFlow.Capture, DataFlow.Render }) {
         var devices = WasapiEngine.Devices(flow); Console.WriteLine($"  {flow}: {devices.Count} endpoints");
@@ -680,8 +685,9 @@ if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared ca
         try {
             string? heavyModel=Environment.GetEnvironmentVariable("GUITARDSP_TEST_MODEL");
             bool withPedals=Environment.GetEnvironmentVariable("GUITARDSP_TEST_PEDALS")=="1";
+            int testReserve=int.TryParse(Environment.GetEnvironmentVariable("GUITARDSP_TEST_RESERVE"),out var reserve)?reserve:20;
             int testChannel=int.TryParse(Environment.GetEnvironmentVariable("GUITARDSP_TEST_CHANNEL"),out var channel)?channel:0;
-            var report = engine.StartAsync(new(input.Id, output.Id, testChannel, request,20),
+            var report = engine.StartAsync(new(input.Id, output.Id, testChannel, request,testReserve),
                 heavyModel==null?Path.Combine(root, "vendor", "NeuralAmpModelerCore", "example_models", "lstm.nam"):Path.Combine(root,"assets","factory","Models",heavyModel),
                 heavyModel==null?Path.Combine(root, "assets", "GuitarDSP-Cab-Demo.wav"):Path.Combine(root,"assets","factory","IRs","Jester Brutal 4x12 - Blend 6.wav"), new(Muted: true,GainDb:heavyModel==null?0:33,
                     Gate: new(heavyModel==null), Effects: new(ChorusEnabled: true, DelayEnabled: true, ReverbEnabled: true),
@@ -694,6 +700,7 @@ if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared ca
             var recorder = new WasapiRecorderBuilder().WithDevice(inDevice).WithSharedMode().WithLowLatency().Build();
             var player = new WasapiPlayerBuilder().WithDevice(outDevice).WithSharedMode().WithLowLatency().Build();
             long observedBytes = 0;
+            int gc0=GC.CollectionCount(0),gc1=GC.CollectionCount(1),gc2=GC.CollectionCount(2);
             recorder.DataAvailable += (ReadOnlySpan<byte> buffer, AudioClientBufferFlags flags, long pos, long qpc) => Interlocked.Add(ref observedBytes, buffer.Length);
             try {
                 recorder.StartRecording(); player.Init(new ZeroSource(formatClient.MixFormat)); player.Play();
@@ -712,6 +719,9 @@ if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared ca
                 Console.WriteLine($"  Stats: underflow {stats.UnderflowFrames}, dropped {stats.DroppedFrames}, discontinuities {stats.Discontinuities}; secondary capture bytes {observedBytes}; timer polls {stats.TimerPolls}");
                 Console.WriteLine($"  New pedals active: {withPedals}; CAB final (fixed)");
                 Console.WriteLine($"  Model {heavyModel??"LSTM fixture"}; channel {testChannel+1}; reserve {report.SafetyBufferMs} ms; DSP load {stats.DspLoadPercent:F1}%; worst block {stats.WorstDspMs:F3} ms; clock correction {stats.DriftPpm:F0} ppm; captured {stats.CapturedFrames}; rendered {stats.RenderedFrames}");
+                Console.WriteLine($"  Queue targets IN {report.CaptureTargetFrames}; OUT initial/current {report.RenderTargetFrames}/{stats.RenderTargetFrames}; current padding {stats.OutputPaddingFrames}; output empty {stats.RenderStarvations}; capture waits {stats.CaptureWaits}; protection increases {stats.ProtectionIncreases}");
+                Console.WriteLine($"  Scheduling {report.SchedulingNote}; worst service {stats.WorstServiceMs:F3} ms; render packet {stats.WorstRenderMs:F3} ms; first empty {stats.FirstRenderStarvationMs:F3} ms; GC delta {GC.CollectionCount(0)-gc0}/{GC.CollectionCount(1)-gc1}/{GC.CollectionCount(2)-gc2}");
+                Check(stats.RenderStarvations==0,"Render queue emptied after priming");
                 if(request==128) Check(stats.TimerPolls>0,"Timer-only fallback was not exercised");
             } finally {
                 player.DisposeAsync().AsTask().GetAwaiter().GetResult();

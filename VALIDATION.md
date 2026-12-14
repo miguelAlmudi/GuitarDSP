@@ -1,3 +1,33 @@
+# Validação da versão 0.10.1 — Filas e estabilidade de áudio
+
+Data: **13 de dezembro de 2026**. A fila de entrada troca a margem fixa de dois blocos + 128 frames por um bloco + 64 amostras convertidas; a reserva selecionada é preservada. A saída recebe pacotes de até um bloco DSP convertido, com preenchimento limitado por alvo, proteção monotônica e observação de esvaziamento antes e durante o DSP. No USB disponível, o alvo de saída conserva a capacidade de 1056 frames: alvos menores falharam nos ensaios exploratórios com picos de processamento. Não se afirma redução da fila de saída nesse dispositivo.
+
+**72 testes sem hardware aprovados, 0 falhas**, compilação Release sem avisos/erros. Seis grupos novos cobrem planos/reservas/capacidade; previsão de consumo FIR/phase/drift em 8–192 kHz e blocos parciais; espera sem consumir zeros nem avançar o relógio; invariância de áudio/controle ao dividir uma reposição em pequenos pacotes; crescimento limitado da proteção/zero alocação; comparação de impulso/jitter com uma cópia congelada do pipeline de v0.10.0 (`c907620`, somente classe renomeada). O teste longo usa agora os alvos menores: seis combinações 44,1↔48 e 48↔48 kHz, ±1000 ppm, **180 segundos simulados cada**, zero faltas/descartes e convergência para o drift imposto.
+
+O controle PI tem anti-windup, suavização e limite de ±0,2%, atualizado uma vez por reposição. A cadeia temporária de aquecimento é muda e descartada antes de iniciar os fluxos; a cadeia real começa nova. `TieredCompilationQuickJitForLoops=false` é aplicado igualmente ao app e aos testes. A thread solicita MMCSS Pro Audio/HIGH, informa o resultado real e devolve a associação ao parar. DSP dos pedais/NAM/IR, DLL nativa ABI 2, arquivos do pack, taxa de treino e ordem da cadeia não foram alterados.
+
+Comparação de filas por impulso, **simulação sem custo de CPU/driver real**. Inclui pacotes, blocos, FIR, fase de captura, espera e relógios; não é latência física nem promessa de ganho em toda configuração:
+
+| Entrada → saída | Reserva | Drift | Atraso extra de captura | Impulso anterior / novo | Diferença |
+|---|---:|---:|---:|---:|---:|
+| 48 → 48 kHz | 0 ms | 0 ppm | 0 ms | 30,771 / 26,583 ms | −4,188 ms |
+| 48 → 48 kHz | 10 ms | 0 ppm | 10 ms | 51,104 / 46,583 ms | −4,521 ms |
+| 48 → 48 kHz | 20 ms | 0 ppm | 20 ms | 61,292 / 56,583 ms | −4,708 ms |
+| 44,1 → 48 kHz | 10 ms | +1000 ppm | 10 ms | 48,938 / 39,125 ms | −9,812 ms |
+| 48 → 44,1 kHz | 20 ms | −1000 ppm | 20 ms | 53,515 / 55,011 ms | +1,497 ms |
+
+Todos os cinco cenários novos tiveram zero faltas de entrada/saída e descartes. No último, o PI restaura margem que o controle proporcional anterior perdia com entrada lenta; por isso houve aumento de 1,497 ms, em vez de redução. CSV em `validation/v0.10.1-queue-simulation.csv`. O teste impõe redução nos casos com relógios iguais e continuidade/limite de fila nos casos com drift, sem ocultar esse custo de proteção.
+
+**USB físico, saída muda, 9 sessões de 10 segundos**: reservas 0/10/20 ms × pedidos mínimo/128/padrão. Captura e reprodução NAudio compartilhadas adicionais simultâneas receberam dados; não foram salvos arquivos de áudio. Marshall JCM2000, IR Brutal Blend 6, gain +33 dB e todos os pedais do cenário ativos, incluindo pitch/wah acionados. O ensaio de pedido 128 usa somente consulta periódica para exercitar fallback de eventos. Entrada/saída reais **48 kHz**, período **480 frames**, capacidade **1056**, IAudioClient3 sem fallback; MMCSS Pro Audio/HIGH aceito. Em todas as nove: **0 faltas, 0 descartes, 0 esvaziamentos observados após priming**, GC delta 0/0/0. O driver reportou **1 descontinuidade por sessão**, registrada sem suprimi-la. Maior bloco DSP observado até **6,059 ms**, pacote até **6,291 ms** e intervalo de atendimento até **16,612 ms**; as médias não garantem deadlines. Logs separados em `validation/v0.10.1-usb-reserve{0,10,20}.txt`.
+
+Benchmark sintético offline, Marshall + mesmo IR + todos os efeitos, 48 kHz / 128 frames, 10 s após aquecimento: média **0,6756 ms**, p99 **1,1849 ms**, máximo **2,4665 ms**, carga DSP **25,3%**, **0 bytes** alocados no loop medido. É custo de processamento, não CPU total ou atraso de monitor. CSV/log em `v0.10.1-pedal-cost.csv` e `v0.10.1-performance.txt`.
+
+Smoke WPF aprovado em 1920×1040, 960×1040, 683×728 e 560×728, com perfis isolados e sem áudio. Preserva os 46 knobs, organização/reflow, rolagem, presets, overlays e teclas/LEDs independentes de pitch/wah; logs `v0.10.1-ui-*.txt`. Build/testes em `v0.10.1-build.txt` e `v0.10.1-tests.txt`. Guia operacional e referências reais de APIs em AUDIO-GATE.md.
+
+**Limites:** não foi feita audição com guitarra ou medição física de ida/volta, nem teste de uma sessão real do BandLab no navegador. O segundo cliente verifica compartilhamento WASAPI, mas não equivale ao BandLab. Não houve teste físico da entrada Tank-G de 44,1 kHz, que não está disponível nesta configuração. Picos maiores que a margem/capacidade, processamento sustentado excessivo ou descontinuidade do driver ainda podem interromper áudio. A janela de 2048 amostras do pitch ativo permanece igual. Nenhuma preferência pessoal foi redefinida; testes de UI/biblioteca usaram pastas isoladas.
+
+---
+
 # Validação da versão 0.10 — Wah por tecla independente
 
 Data: **13 de dezembro de 2026**. WAH · CLASSIC adicionado depois de Pitch e antes de Filter Lab/AMP. Filtro próprio: bandpass TPT ressonante, varredura logarítmica HEEL→TOE, subida/retorno e Mix com transição de 5 ms. Não é simulação de componentes do Cry Baby nem comparação perceptual com hardware. Sem nova dependência ou alteração da DLL/ABI 2, modelos ou IRs.

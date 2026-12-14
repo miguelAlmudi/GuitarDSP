@@ -1,4 +1,28 @@
-# Áudio e noise gate — versão 0.5.1
+# Áudio e noise gate
+
+## Filas menores com proteção — 0.10.1
+
+O modo continua sendo **WASAPI compartilhado**, com os mesmos dispositivos e formatos. Nenhum driver virtual, modo exclusivo ou mudança no Windows. Para usar o BandLab, selecione a mesma entrada física e deixe o monitor da pista desligado; o áudio processado do GuitarDSP não é enviado de volta à entrada de gravação. Não é possível desfazer processamento que a própria interface já tenha aplicado à entrada USB.
+
+A entrada conserva um período de serviço, margem para um bloco de 128 amostras/FIR e a **Reserva do app** escolhida. A saída usa um alvo menor que a capacidade quando existe margem: um período mais o maior entre outro período + 2 ms, um bloco convertido + 2 ms e a reserva selecionada. O alvo é limitado pela capacidade real. A reserva reforça ambas as filas, nas respectivas taxas; não é um atraso total fixo nem uma medição física. Preferências e presets antigos são preservados.
+
+Exemplo com o USB consultado em 48 kHz, período de 480 e capacidade de 1056 frames: a entrada com reserva de 10 ms passa de alvo 1344 para **1152 frames** (28 → 24 ms). A saída conserva **1056 frames** (22 ms): os ensaios com alvos mais agressivos observaram esvaziamentos durante picos e essa margem foi preservada. Com reserva de 0 ms, os alvos são 672 e 1056 frames; com 20 ms, 1632 e 1056. Um dispositivo com capacidade maior que o alvo calculado não precisa ser preenchido até o limite. Esses alvos não devem ser somados como se fossem latência de ida e volta medida: ocupação, blocos, fase entre dispositivos e conversores também participam.
+
+A saída entrega pacotes de até um bloco DSP convertido (128 frames a 48 kHz), limitados ao período do driver, para não reter o primeiro pacote enquanto calcula toda uma reposição longa. O conversor prevê os frames de captura necessários, incluindo a fase atual, FIR e arredondamento a blocos. Depois da partida, se ainda falta captura, o app espera o pacote enquanto o áudio já enfileirado continua tocando, em vez de consumir zeros imediatamente. Não descarta trechos intencionalmente para encurtar a fila.
+
+O controle PI de relógios tem anti-windup, suavização, limite de ±0,2% e passo em tempo de áudio gerado. Atualiza uma vez por reposição, independentemente dos pequenos pacotes; espera sem dados não avança o controlador. Isso elimina o déficit permanente que o controle proporcional anterior mantinha com uma entrada mais lenta. Preservar a reserva pode aumentar o atraso em certos casos de drift, portanto não se afirma redução universal.
+
+Antes de iniciar captura/reprodução, uma cadeia temporária muda processa 64 blocos de zeros com os efeitos ativos para preparar caminhos JIT/FFT/interoperabilidade. Ela é descartada e a cadeia real é criada nova, sem herdar históricos/caudas/gestos dessa preparação. O runtime desabilita Quick JIT em loops (`TieredCompilationQuickJitForLoops=false`), para compilar esses métodos otimizados na primeira execução. Pode aumentar o trabalho de partida e altera a estratégia de otimização do runtime; não torna o Windows um sistema de tempo real. Referência: [configuração de compilação do .NET](https://learn.microsoft.com/en-us/dotnet/core/runtime-config/compilation).
+
+Processamento lento e despertares atrasados elevam a proteção de saída até a capacidade real. Uma fila observada vazia após a partida também força essa proteção máxima. A proteção **não diminui novamente durante a sessão**, evitando oscilações; parar/iniciar recalcula os alvos. A reserva de entrada não é reduzida automaticamente. Se o sistema ficar sem dados por mais tempo que a reserva disponível, ainda pode haver interrupção; isso não cria áudio que não chegou nem elimina jitter do driver.
+
+A thread de áudio solicita `MMCSS Pro Audio` com prioridade relativa `HIGH` (1). Falhas são informadas no diagnóstico; sem registro MMCSS, usa prioridade alta apenas nessa thread. A prioridade do processo inteiro e dos outros aplicativos não é alterada. A associação MMCSS é devolvida ao parar. O diagnóstico também informa o maior intervalo de atendimento, maior duração de pacote e esvaziamentos observados antes/depois do cálculo DSP. Referência: [AvSetMmThreadPriority](https://learn.microsoft.com/en-us/windows/win32/api/avrt/nf-avrt-avsetmmthreadpriority).
+
+Use **10 ms · equilibrado** para começar. Se estiver estável, compare 0 ms ao tocar. Se houver cortes, tente 20 ms. Em **Diagnóstico**, compare entrada/alvo, saída/alvo, faltas, descartes, saída esvaziou e proteção ampliada. "Esperas de captura" pode crescer sem cortes: significa que uma leitura prematura foi adiada. Descontinuidades são informadas separadamente pelo driver. O custo do pitch ativo e sua janela de 2048 amostras permanecem iguais nesta revisão.
+
+Os testes são reproduzíveis com `dotnet run --project tests/GuitarDsp.Tests -c Release -- . --queues-only`. Para o teste WASAPI já existente, `GUITARDSP_TEST_RESERVE=0`, `10` ou `20` permite comparar reservas; ele mantém saída muda e outro cliente compartilhado, sem gravar áudio pessoal. Veja os resultados e limites em VALIDATION.md.
+
+Referências de API: [dados de áudio enfileirados e preenchimento parcial no WASAPI](https://learn.microsoft.com/en-us/windows/win32/coreaudio/rendering-a-stream) e [períodos suportados em modo compartilhado](https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/low-latency-audio).
 
 ## Cortes de áudio e Reserva do app (0.5.1)
 

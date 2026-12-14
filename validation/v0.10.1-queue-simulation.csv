@@ -1,0 +1,6 @@
+input_rate,output_rate,reserve_ms,capture_phase_ms,capture_delay_ms,drift_ppm,legacy_impulse_ms,new_impulse_ms,improvement_ms,new_missing_input,new_missing_output,new_dropped
+48000,48000,0,0,0,0,30.770833,26.583333,4.187500,0,0,0
+48000,48000,10,3,10,0,51.104167,46.583333,4.520833,0,0,0
+48000,48000,20,3,20,0,61.291667,56.583333,4.708333,0,0,0
+44100,48000,10,3,10,1000,48.937500,39.125000,9.812500,0,0,0
+48000,44100,20,0,20,-1000,53.514739,55.011338,-1.496599,0,0,0

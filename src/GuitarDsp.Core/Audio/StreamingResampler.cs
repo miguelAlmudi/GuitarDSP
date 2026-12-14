@@ -38,6 +38,14 @@ public sealed class StreamingResampler
 
     public void SetClockCorrection(double fraction) => _correction = Math.Clamp(fraction, -.002, .002);
 
+    // Predict pulls without advancing filter/phase. Tiny tolerance covers accumulated floating-point rounding.
+    public int RequiredSourceFrames(int outputFrames)
+    {
+        if (outputFrames < 0) throw new ArgumentOutOfRangeException(nameof(outputFrames));
+        if (outputFrames == 0 || _direct) return outputFrames;
+        return checked(_needed + (int)Math.Floor(_phase + (outputFrames - 1) * _ratio * (1 + _correction) + 1e-8));
+    }
+
     public void Read(out float left, out float right)
     {
         if (_direct) { _reader(out left, out right); return; }

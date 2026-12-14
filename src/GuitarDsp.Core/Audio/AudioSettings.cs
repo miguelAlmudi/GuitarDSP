@@ -11,11 +11,15 @@ public sealed record DeviceChoice(string Id, string Name, int Channels, int Samp
 public sealed record EndpointReport(string Format, string Mode, int PeriodFrames, int BufferFrames,
     double ReportedStreamMs, string? FallbackReason, string SupportedPeriods);
 public sealed record EngineReport(int SampleRate, EndpointReport Input, EndpointReport Output, string ModelNote,
-    int InputSampleRate = 0, int OutputSampleRate = 0, int SafetyBufferMs = 0);
+    int InputSampleRate = 0, int OutputSampleRate = 0, int SafetyBufferMs = 0,
+    int CaptureTargetFrames = 0, int RenderTargetFrames = 0, string SchedulingNote = "");
 public sealed record EngineStats(float InputPeak, float OutputPeak, long UnderflowFrames,
     long DroppedFrames, long Discontinuities, long ClippedSamples, int QueuedFrames, double WorstDspMs,
     float GateReductionDb = 0, double DriftPpm = 0, long TimerPolls = 0,
-    double DspLoadPercent = 0, long CapturedFrames = 0, long RenderedFrames = 0);
+    double DspLoadPercent = 0, long CapturedFrames = 0, long RenderedFrames = 0,
+    int CaptureTargetFrames = 0, int RenderTargetFrames = 0, int OutputPaddingFrames = 0,
+    long RenderStarvations = 0, long CaptureWaits = 0, int ProtectionIncreases = 0,
+    double WorstServiceMs = 0, double WorstRenderMs = 0, double FirstRenderStarvationMs = -1);
 
 public static class PeriodSelection
 {

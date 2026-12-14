@@ -1,4 +1,6 @@
-# GuitarDSP 0.10 — Windows x64
+# GuitarDSP 0.10.1 — Windows x64
+
+A versão **0.10.1** reduz a margem fixa da entrada e entrega a saída em pacotes pequenos, com alvo de preenchimento calculado e proteção para processamento/agendamento lento. Prepara o DSP antes de abrir os fluxos e mantém os relógios sincronizados sem déficit permanente de fila. Preserva a reserva escolhida, taxas diferentes e WASAPI compartilhado para usar outro gravador/reprodutor junto. Comece com a reserva de 10 ms; 0 ms exige mais regularidade do sistema. A redução em simulação não equivale a latência física medida. Detalhes e testes em [AUDIO-GATE.md](AUDIO-GATE.md) e [VALIDATION.md](VALIDATION.md).
 
 [Wah por tecla](WAH.md) · [Interface responsiva](LAYOUT.md) · [Pitch, Filter Lab e novos pedais](PEDALS.md) · [Áudio 44,1/48 kHz e noise gate](AUDIO-GATE.md) · [Afinador e afinações](TUNER.md) · [Potenciômetros e controles do AMP](AMP-CONTROLS.md) · [Timbres e efeitos incluídos](TONES.md) · [Resultados dos testes](VALIDATION.md)
 

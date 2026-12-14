@@ -1,0 +1,3 @@
+  Marshall + IR + all effects, CAB final: avg 0,6756 ms, p95 0,9680, p99 1,1849, max 2,4665; load 25,3%; allocated 0
+PASS Pedal all effects throughput (synthetic, not latency)
+RESULT: 1 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\dd830c78689d40ea9703d0340293ead0
