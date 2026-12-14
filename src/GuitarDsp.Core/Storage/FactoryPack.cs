@@ -5,7 +5,7 @@ namespace GuitarDsp.Core.Storage;
 
 public sealed record FactoryAsset(string Kind, string File, string Name, string Author, string License,
     string SourceUrl, string DownloadUrl, string Sha256, int TestedSampleRate, int? TrainingSampleRate, string Notes,
-    string OriginType = "community");
+    string OriginType = "community", ToneUse SuggestedUse = ToneUse.Unspecified, string? UsageNotes = null);
 public sealed record FactoryPresetCollection(string Id, List<Preset> Presets);
 
 public static class FactoryPack
@@ -16,6 +16,7 @@ public static class FactoryPack
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new InvalidDataException("Pacote de timbres vazio.");
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in entries) {
+            ToneUseGuide.Validate(entry.SuggestedUse);
             if (entry.Kind is not ("model" or "ir") || string.IsNullOrWhiteSpace(entry.Name) ||
                 string.IsNullOrWhiteSpace(entry.Author) || string.IsNullOrWhiteSpace(entry.License) ||
                 entry.OriginType is not ("community" or "cabinet-ir" or "digital-modeler" or "unspecified-source" or "tone-match" or "experimental") ||
@@ -28,9 +29,11 @@ public static class FactoryPack
         }
         return entries;
     }
-    public static FactoryPresetCollection? ReadPresets(string directory)
+    public static FactoryPresetCollection? ReadPresets(string directory, string fileName = "presets.json")
     {
-        string path = Path.Combine(directory, "presets.json");
+        if (Path.GetFileName(fileName) != fileName || !fileName.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Caminho de presets inválido.");
+        string path = Path.Combine(directory, fileName);
         if (!File.Exists(path)) return null;
         var collection = JsonSerializer.Deserialize<FactoryPresetCollection>(System.IO.File.ReadAllText(path),
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? throw new InvalidDataException("Presets do pack inválidos.");
@@ -39,6 +42,15 @@ public static class FactoryPack
             collection.Presets.Select(p => p.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != collection.Presets.Count)
             throw new InvalidDataException("Presets do pack inválidos.");
         return collection;
+    }
+    public static IReadOnlyList<FactoryPresetCollection> ReadPresetCollections(string directory)
+    {
+        var names = new[] { "presets.json" }.Concat(Directory.EnumerateFiles(directory, "presets-*.json")
+            .Select(Path.GetFileName).OfType<string>().Order(StringComparer.Ordinal));
+        var collections = names.Select(name => ReadPresets(directory, name)).OfType<FactoryPresetCollection>().ToArray();
+        if (collections.Select(c => c.Id).Distinct(StringComparer.Ordinal).Count() != collections.Length)
+            throw new InvalidDataException("Identificadores de packs de presets repetidos.");
+        return collections;
     }
     public static string Resolve(string directory, FactoryAsset entry)
     {

@@ -1,4 +1,6 @@
-# GuitarDSP 0.10.1 — Windows x64
+# GuitarDSP 0.11 — Windows x64
+
+A versão **0.11** identifica o uso sugerido nos menus de AMP, IR e presets: **Clean**, **Overdrive / Crunch**, **Distorção**, **Fuzz** ou combinações. Os IRs usam o prefixo **Sug.**, pois uma resposta de caixa não produz distorção sozinha. A biblioteca inclui **35 NAMs, 34 IRs e 35 presets**: mais 10 capturas de amplificadores e 10 variações de IR. Os 10 presets novos são instalados separadamente, preservando os antigos, os seus ajustes e as exclusões. Arquivos externos sem classificação verificada mostram **Não classificado**. Guia, fontes e limites em [TONES.md](TONES.md).
 
 A versão **0.10.1** reduz a margem fixa da entrada e entrega a saída em pacotes pequenos, com alvo de preenchimento calculado e proteção para processamento/agendamento lento. Prepara o DSP antes de abrir os fluxos e mantém os relógios sincronizados sem déficit permanente de fila. Preserva a reserva escolhida, taxas diferentes e WASAPI compartilhado para usar outro gravador/reprodutor junto. Comece com a reserva de 10 ms; 0 ms exige mais regularidade do sistema. A redução em simulação não equivale a latência física medida. Detalhes e testes em [AUDIO-GATE.md](AUDIO-GATE.md) e [VALIDATION.md](VALIDATION.md).
 

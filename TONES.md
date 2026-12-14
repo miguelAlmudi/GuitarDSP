@@ -1,4 +1,43 @@
-# TonePack Vol.1 — GuitarDSP 0.6
+# Biblioteca de timbres — GuitarDSP 0.11 / TonePack Vol.2
+
+**35 modelos NAM + 34 IRs WAV + 35 presets de partida**, já incluídos no aplicativo. São 10 NAMs e 10 IRs a mais que a versão 0.10.1. O pack completo separado contém os mesmos dados; não é preciso importá-lo novamente se usar o aplicativo atualizado.
+
+## Etiquetas nos três menus
+
+Os nomes são exibidos como `[Clean] Nome`, `[Overdrive / Crunch] Nome`, `[Distorção] Nome` ou `[Fuzz] Nome`. Há combinações, como Clean/Overdrive, e Versátil para indicações amplas. São sugestões editoriais baseadas na identificação/ajustes da captura e no uso proposto para o pack; não resultam de audição comparativa profissional. O nível de entrada, Gain e guitarra podem mudar a saturação. A taxa de treino desconhecida e a procedência de modelador digital continuam indicadas no tooltip.
+
+No **IR**, `[Sug.: Clean / Overdrive]` ou `[Sug.: Overdrive / Distorção]` indica uma combinação inicial. IR é filtro linear: não cria clean, overdrive ou distorção por si só e pode ser usado com outros estilos. Os presets recebem a indicação do AMP salvo, independentemente da caixa escolhida. AMP em bypass e imports sem metadados verificados ficam sem classificação; o app não tenta deduzir o ganho só pelo nome de um arquivo. Um alias de conteúdo conhecido só herda a indicação depois de conferir seus bytes.
+
+As etiquetas são apresentação: não alteram nomes/arquivos, pesos NAM, IRs ou o JSON dos seus timbres. A busca por teclado continua usando o nome original. Passe o mouse sobre o menu/item para ler a indicação completa e os créditos, mesmo se o nome não couber na janela.
+
+## O que entrou nesta expansão
+
+| Uso sugerido | Capturas novas |
+|---|---|
+| Clean | Fender Twin Vibrato Bright e Marshall JCM2000 Clean, Tim R; Bugera 333 Clean, Phillipe P. |
+| Clean / Overdrive | 5152 Clean-ish, Tim R: mantém a ressalva de possível breakup da origem. |
+| Overdrive / Crunch | Friedman Dirty Shirley Mini Low Drive, Sascha S; Laney GH100S Lo CrunchGain, Phillipe P; Peavey JSX Crunch sem boost, Helga B. |
+| Distorção | 6534+ sem boost e JSX Ultra sem boost, Helga B; 5152 Lead sem boost, Tim R. |
+
+Os 10 NAMs são comunitários sob **GPL-3.0**, preservados da revisão `944ca6718581c60cc5365586d2f378d740e181f3` de [NAM_models](https://github.com/pelennor2170/NAM_models/tree/944ca6718581c60cc5365586d2f378d740e181f3). Os arquivos redistribuídos são o fonte preferido disponibilizado pela coleção. Não são capturas oficiais nem modelos profissionais certificados. Nenhum conteúdo T3K/comercial restrito foi acrescentado.
+
+Os 10 IRs completam os **21 Jester Emerald/Brutal** do espelho CC0 já utilizado: mais duas variações da Marshall 1960AX/Greenback e oito variações da Behringer BG412S modificada. Incluem posições, microfones e blends diferentes das mesmas caixas; não representam dez caixas físicas novas. Origem: [Emerald](https://www.jester-dyne-productions.com/emerald-ir-pack/) e [Brutal](https://www.jester-dyne-productions.com/brutal-ir-pack/), Bastian Karschewski / Jester Dyne Productions. Espelho fixado em `6100f85509d9cb4f4e352b0f6551c9857bd09c85` de BellyDSP. Seus cortes/fades anteriores são documentados por arquivo; o GuitarDSP preserva os WAVs recebidos, sem importar código do BellyDSP.
+
+## Presets novos e atualização
+
+Os **PACK 26–35** iniciam com Gain 0 dB, Master −24 dB, gate/efeitos desligados e combinações de caixa já selecionadas. As coleções têm IDs diferentes: Vol.1 permanece com 25 presets e Vol.2 acrescenta 10. Os antigos que você excluiu não reaparecem; colisões de nome preservam seu preset pessoal. Salvar/carregar/excluir continuam atuando no preset original, sem gravar o texto das etiquetas.
+
+Todos os 69 arquivos foram verificados por SHA-256, abertos no NAM Core incluído e processados em 48 kHz. Os NAMs novos não declaram taxa de treino, por isso não se inventa uma: permanecem testados em 48 kHz. Os novos IRs são de 48 kHz; os MATCHIR antigos de 44,1 kHz continuam adaptados pelo motor. Resultado funcional não equivale a avaliação sonora com guitarra real. Os testes e perfil de custo dos 35 modelos estão em VALIDATION.md e `validation/v0.11-model-cost.csv`.
+
+## Reconstruir os dados
+
+Para repetir somente esta expansão no Windows/PowerShell 7: `./tools/Expand-ToneLibrary.ps1`. O script reutiliza arquivos corretos ou baixa URLs fixadas, verifica SHA-256, aplica as indicações e gera `presets-vol2.json`. A receita completa, incluindo autores, URLs, blobs Git e categorias, está em `tools/factory-expansion-v2.json`. Um cache local pode ser passado por `-CacheDirectory`, sempre com verificação de hash.
+
+Para reconstruir desde o pack inicial, execute a receita anterior `Fetch-FactoryPack.ps1`, depois `Create-TonePack.py` (Python 3.10+) e por último `Expand-ToneLibrary.ps1`. O gerador do Vol.1 mantém seus 25 presets/ID; a expansão acrescenta os dados e presets novos. Preserve todas as licenças em `assets/factory/licenses/` ao redistribuir.
+
+---
+
+# Conteúdo anterior: TonePack Vol.1 — GuitarDSP 0.6
 
 **25 modelos NAM + 24 IRs WAV + 25 presets de partida.** Seleção para comparar clean, crunch, rock, metal, stoner/fuzz e alternativas experimentais leves. Não foi feita avaliação auditiva profissional nem comparação com os equipamentos originais. Variedade de caráter e uso não é uma classificação objetiva de qualidade.
 

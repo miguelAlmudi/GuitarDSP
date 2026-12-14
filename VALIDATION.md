@@ -1,3 +1,19 @@
+# Validação da versão 0.11 — Categorias e expansão da biblioteca
+
+Data: **13 de dezembro de 2026**. Os menus AMP, IR e presets exibem a indicação de uso junto ao nome. Clean, Overdrive/Crunch, Distorção, Fuzz e combinações são curadoria editorial, sem alegação de detecção automática ou audição com hardware. IRs usam “Sug.” e uma explicação de que são filtros lineares. Arquivos desconhecidos não são classificados por palavras no nome. Aliases conhecidos exigem correspondência real do SHA-256. Os nomes, referências e JSON dos presets pessoais permanecem iguais; a apresentação usa PresetOption e não modifica o preset persistido.
+
+**76 testes aprovados, 0 falhas**, build Release sem avisos/erros. Além dos 72 anteriores: cobertura de etiquetas/referências e independência do IR na categoria do preset; imports desconhecidos e aliases com hash real/forjado; atualização Vol.1→Vol.2 com colisões pessoais e exclusões; compatibilidade de manifesto antigo e rejeição atômica de categorias/coleções inválidas. Os 69 arquivos foram verificados por SHA-256, abertos no motor nativo e processados em blocos parciais, com saída finita/não nula. Os 35 presets foram executados com defaults neutros e conferidos após salvar/reabrir. A coleção antiga conserva seu ID e seus 25 presets; a segunda instala dez novos uma única vez.
+
+**Biblioteca:** 35 NAMs, 34 WAVs e 35 presets. São 10 NAMs comunitários GPL-3.0 adicionais e 10 variações Jester CC0 adicionais. Os downloads foram conferidos com blobs Git das revisões fixadas e seus SHA-256 estão no manifesto/receita. Os 49 NAM/WAV anteriores permanecem com os mesmos hashes. Textos de licença e procedência estão incluídos; nenhuma captura profissional/comercial restrita foi adicionada. Os novos modelos não declaram taxa de treino: o teste a 48 kHz não transforma essa taxa em taxa de treino conhecida.
+
+O perfil sintético executou os **35 modelos** com IR Emerald Patch 1 em 48 kHz/128 frames, 100 blocos de aquecimento + 300 medidos por modelo. Nos dez novos, média de **0,5354–0,7555 ms/bloco**, cerca de **20,1–28,3%** do orçamento; maior bloco **1,6267 ms** nesse grupo. São custos de DSP offline, sem I/O/conversão de taxa ou garantia de ausência de cortes. Logs/CSV em `validation/v0.11-model-profile.txt` e `v0.11-model-cost.csv`.
+
+Smoke WPF real aprovado em **1920×1040, 960×1040, 683×728 e 560×728**, com perfis isolados e sem iniciar áudio. Verifica presença das indicações nos três menus, salvar/carregar/excluir pela apresentação nova, persistência do Tone, teclas/LEDs independentes, 46 knobs e reflow/rolagem/resize sem sobreposição. Capturas do app foram inspecionadas em tela larga e meia tela; as indicações continuam visíveis no começo dos nomes. Logs `validation/v0.11-ui-*.txt`. Build e regressão em `v0.11-build.txt` e `v0.11-tests.txt`; testes específicos da biblioteca em `v0.11-library.txt`.
+
+Não foram alterados os fontes de captura/reprodução, DSP, resampler ou a DLL nativa ABI 2 desta revisão. As otimizações de filas da 0.10.1 são mantidas. Não foi repetido o ensaio físico WASAPI, não houve nova medição de latência nem audição de guitarra; a validação dos modelos é funcional/sintética. A categoria não garante o resultado com qualquer entrada/Gain. Guia e fontes em TONES.md; reconstrução por `tools/Expand-ToneLibrary.ps1` e receita `tools/factory-expansion-v2.json`.
+
+---
+
 # Validação da versão 0.10.1 — Filas e estabilidade de áudio
 
 Data: **13 de dezembro de 2026**. A fila de entrada troca a margem fixa de dois blocos + 128 frames por um bloco + 64 amostras convertidas; a reserva selecionada é preservada. A saída recebe pacotes de até um bloco DSP convertido, com preenchimento limitado por alvo, proteção monotônica e observação de esvaziamento antes e durante o DSP. No USB disponível, o alvo de saída conserva a capacidade de 1056 frames: alvos menores falharam nos ensaios exploratórios com picos de processamento. Não se afirma redução da fila de saída nesse dispositivo.

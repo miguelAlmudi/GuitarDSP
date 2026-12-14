@@ -1,0 +1,175 @@
+{
+  "Id": "guitardsp-tonepack-vol2-v0.11",
+  "Presets": [
+    {
+      "Name": "PACK 26 | Fender Twin vibrato clean - Tim R",
+      "Tone": {
+        "Model": "7dc174fec96300eeab21158bd66d40236074ad94fbd9a2449fa9b90c183c3c49-Fender Twin vibrato clean - Tim R.nam",
+        "Ir": "69304c38a62345407d16448e84c84dcc07c019eb486e8b976e4baca605cbbfa0-EXP 2x12 Alnico Warm.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 27 | Marshall JCM2000 clean - Tim R",
+      "Tone": {
+        "Model": "2da65a5507a4ae10b4153fbef01486e2e581820a22ce52bae3b08785d52427a0-Marshall JCM2000 clean - Tim R.nam",
+        "Ir": "c1d0a337732ae6407b30055305e3ae579a9231b0a515b27795fb206946ef19fb-Jester Emerald 4x12 - Patch 1.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 28 | Bugera 333 clean - Phillipe P",
+      "Tone": {
+        "Model": "664a35e04d820ef9b6d7cbe3bc95cef42441f280b810915328423290000bb411-Bugera 333 clean - Phillipe P.nam",
+        "Ir": "b21acae52a66b04ded8592672345d184120d0d669e12fc8f89559803e6b391b7-Jester Emerald 4x12 - Patch 6.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 29 | 5152 clean-ish - Tim R",
+      "Tone": {
+        "Model": "db8953b105b8ef28b4515e4c6d19de9db9d97b7ca6da4f5a054570bec81e9d7a-5152 clean-ish - Tim R.nam",
+        "Ir": "bfcc5c43865558108af4e13874ed267054bafd25983b55e324b76eafb04acf2b-EXP 1x12 Open Bright.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 30 | Friedman DSM low drive - Sascha S",
+      "Tone": {
+        "Model": "38a89484019a32d9c6dfe6866d321d7b61bb49a84adb00d20ccda9c1c5d41684-Friedman DSM low drive - Sascha S.nam",
+        "Ir": "26724625ecfd357991daa5deec96a965a8f75678757315f0f63b2e329a40971e-Jester Emerald 4x12 - Patch 3.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 31 | Laney GH100S low crunch - Phillipe P",
+      "Tone": {
+        "Model": "c7fdadeeea3ee6bd785c2ca8b0373532940122188c5e0db4b8a7c569223bc21e-Laney GH100S low crunch - Phillipe P.nam",
+        "Ir": "f667e1471afb2a77326981e9671a908b1729f6b0f970252766ff30c06fa97a0e-EXP 4x12 Vintage Mid.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 32 | Peavey JSX crunch - Helga B",
+      "Tone": {
+        "Model": "7ad9b78c2396dd0d820341491eae96629332cd1ad5a20f16821de1e56c7aec0a-Peavey JSX crunch - Helga B.nam",
+        "Ir": "06b8fef69b34a8056b90fcc57677dc7224292d4256da4e99c574dc491b46dd1c-Jester Brutal 4x12 - Patch 4.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 33 | 6534+ high gain - Helga B",
+      "Tone": {
+        "Model": "68d9f5579130120c3a48ced9f2e7f31923a5ed411e2fb5024d6c77c8e517c865-6534+ high gain - Helga B.nam",
+        "Ir": "507d84174f8477f45c29489c606b8a56535b923d14386a22ae5a19e5b0417971-Jester Brutal 4x12 - Patch 15.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 34 | 5152 lead - Tim R",
+      "Tone": {
+        "Model": "719addfe8f318c285f6f30c00203ec46e7d9716c7bbe387c1e775f7f9a00553d-5152 lead - Tim R.nam",
+        "Ir": "a81271eab39d32dd44aa4bb888d1f2eae07891012dd6002b8eedac65ed74a17b-Jester Brutal 4x12 - Blend 6.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 35 | Peavey JSX Ultra - Helga B",
+      "Tone": {
+        "Model": "ef7c17d9fe6c5fdc40f7dc577355b7fe62d9f50303ee8236db41fd273ce3958c-Peavey JSX Ultra - Helga B.nam",
+        "Ir": "f5e4d708d880bef6df7a1bda75bc0d1bb379186a3e5e21016a4233c43dce91ad-Jester Brutal 4x12 - Patch 12.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    }
+  ]
+}

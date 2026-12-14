@@ -86,13 +86,14 @@ public partial class MainWindow : Window
     private void RefreshDevices(object sender, RoutedEventArgs e) => Perform(ReloadDevices);
     private void ReloadLibrary()
     {
-        ModelBox.ItemsSource = new[] { new LibraryItem("", "Drive básico · integrado") }.Concat(_store.List(false)).ToArray();
-        IrBox.ItemsSource = new[] { new LibraryItem("", "Sem IR") }.Concat(_store.List(true)).ToArray();
+        ModelBox.ItemsSource = new[] { new LibraryItem("", "Drive básico · integrado", SuggestedUse: ToneUseGuide.Versatile) }.Concat(_store.List(false)).ToArray();
+        IrBox.ItemsSource = new[] { new LibraryItem("", "Sem IR", IsCabinet: true) }.Concat(_store.List(true)).ToArray();
         ModelBox.SelectedIndex = 0; IrBox.SelectedIndex = 0;
     }
     private void ReloadPresets()
     {
-        PresetBox.ItemsSource = null; PresetBox.ItemsSource = _state.Presets.OrderBy(p => p.Name).ToArray();
+        PresetBox.ItemsSource = null; PresetBox.ItemsSource = _state.Presets.OrderBy(p => p.Name)
+            .Select(p => new PresetOption(p, _store.PresetUse(p.Tone))).ToArray();
         PresetBox.SelectedIndex = PresetBox.Items.Count > 0 ? 0 : -1;
     }
     private Tone CurrentTone() => new(
@@ -284,14 +285,16 @@ public partial class MainWindow : Window
         var existing = _state.Presets.FindIndex(x => x.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         var preset = new Preset(name, CurrentTone());
         if (existing >= 0) _state.Presets[existing] = preset; else _state.Presets.Add(preset);
-        Persist(); ReloadPresets(); PresetBox.SelectedItem = preset; StatusText.Text = $"Preset salvo: {name}";
+        Persist(); ReloadPresets(); PresetBox.SelectedItem = PresetBox.Items.Cast<PresetOption>().Single(p => p.Preset == preset); StatusText.Text = $"Preset salvo: {name}";
     });
     private void LoadPreset(object sender, RoutedEventArgs e) => Perform(() => {
-        if (PresetBox.SelectedItem is not Preset preset) return;
+        if (PresetBox.SelectedItem is not PresetOption option) return;
+        var preset = option.Preset;
         ApplyTone(preset.Tone); PresetName.Text = preset.Name; Persist(); StatusText.Text = $"Preset carregado: {preset.Name}";
     });
     private void DeletePreset(object sender, RoutedEventArgs e) => Perform(() => {
-        if (PresetBox.SelectedItem is not Preset preset) return;
+        if (PresetBox.SelectedItem is not PresetOption option) return;
+        var preset = option.Preset;
         _state.Presets.Remove(preset); Persist(); ReloadPresets(); StatusText.Text = "Preset excluído; áudio da biblioteca preservado.";
     });
     private void Persist()
@@ -374,8 +377,13 @@ public partial class MainWindow : Window
     internal void VerifyUiForSmoke()
     {
         if (!_loaded) throw new InvalidOperationException("A biblioteca não foi carregada.");
-        if (ModelBox.Items.Count != 26 || IrBox.Items.Count != 26 || _state.Presets.Count(p=>p.Name.StartsWith("PACK ",StringComparison.Ordinal)) != 25)
+        if (ModelBox.Items.Count != 36 || IrBox.Items.Count != 36 || _state.Presets.Count(p=>p.Name.StartsWith("PACK ",StringComparison.Ordinal)) != 35)
             throw new InvalidOperationException("TonePack não apareceu completo nos menus e presets.");
+        if (ModelBox.DisplayMemberPath != "DisplayName" || IrBox.DisplayMemberPath != "DisplayName" || PresetBox.DisplayMemberPath != "DisplayName" ||
+            ModelBox.Items.Cast<LibraryItem>().Any(p => p.SuggestedUse == ToneUse.Unspecified) ||
+            IrBox.Items.Cast<LibraryItem>().Where(p => p.FileName.Length > 0).Any(p => !p.UsageLabel.StartsWith("Sug.: ",StringComparison.Ordinal)) ||
+            PresetBox.Items.Cast<PresetOption>().Any(p => p.SuggestedUse == ToneUse.Unspecified))
+            throw new InvalidOperationException("Etiquetas de uso ausentes nos menus.");
         var original = CurrentTone();
         if (CurrentAudio()?.SafetyBufferMs != 10) throw new InvalidOperationException("Reserva padrão inesperada.");
         SafetyBufferBox.SelectedIndex = 2; Persist();
@@ -419,12 +427,14 @@ public partial class MainWindow : Window
         PresetName.Text = "UI smoke test"; SavePreset(this, new RoutedEventArgs());
         ChorusEnabled.IsChecked = DelayEnabled.IsChecked = ReverbEnabled.IsChecked = false;
         GateEnabled.IsChecked = false; GateThreshold.Value = -70; GateRelease.Value = 100;
-        PresetBox.SelectedItem = PresetBox.Items.Cast<Preset>().Single(x => x.Name == "UI smoke test");
+        PresetBox.SelectedItem = PresetBox.Items.Cast<PresetOption>().Single(x => x.Name == "UI smoke test");
         LoadPreset(this, new RoutedEventArgs());
         if (CurrentTone() != selected || _store.Load().Presets.Single(x => x.Name == "UI smoke test").Tone != selected)
             throw new InvalidOperationException("O preset de efeitos não foi preservado pela interface.");
-        ApplyTone(original);
-        _state.Presets.RemoveAll(p => p.Name == "UI smoke test"); ReloadPresets(); Persist();
+        DeletePreset(this, new RoutedEventArgs());
+        if (_state.Presets.Any(p => p.Name == "UI smoke test") || _store.Load().Presets.Any(p => p.Name == "UI smoke test") || CurrentTone() != selected)
+            throw new InvalidOperationException("Etiqueta de preset impediu exclusão ou alterou o timbre.");
+        ApplyTone(original); Persist();
         VerifyPedalUiForSmoke();
         VerifyWahUiForSmoke();
         VerifyTunerUiForSmoke();
@@ -433,7 +443,7 @@ public partial class MainWindow : Window
         var packExample = _state.Presets.Single(p=>p.Tone.Model?.EndsWith("EXP Brasil Solid Drive.nam",StringComparison.Ordinal)==true);
         ApplyTone(packExample.Tone);
         if (!AmpKindText.Text.Contains("EXPERIMENTAL",StringComparison.Ordinal)) throw new InvalidOperationException("Experimento não identificado na interface.");
-        PresetBox.SelectedItem = packExample; PresetName.Text = packExample.Name;
+        PresetBox.SelectedItem = PresetBox.Items.Cast<PresetOption>().Single(p => p.Preset == packExample); PresetName.Text = packExample.Name;
         PitchEnabled.IsChecked = WahEnabled.IsChecked = FilterEnabled.IsChecked = true;
         UpdateBoardLayout();
         VerifyCompactLayout();

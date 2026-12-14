@@ -1,0 +1,79 @@
+  Factory verified: Fender Twin clean - Tim R
+  Factory verified: Vox AC15 Top Boost - Phillipe P
+  Factory verified: Marshall JCM2000 crunch - Tim R
+  Factory verified: 5150 high gain - Helga B
+  Factory verified: Jester Brutal 4x12 - Patch 1
+  Factory verified: Jester Brutal 4x12 - Patch 2
+  Factory verified: Jester Brutal 4x12 - Blend 6
+  Factory verified: Jester Emerald 4x12 - Patch 1
+  Factory verified: Marshall JCM900 crunch - Tim R
+  Factory verified: Marshall JVM OD2 red - Phillipe P
+  Factory verified: Marshall JVM clean - Phillipe P
+  Factory verified: Orange Rockerverb via Axe-Fx II - Tom C
+  Factory verified: ENGL Savage via Axe-Fx II - Tom C
+  Factory verified: ENGL e530 840 DS1 - Tom C
+  Factory verified: Mesa Mark IV origem LT - Roman A
+  Factory verified: Friedman Dirty Shirley clean - Sascha S
+  Factory verified: Friedman Dirty Shirley crunch - Sascha S
+  Factory verified: Laney GH100S mid gain - Phillipe P
+  Factory verified: Sovtek MIG50 - Mikhail K
+  Factory verified: Magnatone Super59 driven - Tim R
+  Factory verified: Ceriatone King Kong 60s - George B
+  Factory verified: Splawn Pro Mod gear3 - Tim R
+  Factory verified: Driftwood Nightmare low gain - Tudor N
+  Factory verified: Bugera 333 lead - Phillipe P
+  Factory verified: MATCHIR - Engl Retro Tube
+  Factory verified: MATCHIR - Engl Special Edition
+  Factory verified: MATCHIR - Mesa Boogie Mark V
+  Factory verified: MATCHIR - Marshall JMP 2203 Jose Arredondo mod
+  Factory verified: MATCHIR - EVH 5150 III
+  Factory verified: MATCHIR - Laney ironheart
+  Factory verified: Jester Emerald - lower dynamic
+  Factory verified: Jester Emerald - upper dynamic 2
+  Factory verified: Jester Emerald - upper e606
+  Factory verified: Jester Brutal - dark60 dynamic
+  Factory verified: Jester Brutal - dark60 e606
+  Factory verified: Jester Brutal - dark bright blend
+  Factory verified: Jester Brutal - 75W dynamic 3
+  Factory verified: EXP American Clean
+  Factory verified: EXP British Crunch
+  Factory verified: EXP Brasil Solid Drive
+  Factory verified: EXP Modern Tight
+  Factory verified: EXP Desert Fuzz
+  Factory verified: EXP 1x12 Open Bright
+  Factory verified: EXP 2x12 Alnico Warm
+  Factory verified: EXP 4x12 Vintage Mid
+  Factory verified: EXP 4x12 Modern Tight
+  Factory verified: EXP 4x12 Dark Doom
+  Factory verified: EXP 1x10 Small Bright
+  Factory verified: EXP 2x12 Stereo Wide
+  Factory verified: Fender Twin vibrato clean - Tim R
+  Factory verified: Marshall JCM2000 clean - Tim R
+  Factory verified: Bugera 333 clean - Phillipe P
+  Factory verified: 5152 clean-ish - Tim R
+  Factory verified: Friedman DSM low drive - Sascha S
+  Factory verified: Laney GH100S low crunch - Phillipe P
+  Factory verified: Peavey JSX crunch - Helga B
+  Factory verified: 6534+ high gain - Helga B
+  Factory verified: 5152 lead - Tim R
+  Factory verified: Peavey JSX Ultra - Helga B
+  Factory verified: Jester Brutal 4x12 - Patch 7
+  Factory verified: Jester Brutal 4x12 - Patch 5
+  Factory verified: Jester Brutal 4x12 - Patch 4
+  Factory verified: Jester Brutal 4x12 - Patch 10
+  Factory verified: Jester Brutal 4x12 - Patch 15
+  Factory verified: Jester Brutal 4x12 - Patch 12
+  Factory verified: Jester Brutal 4x12 - Patch 14
+  Factory verified: Jester Brutal 4x12 - Patch 9
+  Factory verified: Jester Emerald 4x12 - Patch 3
+  Factory verified: Jester Emerald 4x12 - Patch 6
+PASS Factory pack: hashes, native compatibility, stereo IRs and idempotent menus
+PASS Tone pack presets preserve personal state, collisions and deletion across restarts
+  Dynamics high/low: clean 14,48, fuzz 2,91
+PASS Tone pack experiments have explicit provenance, quiet silence and distinct dynamics
+PASS Tone pack synthetic IRs have the specified band limiting and cabinet variety
+PASS Catalog all assets have curated usage, correct IR wording and unchanged file references
+PASS Catalog unknown imports are not classified by filename and known content aliases inherit usage
+PASS Catalog Vol.1 upgrades install only new presets, respect personal collisions and preserve deletions
+PASS Catalog legacy manifests remain readable; invalid categories and multi-collection updates reject atomically
+RESULT: 8 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\2f810d357edd46da9c5a379811185484

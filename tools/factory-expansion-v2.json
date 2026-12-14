@@ -1,0 +1,795 @@
+{
+  "id": "guitardsp-tonepack-vol2-v0.11",
+  "assets": [
+    {
+      "kind": "model",
+      "file": "Models/Fender Twin vibrato clean - Tim R.nam",
+      "name": "Fender Twin vibrato clean - Tim R",
+      "author": "Tim R",
+      "license": "GPL-3.0",
+      "sourceUrl": "https://github.com/pelennor2170/NAM_models/blob/944ca6718581c60cc5365586d2f378d740e181f3/Tim%20R%20Fender%20TwinVerb%20Vibrato%20Bright.nam",
+      "downloadUrl": "https://raw.githubusercontent.com/pelennor2170/NAM_models/944ca6718581c60cc5365586d2f378d740e181f3/Tim%20R%20Fender%20TwinVerb%20Vibrato%20Bright.nam",
+      "sha256": "7dc174fec96300eeab21158bd66d40236074ad94fbd9a2449fa9b90c183c3c49",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": null,
+      "notes": "Canal Vibrato Bright do TwinVerb; ponto de partida clean. Captura comunitária, não oficial. Caixa não documentada; taxa de treino ausente quando não declarada. Testar a 48 kHz.",
+      "originType": "community",
+      "suggestedUse": "Clean",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain.",
+      "sourceGitBlob": "32c0223d314f09112254bf374de7477dc626e4cb"
+    },
+    {
+      "kind": "model",
+      "file": "Models/Marshall JCM2000 clean - Tim R.nam",
+      "name": "Marshall JCM2000 clean - Tim R",
+      "author": "Tim R",
+      "license": "GPL-3.0",
+      "sourceUrl": "https://github.com/pelennor2170/NAM_models/blob/944ca6718581c60cc5365586d2f378d740e181f3/Tim%20R%20JCM2000%20Clean.nam",
+      "downloadUrl": "https://raw.githubusercontent.com/pelennor2170/NAM_models/944ca6718581c60cc5365586d2f378d740e181f3/Tim%20R%20JCM2000%20Clean.nam",
+      "sha256": "2da65a5507a4ae10b4153fbef01486e2e581820a22ce52bae3b08785d52427a0",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": null,
+      "notes": "Canal clean, conforme nome original. Captura comunitária, não oficial. Caixa não documentada; taxa de treino ausente quando não declarada. Testar a 48 kHz.",
+      "originType": "community",
+      "suggestedUse": "Clean",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain.",
+      "sourceGitBlob": "38369a6f4bdbb46c697d19cfbbf4c1619b8de553"
+    },
+    {
+      "kind": "model",
+      "file": "Models/Bugera 333 clean - Phillipe P.nam",
+      "name": "Bugera 333 clean - Phillipe P",
+      "author": "Phillipe P",
+      "license": "GPL-3.0",
+      "sourceUrl": "https://github.com/pelennor2170/NAM_models/blob/944ca6718581c60cc5365586d2f378d740e181f3/Phillipe%20P%20Bug333-Clean-ESR0%2C002.nam",
+      "downloadUrl": "https://raw.githubusercontent.com/pelennor2170/NAM_models/944ca6718581c60cc5365586d2f378d740e181f3/Phillipe%20P%20Bug333-Clean-ESR0%2C002.nam",
+      "sha256": "664a35e04d820ef9b6d7cbe3bc95cef42441f280b810915328423290000bb411",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": null,
+      "notes": "Canal clean, variante sem CAB no nome. Captura comunitária, não oficial. Caixa não documentada; taxa de treino ausente quando não declarada. Testar a 48 kHz.",
+      "originType": "community",
+      "suggestedUse": "Clean",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain.",
+      "sourceGitBlob": "6350a38d3e0c99e08b71b5034b19572e8ae3ce7f"
+    },
+    {
+      "kind": "model",
+      "file": "Models/5152 clean-ish - Tim R.nam",
+      "name": "5152 clean-ish - Tim R",
+      "author": "Tim R",
+      "license": "GPL-3.0",
+      "sourceUrl": "https://github.com/pelennor2170/NAM_models/blob/944ca6718581c60cc5365586d2f378d740e181f3/Tim%20R%205152%20Clean%20ish.nam",
+      "downloadUrl": "https://raw.githubusercontent.com/pelennor2170/NAM_models/944ca6718581c60cc5365586d2f378d740e181f3/Tim%20R%205152%20Clean%20ish.nam",
+      "sha256": "db8953b105b8ef28b4515e4c6d19de9db9d97b7ca6da4f5a054570bec81e9d7a",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": null,
+      "notes": "Clean-ish conforme origem: pode apresentar breakup, não se promete clean absoluto. Captura comunitária, não oficial. Caixa não documentada; taxa de treino ausente quando não declarada. Testar a 48 kHz.",
+      "originType": "community",
+      "suggestedUse": "Clean, Overdrive",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain.",
+      "sourceGitBlob": "9f49b5c49ce9db648f726ab148426a7a6501aecc"
+    },
+    {
+      "kind": "model",
+      "file": "Models/Friedman DSM low drive - Sascha S.nam",
+      "name": "Friedman DSM low drive - Sascha S",
+      "author": "Sascha S",
+      "license": "GPL-3.0",
+      "sourceUrl": "https://github.com/pelennor2170/NAM_models/blob/944ca6718581c60cc5365586d2f378d740e181f3/Sascha%20S%20DirtyShirleyMini_lowDrive_G6_GainStrucLow.nam",
+      "downloadUrl": "https://raw.githubusercontent.com/pelennor2170/NAM_models/944ca6718581c60cc5365586d2f378d740e181f3/Sascha%20S%20DirtyShirleyMini_lowDrive_G6_GainStrucLow.nam",
+      "sha256": "38a89484019a32d9c6dfe6866d321d7b61bb49a84adb00d20ccda9c1c5d41684",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": null,
+      "notes": "Low drive G6, estrutura de ganho baixa conforme origem. Captura comunitária, não oficial. Caixa não documentada; taxa de treino ausente quando não declarada. Testar a 48 kHz.",
+      "originType": "community",
+      "suggestedUse": "Overdrive",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain.",
+      "sourceGitBlob": "3e326dae4741614dec8e339e1fe4b0fc8d7b25b5"
+    },
+    {
+      "kind": "model",
+      "file": "Models/Laney GH100S low crunch - Phillipe P.nam",
+      "name": "Laney GH100S low crunch - Phillipe P",
+      "author": "Phillipe P",
+      "license": "GPL-3.0",
+      "sourceUrl": "https://github.com/pelennor2170/NAM_models/blob/944ca6718581c60cc5365586d2f378d740e181f3/Phillipe%20P%20LaneyGH100S-Lo-CrunchGain-ESR0%2C024.nam",
+      "downloadUrl": "https://raw.githubusercontent.com/pelennor2170/NAM_models/944ca6718581c60cc5365586d2f378d740e181f3/Phillipe%20P%20LaneyGH100S-Lo-CrunchGain-ESR0%2C024.nam",
+      "sha256": "c7fdadeeea3ee6bd785c2ca8b0373532940122188c5e0db4b8a7c569223bc21e",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": null,
+      "notes": "Canal Lo CrunchGain conforme nome original. Captura comunitária, não oficial. Caixa não documentada; taxa de treino ausente quando não declarada. Testar a 48 kHz.",
+      "originType": "community",
+      "suggestedUse": "Overdrive",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain.",
+      "sourceGitBlob": "b5019f74ce23549da0fb1a8794e1ebd39b9d4310"
+    },
+    {
+      "kind": "model",
+      "file": "Models/Peavey JSX crunch - Helga B.nam",
+      "name": "Peavey JSX crunch - Helga B",
+      "author": "Helga B",
+      "license": "GPL-3.0",
+      "sourceUrl": "https://github.com/pelennor2170/NAM_models/blob/944ca6718581c60cc5365586d2f378d740e181f3/Helga%20B%20JSX-Crunch-NoBoost-0%2C004.nam",
+      "downloadUrl": "https://raw.githubusercontent.com/pelennor2170/NAM_models/944ca6718581c60cc5365586d2f378d740e181f3/Helga%20B%20JSX-Crunch-NoBoost-0%2C004.nam",
+      "sha256": "7ad9b78c2396dd0d820341491eae96629332cd1ad5a20f16821de1e56c7aec0a",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": null,
+      "notes": "Canal crunch sem boost, conforme origem. Captura comunitária, não oficial. Caixa não documentada; taxa de treino ausente quando não declarada. Testar a 48 kHz.",
+      "originType": "community",
+      "suggestedUse": "Overdrive",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain.",
+      "sourceGitBlob": "b69b18dee379aab570879fe61ddc660a8d5a999f"
+    },
+    {
+      "kind": "model",
+      "file": "Models/6534+ high gain - Helga B.nam",
+      "name": "6534+ high gain - Helga B",
+      "author": "Helga B",
+      "license": "GPL-3.0",
+      "sourceUrl": "https://github.com/pelennor2170/NAM_models/blob/944ca6718581c60cc5365586d2f378d740e181f3/Helga%20B%206534%2B%20No%20Boost.nam",
+      "downloadUrl": "https://raw.githubusercontent.com/pelennor2170/NAM_models/944ca6718581c60cc5365586d2f378d740e181f3/Helga%20B%206534%2B%20No%20Boost.nam",
+      "sha256": "68d9f5579130120c3a48ced9f2e7f31923a5ed411e2fb5024d6c77c8e517c865",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": null,
+      "notes": "6534+ sem boost; sugestão editorial de uso high gain. Captura comunitária, não oficial. Caixa não documentada; taxa de treino ausente quando não declarada. Testar a 48 kHz.",
+      "originType": "community",
+      "suggestedUse": "Distortion",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain.",
+      "sourceGitBlob": "912254b8e7517143b9f287b7e68805f43e45a284"
+    },
+    {
+      "kind": "model",
+      "file": "Models/5152 lead - Tim R.nam",
+      "name": "5152 lead - Tim R",
+      "author": "Tim R",
+      "license": "GPL-3.0",
+      "sourceUrl": "https://github.com/pelennor2170/NAM_models/blob/944ca6718581c60cc5365586d2f378d740e181f3/Tim%20R%205152%20Lead%20No%20Boost.nam",
+      "downloadUrl": "https://raw.githubusercontent.com/pelennor2170/NAM_models/944ca6718581c60cc5365586d2f378d740e181f3/Tim%20R%205152%20Lead%20No%20Boost.nam",
+      "sha256": "719addfe8f318c285f6f30c00203ec46e7d9716c7bbe387c1e775f7f9a00553d",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": null,
+      "notes": "Canal lead sem boost, conforme origem. Captura comunitária, não oficial. Caixa não documentada; taxa de treino ausente quando não declarada. Testar a 48 kHz.",
+      "originType": "community",
+      "suggestedUse": "Distortion",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain.",
+      "sourceGitBlob": "2fb1d64cbbad546545be8a1fad66b2b05628888c"
+    },
+    {
+      "kind": "model",
+      "file": "Models/Peavey JSX Ultra - Helga B.nam",
+      "name": "Peavey JSX Ultra - Helga B",
+      "author": "Helga B",
+      "license": "GPL-3.0",
+      "sourceUrl": "https://github.com/pelennor2170/NAM_models/blob/944ca6718581c60cc5365586d2f378d740e181f3/Helga%20B%20JSX%20Ultra%20-%20No%20Boost.nam",
+      "downloadUrl": "https://raw.githubusercontent.com/pelennor2170/NAM_models/944ca6718581c60cc5365586d2f378d740e181f3/Helga%20B%20JSX%20Ultra%20-%20No%20Boost.nam",
+      "sha256": "ef7c17d9fe6c5fdc40f7dc577355b7fe62d9f50303ee8236db41fd273ce3958c",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": null,
+      "notes": "Canal Ultra sem boost, conforme origem. Captura comunitária, não oficial. Caixa não documentada; taxa de treino ausente quando não declarada. Testar a 48 kHz.",
+      "originType": "community",
+      "suggestedUse": "Distortion",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain.",
+      "sourceGitBlob": "da9a0dff0178f6809870768c57f749fbca8307f8"
+    },
+    {
+      "kind": "ir",
+      "file": "IRs/Jester Brutal 4x12 - Patch 7.wav",
+      "name": "Jester Brutal 4x12 - Patch 7",
+      "author": "Jester Dyne Productions (Bastian Karschewski)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://www.jester-dyne-productions.com/brutal-ir-pack/",
+      "downloadUrl": "https://raw.githubusercontent.com/SeanSnaider/BellyDSP/6100f85509d9cb4f4e352b0f6551c9857bd09c85/content/irs/Modern%204x12/Modern%204x12%2C%20blend%2C%2075%20W%20%2B%20bright%2060%20W%2C%202.wav",
+      "sha256": "f8d060b11b665d9879369de31405bce2cdd9231e274f7ce8e4138f85501a5494",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": 48000,
+      "notes": "Vocal mic + dynamic, room. Original: handbook patch 7 (48 kHz folder). Renamed. Cut from 1.276 s to 1.000 s with a 50 ms half-cosine fade-out (the app plays at most 1 s of an IR). Handbook p. 3: \"LICENSED 2022 UNDER: [CC0 Public Domain badge] CC0 (aka CC Zero) is a public dedication tool, which allows creators to give up their copyright and put their works into the worldwide public domain. CC0 allows reusers to distribute, remix, adapt, and build upon the material in any medium or format, with no conditions.\"",
+      "originType": "cabinet-ir",
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos.",
+      "sourceGitBlob": "63510a4b70e3b4a26f348f067ac2107db30cb554"
+    },
+    {
+      "kind": "ir",
+      "file": "IRs/Jester Brutal 4x12 - Patch 5.wav",
+      "name": "Jester Brutal 4x12 - Patch 5",
+      "author": "Jester Dyne Productions (Bastian Karschewski)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://www.jester-dyne-productions.com/brutal-ir-pack/",
+      "downloadUrl": "https://raw.githubusercontent.com/SeanSnaider/BellyDSP/6100f85509d9cb4f4e352b0f6551c9857bd09c85/content/irs/Modern%204x12/Modern%204x12%2C%20blend%2C%20dark%20%2B%20bright%2060%20W%2C%201.wav",
+      "sha256": "ca99a95b91972111d807c5b7cf74fc383608323210099467b15bdfb7a3eac371",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": 48000,
+      "notes": "Supercardioid + vocal mic, room. Original: handbook patch 5 (48 kHz folder). Renamed. Cut from 1.276 s to 1.000 s with a 50 ms half-cosine fade-out (the app plays at most 1 s of an IR). Handbook p. 3: \"LICENSED 2022 UNDER: [CC0 Public Domain badge] CC0 (aka CC Zero) is a public dedication tool, which allows creators to give up their copyright and put their works into the worldwide public domain. CC0 allows reusers to distribute, remix, adapt, and build upon the material in any medium or format, with no conditions.\"",
+      "originType": "cabinet-ir",
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos.",
+      "sourceGitBlob": "08e08894ff661e021adddacb5b583d105592c3a1"
+    },
+    {
+      "kind": "ir",
+      "file": "IRs/Jester Brutal 4x12 - Patch 4.wav",
+      "name": "Jester Brutal 4x12 - Patch 4",
+      "author": "Jester Dyne Productions (Bastian Karschewski)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://www.jester-dyne-productions.com/brutal-ir-pack/",
+      "downloadUrl": "https://raw.githubusercontent.com/SeanSnaider/BellyDSP/6100f85509d9cb4f4e352b0f6551c9857bd09c85/content/irs/Modern%204x12/Modern%204x12%2C%20blend%2C%20dark%2060%20W%20%2B%2075%20W.wav",
+      "sha256": "06b8fef69b34a8056b90fcc57677dc7224292d4256da4e99c574dc491b46dd1c",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": 48000,
+      "notes": "Supercardioid + dynamic, room. Original: handbook patch 4 (48 kHz folder). Renamed. Cut from 1.276 s to 1.000 s with a 50 ms half-cosine fade-out (the app plays at most 1 s of an IR). Handbook p. 3: \"LICENSED 2022 UNDER: [CC0 Public Domain badge] CC0 (aka CC Zero) is a public dedication tool, which allows creators to give up their copyright and put their works into the worldwide public domain. CC0 allows reusers to distribute, remix, adapt, and build upon the material in any medium or format, with no conditions.\"",
+      "originType": "cabinet-ir",
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos.",
+      "sourceGitBlob": "ffb3e0a0ceb61f0c467c59ce2d831f27b26d0397"
+    },
+    {
+      "kind": "ir",
+      "file": "IRs/Jester Brutal 4x12 - Patch 10.wav",
+      "name": "Jester Brutal 4x12 - Patch 10",
+      "author": "Jester Dyne Productions (Bastian Karschewski)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://www.jester-dyne-productions.com/brutal-ir-pack/",
+      "downloadUrl": "https://raw.githubusercontent.com/SeanSnaider/BellyDSP/6100f85509d9cb4f4e352b0f6551c9857bd09c85/content/irs/Modern%204x12/Modern%204x12%2C%20dynamic%2C%2075%20W%2C%20var.%202.wav",
+      "sha256": "f96193f884c204959755d2e551288a3eb532b3b4267bbaebbd891c91436b24d0",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": 48000,
+      "notes": "One mic, room ambience. Original: handbook patch 10 (48 kHz folder). Renamed. Cut from 1.276 s to 1.000 s with a 50 ms half-cosine fade-out (the app plays at most 1 s of an IR). Handbook p. 3: \"LICENSED 2022 UNDER: [CC0 Public Domain badge] CC0 (aka CC Zero) is a public dedication tool, which allows creators to give up their copyright and put their works into the worldwide public domain. CC0 allows reusers to distribute, remix, adapt, and build upon the material in any medium or format, with no conditions.\"",
+      "originType": "cabinet-ir",
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos.",
+      "sourceGitBlob": "df42ab49d833e28863d9f0239243c9b5781a12d0"
+    },
+    {
+      "kind": "ir",
+      "file": "IRs/Jester Brutal 4x12 - Patch 15.wav",
+      "name": "Jester Brutal 4x12 - Patch 15",
+      "author": "Jester Dyne Productions (Bastian Karschewski)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://www.jester-dyne-productions.com/brutal-ir-pack/",
+      "downloadUrl": "https://raw.githubusercontent.com/SeanSnaider/BellyDSP/6100f85509d9cb4f4e352b0f6551c9857bd09c85/content/irs/Modern%204x12/Modern%204x12%2C%20dynamic%2C%2075%20W%2C%20var.%204.wav",
+      "sha256": "507d84174f8477f45c29489c606b8a56535b923d14386a22ae5a19e5b0417971",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": 48000,
+      "notes": "One mic, room ambience. Original: handbook patch 15 (48 kHz folder). Renamed. Cut from 1.276 s to 1.000 s with a 50 ms half-cosine fade-out (the app plays at most 1 s of an IR). Handbook p. 3: \"LICENSED 2022 UNDER: [CC0 Public Domain badge] CC0 (aka CC Zero) is a public dedication tool, which allows creators to give up their copyright and put their works into the worldwide public domain. CC0 allows reusers to distribute, remix, adapt, and build upon the material in any medium or format, with no conditions.\"",
+      "originType": "cabinet-ir",
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos.",
+      "sourceGitBlob": "e68ffeddc8b1c55dee448bac8b46c75ddc63a049"
+    },
+    {
+      "kind": "ir",
+      "file": "IRs/Jester Brutal 4x12 - Patch 12.wav",
+      "name": "Jester Brutal 4x12 - Patch 12",
+      "author": "Jester Dyne Productions (Bastian Karschewski)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://www.jester-dyne-productions.com/brutal-ir-pack/",
+      "downloadUrl": "https://raw.githubusercontent.com/SeanSnaider/BellyDSP/6100f85509d9cb4f4e352b0f6551c9857bd09c85/content/irs/Modern%204x12/Modern%204x12%2C%20dynamic%2C%20bright%2060%20W%2C%20var.%202.wav",
+      "sha256": "f5e4d708d880bef6df7a1bda75bc0d1bb379186a3e5e21016a4233c43dce91ad",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": 48000,
+      "notes": "One mic, room ambience. Original: handbook patch 12 (48 kHz folder). Renamed. Cut from 1.196 s to 1.000 s with a 50 ms half-cosine fade-out (the app plays at most 1 s of an IR). Handbook p. 3: \"LICENSED 2022 UNDER: [CC0 Public Domain badge] CC0 (aka CC Zero) is a public dedication tool, which allows creators to give up their copyright and put their works into the worldwide public domain. CC0 allows reusers to distribute, remix, adapt, and build upon the material in any medium or format, with no conditions.\"",
+      "originType": "cabinet-ir",
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos.",
+      "sourceGitBlob": "34638fbb05ca8e253d26c466c3a0b27308ddf770"
+    },
+    {
+      "kind": "ir",
+      "file": "IRs/Jester Brutal 4x12 - Patch 14.wav",
+      "name": "Jester Brutal 4x12 - Patch 14",
+      "author": "Jester Dyne Productions (Bastian Karschewski)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://www.jester-dyne-productions.com/brutal-ir-pack/",
+      "downloadUrl": "https://raw.githubusercontent.com/SeanSnaider/BellyDSP/6100f85509d9cb4f4e352b0f6551c9857bd09c85/content/irs/Modern%204x12/Modern%204x12%2C%20dynamic%2C%20bright%2060%20W%2C%20var.%203.wav",
+      "sha256": "edba86419f1b7480335854eaa3fb22c63b576157eaa063c642f824e0c9ad5372",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": 48000,
+      "notes": "One mic, room ambience. Original: handbook patch 14 (48 kHz folder). Renamed. Cut from 1.196 s to 1.000 s with a 50 ms half-cosine fade-out (the app plays at most 1 s of an IR). Handbook p. 3: \"LICENSED 2022 UNDER: [CC0 Public Domain badge] CC0 (aka CC Zero) is a public dedication tool, which allows creators to give up their copyright and put their works into the worldwide public domain. CC0 allows reusers to distribute, remix, adapt, and build upon the material in any medium or format, with no conditions.\"",
+      "originType": "cabinet-ir",
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos.",
+      "sourceGitBlob": "0dc613e70a82fed947e9e0b840b6c15305e2ac93"
+    },
+    {
+      "kind": "ir",
+      "file": "IRs/Jester Brutal 4x12 - Patch 9.wav",
+      "name": "Jester Brutal 4x12 - Patch 9",
+      "author": "Jester Dyne Productions (Bastian Karschewski)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://www.jester-dyne-productions.com/brutal-ir-pack/",
+      "downloadUrl": "https://raw.githubusercontent.com/SeanSnaider/BellyDSP/6100f85509d9cb4f4e352b0f6551c9857bd09c85/content/irs/Modern%204x12/Modern%204x12%2C%20vocal%20mic%2C%20bright%2060%20W.wav",
+      "sha256": "e423dc627a689e4e5bd2b9183696492c51c72581ddeee23e0fb14b938cddfed1",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": 48000,
+      "notes": "One mic, room ambience. Original: handbook patch 9 (48 kHz folder). Renamed. Cut from 1.196 s to 1.000 s with a 50 ms half-cosine fade-out (the app plays at most 1 s of an IR). Handbook p. 3: \"LICENSED 2022 UNDER: [CC0 Public Domain badge] CC0 (aka CC Zero) is a public dedication tool, which allows creators to give up their copyright and put their works into the worldwide public domain. CC0 allows reusers to distribute, remix, adapt, and build upon the material in any medium or format, with no conditions.\"",
+      "originType": "cabinet-ir",
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos.",
+      "sourceGitBlob": "a20f00086dfaf7dee8d670259a8e35cd4b679f75"
+    },
+    {
+      "kind": "ir",
+      "file": "IRs/Jester Emerald 4x12 - Patch 3.wav",
+      "name": "Jester Emerald 4x12 - Patch 3",
+      "author": "Jester Dyne Productions (Bastian Karschewski)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://www.jester-dyne-productions.com/emerald-ir-pack/",
+      "downloadUrl": "https://raw.githubusercontent.com/SeanSnaider/BellyDSP/6100f85509d9cb4f4e352b0f6551c9857bd09c85/content/irs/Vintage%204x12/Vintage%204x12%2C%20dynamic%2C%20upper%2C%20var.%203.wav",
+      "sha256": "26724625ecfd357991daa5deec96a965a8f75678757315f0f63b2e329a40971e",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": 48000,
+      "notes": "25 W speakers, dry room. Original: handbook patch 3 (48 kHz folder). Renamed. Handbook p. 3: \"LICENSED 2022 UNDER: [CC0 Public Domain badge] CC0 (aka CC Zero) is a public dedication tool, which allows creators to give up their copyright and put their works into the worldwide public domain. CC0 allows reusers to distribute, remix, adapt, and build upon the material in any medium or format, with no conditions.\"",
+      "originType": "cabinet-ir",
+      "suggestedUse": "Clean, Overdrive",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos.",
+      "sourceGitBlob": "3537fec4c305542585ec8cf362767655805a93e5"
+    },
+    {
+      "kind": "ir",
+      "file": "IRs/Jester Emerald 4x12 - Patch 6.wav",
+      "name": "Jester Emerald 4x12 - Patch 6",
+      "author": "Jester Dyne Productions (Bastian Karschewski)",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://www.jester-dyne-productions.com/emerald-ir-pack/",
+      "downloadUrl": "https://raw.githubusercontent.com/SeanSnaider/BellyDSP/6100f85509d9cb4f4e352b0f6551c9857bd09c85/content/irs/Vintage%204x12/Vintage%204x12%2C%20supercardioid%2C%20lower.wav",
+      "sha256": "b21acae52a66b04ded8592672345d184120d0d669e12fc8f89559803e6b391b7",
+      "testedSampleRate": 48000,
+      "trainingSampleRate": 48000,
+      "notes": "25 W speakers, dry room. Original: handbook patch 6 (48 kHz folder). Renamed. Handbook p. 3: \"LICENSED 2022 UNDER: [CC0 Public Domain badge] CC0 (aka CC Zero) is a public dedication tool, which allows creators to give up their copyright and put their works into the worldwide public domain. CC0 allows reusers to distribute, remix, adapt, and build upon the material in any medium or format, with no conditions.\"",
+      "originType": "cabinet-ir",
+      "suggestedUse": "Clean, Overdrive",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos.",
+      "sourceGitBlob": "b9ff3494f3bfdd42cd0ad878c97552d3206ab530"
+    }
+  ],
+  "categories": {
+    "Models/Fender Twin clean - Tim R.nam": {
+      "suggestedUse": "Clean",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/Vox AC15 Top Boost - Phillipe P.nam": {
+      "suggestedUse": "Clean, Overdrive",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/Marshall JCM2000 crunch - Tim R.nam": {
+      "suggestedUse": "Overdrive",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/5150 high gain - Helga B.nam": {
+      "suggestedUse": "Distortion",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "IRs/Jester Brutal 4x12 - Patch 1.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/Jester Brutal 4x12 - Patch 2.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/Jester Brutal 4x12 - Blend 6.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/Jester Emerald 4x12 - Patch 1.wav": {
+      "suggestedUse": "Clean, Overdrive",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "Models/Marshall JCM900 crunch - Tim R.nam": {
+      "suggestedUse": "Overdrive",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/Marshall JVM OD2 red - Phillipe P.nam": {
+      "suggestedUse": "Distortion",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/Marshall JVM clean - Phillipe P.nam": {
+      "suggestedUse": "Clean",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/Orange Rockerverb via Axe-Fx II - Tom C.nam": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/ENGL Savage via Axe-Fx II - Tom C.nam": {
+      "suggestedUse": "Distortion",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/ENGL e530 840 DS1 - Tom C.nam": {
+      "suggestedUse": "Distortion",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/Mesa Mark IV origem LT - Roman A.nam": {
+      "suggestedUse": "Distortion",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/Friedman Dirty Shirley clean - Sascha S.nam": {
+      "suggestedUse": "Clean",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/Friedman Dirty Shirley crunch - Sascha S.nam": {
+      "suggestedUse": "Overdrive",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/Laney GH100S mid gain - Phillipe P.nam": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/Sovtek MIG50 - Mikhail K.nam": {
+      "suggestedUse": "Clean, Overdrive, Distortion",
+      "usageNotes": "Ajustes de captura não documentados: indicação versátil para comparação, sem atestar um nível fixo de saturação."
+    },
+    "Models/Magnatone Super59 driven - Tim R.nam": {
+      "suggestedUse": "Overdrive",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/Ceriatone King Kong 60s - George B.nam": {
+      "suggestedUse": "Overdrive",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/Splawn Pro Mod gear3 - Tim R.nam": {
+      "suggestedUse": "Distortion",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/Driftwood Nightmare low gain - Tudor N.nam": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/Bugera 333 lead - Phillipe P.nam": {
+      "suggestedUse": "Distortion",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "IRs/MATCHIR - Engl Retro Tube.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/MATCHIR - Engl Special Edition.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/MATCHIR - Mesa Boogie Mark V.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/MATCHIR - Marshall JMP 2203 Jose Arredondo mod.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/MATCHIR - EVH 5150 III.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/MATCHIR - Laney ironheart.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/Jester Emerald - lower dynamic.wav": {
+      "suggestedUse": "Clean, Overdrive",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/Jester Emerald - upper dynamic 2.wav": {
+      "suggestedUse": "Clean, Overdrive",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/Jester Emerald - upper e606.wav": {
+      "suggestedUse": "Clean, Overdrive",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/Jester Brutal - dark60 dynamic.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/Jester Brutal - dark60 e606.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/Jester Brutal - dark bright blend.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/Jester Brutal - 75W dynamic 3.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "Models/EXP American Clean.nam": {
+      "suggestedUse": "Clean",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/EXP British Crunch.nam": {
+      "suggestedUse": "Overdrive",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/EXP Brasil Solid Drive.nam": {
+      "suggestedUse": "Overdrive",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/EXP Modern Tight.nam": {
+      "suggestedUse": "Distortion",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "Models/EXP Desert Fuzz.nam": {
+      "suggestedUse": "Fuzz",
+      "usageNotes": "Indicação editorial pelo nome/ajustes da captura e pelo uso proposto no pack, não por audição comparativa com hardware. O resultado depende da guitarra e do Gain."
+    },
+    "IRs/EXP 1x12 Open Bright.wav": {
+      "suggestedUse": "Clean, Overdrive",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/EXP 2x12 Alnico Warm.wav": {
+      "suggestedUse": "Clean, Overdrive",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/EXP 4x12 Vintage Mid.wav": {
+      "suggestedUse": "Overdrive",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/EXP 4x12 Modern Tight.wav": {
+      "suggestedUse": "Distortion",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/EXP 4x12 Dark Doom.wav": {
+      "suggestedUse": "Distortion, Fuzz",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/EXP 1x10 Small Bright.wav": {
+      "suggestedUse": "Clean, Overdrive",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "IRs/EXP 2x12 Stereo Wide.wav": {
+      "suggestedUse": "Clean, Overdrive",
+      "usageNotes": "Sugestão editorial de combinação. IR é filtro linear e não cria clean ou distorção por si só; experimente também outros estilos."
+    },
+    "Models/Fender Twin vibrato clean - Tim R.nam": {
+      "suggestedUse": "Clean",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain."
+    },
+    "Models/Marshall JCM2000 clean - Tim R.nam": {
+      "suggestedUse": "Clean",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain."
+    },
+    "Models/Bugera 333 clean - Phillipe P.nam": {
+      "suggestedUse": "Clean",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain."
+    },
+    "Models/5152 clean-ish - Tim R.nam": {
+      "suggestedUse": "Clean, Overdrive",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain."
+    },
+    "Models/Friedman DSM low drive - Sascha S.nam": {
+      "suggestedUse": "Overdrive",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain."
+    },
+    "Models/Laney GH100S low crunch - Phillipe P.nam": {
+      "suggestedUse": "Overdrive",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain."
+    },
+    "Models/Peavey JSX crunch - Helga B.nam": {
+      "suggestedUse": "Overdrive",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain."
+    },
+    "Models/6534+ high gain - Helga B.nam": {
+      "suggestedUse": "Distortion",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain."
+    },
+    "Models/5152 lead - Tim R.nam": {
+      "suggestedUse": "Distortion",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain."
+    },
+    "Models/Peavey JSX Ultra - Helga B.nam": {
+      "suggestedUse": "Distortion",
+      "usageNotes": "Indicação de uso pelo nome/ajustes informados na fonte; não substitui audição nem determina o resultado com qualquer guitarra/Gain."
+    },
+    "IRs/Jester Brutal 4x12 - Patch 7.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos."
+    },
+    "IRs/Jester Brutal 4x12 - Patch 5.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos."
+    },
+    "IRs/Jester Brutal 4x12 - Patch 4.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos."
+    },
+    "IRs/Jester Brutal 4x12 - Patch 10.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos."
+    },
+    "IRs/Jester Brutal 4x12 - Patch 15.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos."
+    },
+    "IRs/Jester Brutal 4x12 - Patch 12.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos."
+    },
+    "IRs/Jester Brutal 4x12 - Patch 14.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos."
+    },
+    "IRs/Jester Brutal 4x12 - Patch 9.wav": {
+      "suggestedUse": "Overdrive, Distortion",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos."
+    },
+    "IRs/Jester Emerald 4x12 - Patch 3.wav": {
+      "suggestedUse": "Clean, Overdrive",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos."
+    },
+    "IRs/Jester Emerald 4x12 - Patch 6.wav": {
+      "suggestedUse": "Clean, Overdrive",
+      "usageNotes": "Sugestão de combinação do GuitarDSP. IR é filtro linear: não cria clean, overdrive ou distorção por si só. Use também com outros estilos."
+    }
+  },
+  "presets": [
+    {
+      "Name": "PACK 26 | Fender Twin vibrato clean - Tim R",
+      "Tone": {
+        "Model": "7dc174fec96300eeab21158bd66d40236074ad94fbd9a2449fa9b90c183c3c49-Fender Twin vibrato clean - Tim R.nam",
+        "Ir": "69304c38a62345407d16448e84c84dcc07c019eb486e8b976e4baca605cbbfa0-EXP 2x12 Alnico Warm.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 27 | Marshall JCM2000 clean - Tim R",
+      "Tone": {
+        "Model": "2da65a5507a4ae10b4153fbef01486e2e581820a22ce52bae3b08785d52427a0-Marshall JCM2000 clean - Tim R.nam",
+        "Ir": "c1d0a337732ae6407b30055305e3ae579a9231b0a515b27795fb206946ef19fb-Jester Emerald 4x12 - Patch 1.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 28 | Bugera 333 clean - Phillipe P",
+      "Tone": {
+        "Model": "664a35e04d820ef9b6d7cbe3bc95cef42441f280b810915328423290000bb411-Bugera 333 clean - Phillipe P.nam",
+        "Ir": "b21acae52a66b04ded8592672345d184120d0d669e12fc8f89559803e6b391b7-Jester Emerald 4x12 - Patch 6.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 29 | 5152 clean-ish - Tim R",
+      "Tone": {
+        "Model": "db8953b105b8ef28b4515e4c6d19de9db9d97b7ca6da4f5a054570bec81e9d7a-5152 clean-ish - Tim R.nam",
+        "Ir": "bfcc5c43865558108af4e13874ed267054bafd25983b55e324b76eafb04acf2b-EXP 1x12 Open Bright.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 30 | Friedman DSM low drive - Sascha S",
+      "Tone": {
+        "Model": "38a89484019a32d9c6dfe6866d321d7b61bb49a84adb00d20ccda9c1c5d41684-Friedman DSM low drive - Sascha S.nam",
+        "Ir": "26724625ecfd357991daa5deec96a965a8f75678757315f0f63b2e329a40971e-Jester Emerald 4x12 - Patch 3.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 31 | Laney GH100S low crunch - Phillipe P",
+      "Tone": {
+        "Model": "c7fdadeeea3ee6bd785c2ca8b0373532940122188c5e0db4b8a7c569223bc21e-Laney GH100S low crunch - Phillipe P.nam",
+        "Ir": "f667e1471afb2a77326981e9671a908b1729f6b0f970252766ff30c06fa97a0e-EXP 4x12 Vintage Mid.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 32 | Peavey JSX crunch - Helga B",
+      "Tone": {
+        "Model": "7ad9b78c2396dd0d820341491eae96629332cd1ad5a20f16821de1e56c7aec0a-Peavey JSX crunch - Helga B.nam",
+        "Ir": "06b8fef69b34a8056b90fcc57677dc7224292d4256da4e99c574dc491b46dd1c-Jester Brutal 4x12 - Patch 4.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 33 | 6534+ high gain - Helga B",
+      "Tone": {
+        "Model": "68d9f5579130120c3a48ced9f2e7f31923a5ed411e2fb5024d6c77c8e517c865-6534+ high gain - Helga B.nam",
+        "Ir": "507d84174f8477f45c29489c606b8a56535b923d14386a22ae5a19e5b0417971-Jester Brutal 4x12 - Patch 15.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 34 | 5152 lead - Tim R",
+      "Tone": {
+        "Model": "719addfe8f318c285f6f30c00203ec46e7d9716c7bbe387c1e775f7f9a00553d-5152 lead - Tim R.nam",
+        "Ir": "a81271eab39d32dd44aa4bb888d1f2eae07891012dd6002b8eedac65ed74a17b-Jester Brutal 4x12 - Blend 6.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    },
+    {
+      "Name": "PACK 35 | Peavey JSX Ultra - Helga B",
+      "Tone": {
+        "Model": "ef7c17d9fe6c5fdc40f7dc577355b7fe62d9f50303ee8236db41fd273ce3958c-Peavey JSX Ultra - Helga B.nam",
+        "Ir": "f5e4d708d880bef6df7a1bda75bc0d1bb379186a3e5e21016a4233c43dce91ad-Jester Brutal 4x12 - Patch 12.wav",
+        "GainDb": 0,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -55,
+          "ReleaseMs": 200
+        }
+      }
+    }
+  ]
+}

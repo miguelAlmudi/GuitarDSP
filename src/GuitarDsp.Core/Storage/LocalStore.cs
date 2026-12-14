@@ -7,8 +7,14 @@ using GuitarDsp.Core.Tuning;
 
 namespace GuitarDsp.Core.Storage;
 
-public sealed record LibraryItem(string FileName, string Name, string? Details = null)
+public sealed record LibraryItem(string FileName, string Name, string? Details = null,
+    ToneUse SuggestedUse = ToneUse.Unspecified, bool IsCabinet = false)
 {
+    public string UsageLabel => IsCabinet && FileName.Length == 0 ? "" : (IsCabinet ? "Sug.: " : "") + ToneUseGuide.Label(SuggestedUse);
+    public string DisplayName => UsageLabel.Length == 0 ? Name : $"[{UsageLabel}] {Name}";
+    public string MenuDetails => $"{Name}\n{UsageLabel}\n{Details}" + (IsCabinet
+        ? "\nSugestão de combinação. O IR não cria clean ou distorção por si só."
+        : "\nIndicação de uso; o resultado depende do sinal de entrada e do Gain.");
     public override string ToString() => Name;
 }
 public sealed record Tone(string? Model = null, string? Ir = null, float GainDb = 0, float MasterDb = -18,
@@ -37,6 +43,7 @@ public sealed class LocalStore
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
     private readonly Dictionary<string, string> _factoryDetails = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, ToneUse> _factoryUses = new(StringComparer.OrdinalIgnoreCase);
     public string Root { get; }
     public string? LoadWarning { get; private set; }
     public LocalStore(string? root = null)
@@ -58,9 +65,26 @@ public sealed class LocalStore
         return path;
     }
     public IReadOnlyList<LibraryItem> List(bool cab) => Directory.EnumerateFiles(Folder(cab), cab ? "*.wav" : "*.nam")
-        .Select(p => new LibraryItem(Path.GetFileName(p), DisplayName(Path.GetFileNameWithoutExtension(p)), _factoryDetails.GetValueOrDefault(Path.GetFileName(p))))
+        .Select(p => new LibraryItem(Path.GetFileName(p), DisplayName(Path.GetFileNameWithoutExtension(p)),
+            _factoryDetails.GetValueOrDefault(Path.GetFileName(p)), LibraryUse(Path.GetFileName(p)), cab))
         .OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
     private static string DisplayName(string name) => name.Length > 65 && name[64] == '-' ? name[65..] : name;
+
+    private ToneUse LibraryUse(string fileName)
+    {
+        if (fileName == "GuitarDSP-Cab-Demo.wav") return ToneUseGuide.Versatile;
+        if (_factoryUses.TryGetValue(fileName, out var use)) return use;
+        if (fileName.Length <= 65 || fileName[64] != '-' || Path.GetFileName(fileName) != fileName ||
+            !_factoryUses.TryGetValue(fileName[..64], out use)) return ToneUse.Unspecified;
+        // Imported aliases carry a hash prefix. Verify actual bytes before inheriting curation.
+        try {
+            using var file = File.OpenRead(Path.Combine(Folder(Path.GetExtension(fileName).Equals(".wav",StringComparison.OrdinalIgnoreCase)), fileName));
+            return Convert.ToHexString(SHA256.HashData(file)).Equals(fileName[..64],StringComparison.OrdinalIgnoreCase) ? use : ToneUse.Unspecified;
+        } catch (IOException) { return ToneUse.Unspecified; }
+        catch (UnauthorizedAccessException) { return ToneUse.Unspecified; }
+    }
+    public ToneUse PresetUse(Tone tone) => tone.AmpBypass ? ToneUse.Unspecified
+        : tone.Model == null ? ToneUseGuide.Versatile : LibraryUse(tone.Model);
 
     public LibraryItem Import(string source, bool cab)
     {
@@ -86,7 +110,8 @@ public sealed class LocalStore
             var existing = Directory.EnumerateFiles(Folder(cab), hash + "-*").FirstOrDefault();
             if (existing != null) fileName = Path.GetFileName(existing);
             else File.Move(temporary, Path.Combine(Folder(cab), fileName));
-            return new(fileName, DisplayName(Path.GetFileNameWithoutExtension(fileName)));
+            return new(fileName, DisplayName(Path.GetFileNameWithoutExtension(fileName)),
+                _factoryDetails.GetValueOrDefault(fileName), LibraryUse(fileName), cab);
         } finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
     public void SeedCab(string source)
@@ -112,23 +137,27 @@ public sealed class LocalStore
                 "unspecified-source" => "Origem não detalhada · não atesta hardware físico",
                 "cabinet-ir" => "IR de caixa capturada", _ => "Modelo comunitário · não oficial"
             };
-            _factoryDetails[name] = $"{entry.Author} · {entry.License}\n{origin}\nTestado em {entry.TestedSampleRate} Hz\n{entry.Notes}\n{entry.SourceUrl}";
+            _factoryDetails[name] = $"{entry.Author} · {entry.License}\n{origin}\nTestado em {entry.TestedSampleRate} Hz\n{entry.Notes}\n{entry.UsageNotes}\n{entry.SourceUrl}";
+            _factoryUses[name] = _factoryUses[entry.Sha256] = entry.SuggestedUse;
         }
     }
     public int SeedFactoryPresets(AppState state, string directory)
     {
-        var collection = FactoryPack.ReadPresets(directory);
-        if (collection == null || state.InstalledPacks.Contains(collection.Id, StringComparer.Ordinal)) return 0;
+        var pending = FactoryPack.ReadPresetCollections(directory)
+            .Where(c => !state.InstalledPacks.Contains(c.Id, StringComparer.Ordinal)).ToArray();
         // Validate the entire collection before changing personal state; never replace a name collision.
-        foreach (var preset in collection.Presets) {
+        foreach (var preset in pending.SelectMany(c => c.Presets)) {
             ValidateTone(preset.Tone);
             if (preset.Tone.Model != null) Resolve(preset.Tone.Model, false);
             if (preset.Tone.Ir != null) Resolve(preset.Tone.Ir, true);
         }
         var existing = state.Presets.Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var added = collection.Presets.Where(p => existing.Add(p.Name)).ToArray();
-        state.Presets.AddRange(added); state.InstalledPacks.Add(collection.Id);
-        return added.Length;
+        int count = 0;
+        foreach (var collection in pending) {
+            var added = collection.Presets.Where(p => existing.Add(p.Name)).ToArray();
+            state.Presets.AddRange(added); state.InstalledPacks.Add(collection.Id); count += added.Length;
+        }
+        return count;
     }
     public AppState Load()
     {

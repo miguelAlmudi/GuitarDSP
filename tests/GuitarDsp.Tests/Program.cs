@@ -149,7 +149,7 @@ Test("Malformed WAV and oversized IR rejected during import", () => {
 Test("Factory pack: hashes, native compatibility, stereo IRs and idempotent menus", () => {
     var directory = Path.Combine(root, "assets", "factory");
     var assets = FactoryPack.Read(directory);
-    Check(assets.Count(a => a.Kind == "model") == 25 && assets.Count(a => a.Kind == "ir") == 24, "Expected 25 NAMs and 24 IRs");
+    Check(assets.Count(a => a.Kind == "model") == 35 && assets.Count(a => a.Kind == "ir") == 34, "Expected 35 NAMs and 34 IRs");
     Check(assets.Select(a=>a.Sha256).Distinct(StringComparer.OrdinalIgnoreCase).Count()==assets.Count,"Duplicate content in pack");
     foreach (var asset in assets) {
         var path = FactoryPack.Resolve(directory, asset);
@@ -171,12 +171,14 @@ Test("Factory pack: hashes, native compatibility, stereo IRs and idempotent menu
     store.Save(previous);
     store.SeedFactory(directory); var files = store.List(false).Concat(store.List(true)).ToArray();
     store.SeedFactory(directory);
-    Check(store.List(false).Count == 25 && store.List(true).Count == 24 && files.All(x => x.Details != null), "Menu items and credits");
+    Check(store.List(false).Count == 35 && store.List(true).Count == 34 && files.All(x => x.Details != null), "Menu items and credits");
     Check(store.Load().LastTone == previous.LastTone && store.Load().Presets.Count == 1, "Do not replace user settings");
 },pack:true);
 Test("Tone pack presets preserve personal state, collisions and deletion across restarts",()=>{
     string directory=Path.Combine(root,"assets","factory");
     var pack=FactoryPack.ReadPresets(directory)!;Check(pack.Presets.Count==25,"Preset count");
+    var allPresets=FactoryPack.ReadPresetCollections(directory).SelectMany(p=>p.Presets).ToArray();
+    Check(allPresets.Length==35,"Expanded preset count");
     // The MinGW native filesystem has a legacy path-length limit. Use a short isolated
     // library like the real AppData library, not the deeply nested source checkout.
     string temporaryParent=Path.Combine(Path.GetTempPath(),"GuitarDspPackTests");
@@ -186,10 +188,10 @@ Test("Tone pack presets preserve personal state, collisions and deletion across 
     var personal=new Preset(pack.Presets[0].Name,new(GainDb:3));
     var state=new AppState{LastTone=new(GainDb:6,MasterDb:-26),LastAudio=new("i","o",1,256,20),Presets=[personal]};
     Tone tone=state.LastTone;AudioSettings audio=state.LastAudio;
-    Check(store.SeedFactoryPresets(state,directory)==24,"Collision should be preserved");
+    Check(store.SeedFactoryPresets(state,directory)==34,"Collision should be preserved");
     Check(state.Presets[0]==personal && state.LastTone==tone && state.LastAudio==audio,"Personal configuration overwritten");
-    Check(store.SeedFactoryPresets(state,directory)==0 && state.Presets.Count==25,"Duplicate seeding");
-    foreach(var preset in pack.Presets) {
+    Check(store.SeedFactoryPresets(state,directory)==0 && state.Presets.Count==35,"Duplicate seeding");
+    foreach(var preset in allPresets) {
         LocalStore.ValidateTone(preset.Tone);Check(preset.Tone.MasterDb<=-18 && preset.Tone.Gate?.Enabled!=true,"Safe neutral defaults");
         using var chain=new DspChain(store.Resolve(preset.Tone.Model!,false),store.Resolve(preset.Tone.Ir!,true),48000,preset.Tone.Controls);
         var input=Enumerable.Repeat(.02f,128).ToArray();var l=new float[128];var r=new float[128];
@@ -197,7 +199,7 @@ Test("Tone pack presets preserve personal state, collisions and deletion across 
         Check(l.Concat(r).All(float.IsFinite),"Preset produced invalid samples");
     }
     state.Presets.RemoveAt(1);store.Save(state);var restored=store.Load();
-    Check(store.SeedFactoryPresets(restored,directory)==0 && restored.Presets.Count==24,"Deleted preset reappeared");
+    Check(store.SeedFactoryPresets(restored,directory)==0 && restored.Presets.Count==34,"Deleted preset reappeared");
     } finally {
         string allowed=Path.GetFullPath(temporaryParent)+Path.DirectorySeparatorChar;
         string target=Path.GetFullPath(temporaryLibrary);
@@ -663,10 +665,11 @@ if(args.Contains("--pack-profile")) {
             Console.WriteLine($"  {asset.Name}: {mean:F3} ms / 128 frames; {load:F1}% do orçamento DSP; peak {peak:F4}");
         }
     } finally {NativeModel.EndAudioThread(mode);}
-    File.WriteAllLines(Path.Combine(root,"validation","v0.6-model-cost.csv"),rows);
-    Console.WriteLine("PROFILE: all 25 models finite; synthetic offline workload, not measured audio latency.");return 0;
+    File.WriteAllLines(Path.Combine(root,"validation","v0.11-model-cost.csv"),rows);
+    Console.WriteLine("PROFILE: all 35 models finite; synthetic offline workload, not measured audio latency.");return 0;
 }
 BufferChecks.Register((name,body)=>Test(name,body),root);
+CatalogChecks.Run((name,body)=>Test("Catalog "+name,body,pack:true),root,scratch);
 if (args.Contains("--devices")) Test("WASAPI endpoint enumeration (no streams started)", () => {
     foreach (var flow in new[] { DataFlow.Capture, DataFlow.Render }) {
         var devices = WasapiEngine.Devices(flow); Console.WriteLine($"  {flow}: {devices.Count} endpoints");

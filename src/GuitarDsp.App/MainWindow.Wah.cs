@@ -113,7 +113,7 @@ public partial class MainWindow
         WahHeel.Value=400;WahToe.Value=2500;WahQ.Value=6;WahRise.Value=120;WahFall.Value=300;WahMix.Value=75;
         var selected=CurrentTone();PresetName.Text="Wah UI smoke";SavePreset(this,new RoutedEventArgs());
         HandleWahKey(Key.W,true,false,false,ModifierKeys.None,true);HandleWahKey(Key.W,false,false,false,ModifierKeys.None,true);Ensure(WahPressed,"Latch de teste falhou.");
-        ApplyTone(new());PresetBox.SelectedItem=PresetBox.Items.Cast<GuitarDsp.Core.Storage.Preset>().Single(x=>x.Name=="Wah UI smoke");LoadPreset(this,new RoutedEventArgs());
+        ApplyTone(new());PresetBox.SelectedItem=PresetBox.Items.Cast<PresetOption>().Single(x=>x.Name=="Wah UI smoke");LoadPreset(this,new RoutedEventArgs());
         Ensure(CurrentTone()==selected && !MonitorControls().WahActive && !MonitorControls().PitchActive,"Preset perdeu wah ou restaurou acionamento.");
         Ensure(_store.Load().PedalKeys==new PedalKeySettings("Space",false,"W",true),"Preferências wah não persistiram separadas.");
         _state.Presets.RemoveAll(x=>x.Name=="Wah UI smoke");ReloadPresets();ApplyTone(original);ApplyPedalKeys(keys);Persist();

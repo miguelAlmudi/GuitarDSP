@@ -150,6 +150,11 @@ def main():
         PACK = args.pack_root.resolve()
     sources = json.loads((ROOT / 'tools/tone-pack-sources.json').read_text(encoding='utf-8'))
     old = json.loads((PACK / 'manifest.json').read_text(encoding='utf-8'))
+    # Keep Vol.1's 25-preset installation ID stable. Apply the separate v2 recipe afterwards.
+    expansion = ROOT / 'tools' / 'factory-expansion-v2.json'
+    if expansion.exists():
+        extras = {a['file'] for a in json.loads(expansion.read_text(encoding='utf-8'))['assets']}
+        old = [a for a in old if a['file'] not in extras]
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         added = list(pool.map(source_asset, sources))
     for args in [
