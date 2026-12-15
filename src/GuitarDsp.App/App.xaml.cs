@@ -29,7 +29,12 @@ public partial class App : Application
                     window.UpdateLayout();
                     var content = (FrameworkElement)window.Content;
                     var bitmap = new RenderTargetBitmap((int)content.ActualWidth, (int)content.ActualHeight, 96, 96, PixelFormats.Pbgra32);
-                    bitmap.Render(content);
+                    // Render in local coordinates: the root's layout margin must not crop
+                    // the right/bottom edges of a smoke-test screenshot.
+                    var visual = new DrawingVisual();
+                    using (var drawing = visual.RenderOpen())
+                        drawing.DrawRectangle(new VisualBrush(content), null, new Rect(0, 0, content.ActualWidth, content.ActualHeight));
+                    bitmap.Render(visual);
                     var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap));
                     using var file = File.Create(Path.GetFullPath(e.Args[1])); encoder.Save(file);
                     window.Close();

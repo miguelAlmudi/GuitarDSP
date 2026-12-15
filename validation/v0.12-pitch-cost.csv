@@ -1,0 +1,7 @@
+scenario,avg_ms,p99_ms,max_ms,dsp_load_percent,pitch_window_samples,allocated_bytes
+amp-cab,0.563898,0.924200,1.179600,21.146,0,0
+pitch-up,0.643666,1.083600,1.872100,24.137,2048,0
+pitch-drop,0.642568,1.073900,1.537900,24.096,2048,0
+digital-tuning,0.646074,1.243800,1.391000,24.228,4096,0
+three-pitch-stages,0.791121,1.542600,1.671400,29.667,8192,0
+all-effects,0.807303,1.555900,1.694800,30.274,8192,0

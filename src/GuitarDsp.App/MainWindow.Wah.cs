@@ -17,17 +17,20 @@ public partial class MainWindow
             PitchToggleBox.IsChecked=keys.Toggle;
             WahKeyBox.ItemsSource=PedalKeySettings.AllowedKeys;WahKeyBox.SelectedItem=keys.EffectiveWahKey;
             WahToggleBox.IsChecked=keys.WahToggle;
+            DropKeyBox.ItemsSource=PedalKeySettings.AllowedKeys;DropKeyBox.SelectedItem=keys.EffectiveDropKey;
+            DropToggleBox.IsChecked=keys.DropToggle;
         } finally {_updatingPedalKeys=false;}
         RefreshPedalKeyChoices();
     }
     private void RefreshPedalKeyChoices()
     {
         if(_updatingPedalKeys)return;
-        string pitch=PitchKeyBox.SelectedItem as string ?? "Space",wah=WahKeyBox.SelectedItem as string ?? "W";
+        string pitch=PitchKeyBox.SelectedItem as string ?? "Space",wah=WahKeyBox.SelectedItem as string ?? "W",drop=DropKeyBox.SelectedItem as string ?? "D";
         _updatingPedalKeys=true;
         try {
-            PitchKeyBox.ItemsSource=PedalKeySettings.AllowedKeys.Where(k=>k!=wah).ToArray();PitchKeyBox.SelectedItem=pitch;
-            WahKeyBox.ItemsSource=PedalKeySettings.AllowedKeys.Where(k=>k!=pitch).ToArray();WahKeyBox.SelectedItem=wah;
+            PitchKeyBox.ItemsSource=PedalKeySettings.AllowedKeys.Where(k=>k!=wah && k!=drop).ToArray();PitchKeyBox.SelectedItem=pitch;
+            WahKeyBox.ItemsSource=PedalKeySettings.AllowedKeys.Where(k=>k!=pitch && k!=drop).ToArray();WahKeyBox.SelectedItem=wah;
+            DropKeyBox.ItemsSource=PedalKeySettings.AllowedKeys.Where(k=>k!=pitch && k!=wah).ToArray();DropKeyBox.SelectedItem=drop;
         } finally {_updatingPedalKeys=false;}
     }
     private WahSettings CurrentWah()=>new(WahEnabled.IsChecked==true,(float)WahHeel.Value,(float)WahToe.Value,
@@ -51,7 +54,7 @@ public partial class MainWindow
     private void WahKeyChanged(object sender,SelectionChangedEventArgs e)
     {
         if(!_loaded || _updatingPedalKeys)return;
-        ResetPitchGesture();ResetWahGesture();RefreshPedalKeyChoices();UpdateControls();
+        ResetPitchGesture();ResetWahGesture();ResetDropGesture();RefreshPedalKeyChoices();UpdateControls();
     }
     private void WahKeyModeChanged(object sender,RoutedEventArgs e){if(!_loaded || _updatingPedalKeys)return;ResetWahGesture();UpdateControls();}
     internal bool HandleWahKey(Key key,bool down,bool repeat,bool editing,ModifierKeys modifiers,bool foreground)
@@ -115,7 +118,7 @@ public partial class MainWindow
         HandleWahKey(Key.W,true,false,false,ModifierKeys.None,true);HandleWahKey(Key.W,false,false,false,ModifierKeys.None,true);Ensure(WahPressed,"Latch de teste falhou.");
         ApplyTone(new());PresetBox.SelectedItem=PresetBox.Items.Cast<PresetOption>().Single(x=>x.Name=="Wah UI smoke");LoadPreset(this,new RoutedEventArgs());
         Ensure(CurrentTone()==selected && !MonitorControls().WahActive && !MonitorControls().PitchActive,"Preset perdeu wah ou restaurou acionamento.");
-        Ensure(_store.Load().PedalKeys==new PedalKeySettings("Space",false,"W",true),"Preferências wah não persistiram separadas.");
+        Ensure(_store.Load().PedalKeys==new PedalKeySettings("Space",false,"W",true,CurrentPedalKeys().DropKey,CurrentPedalKeys().DropToggle),"Preferências wah não persistiram separadas.");
         _state.Presets.RemoveAll(x=>x.Name=="Wah UI smoke");ReloadPresets();ApplyTone(original);ApplyPedalKeys(keys);Persist();
     }
 

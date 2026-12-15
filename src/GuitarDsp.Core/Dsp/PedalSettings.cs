@@ -4,6 +4,7 @@ public enum FilterMode { EnvelopeUp, EnvelopeDown, AutoWah, Step, Vowel, SampleH
 public sealed record PitchSettings(bool Enabled = false, float Semitones = 12, float RiseMs = 180, float FallMs = 250, float Mix = 1)
 {
     public static readonly PitchSettings Default = new();
+    public static readonly PitchSettings DropDefault = new(Semitones: -12);
     public void Validate()
     {
         if (!PedalSettings.Valid(Semitones,-24,24) || !PedalSettings.Valid(RiseMs,10,2000) ||
@@ -54,22 +55,30 @@ public sealed record ModulationSettings(bool PhaserEnabled = false, float Phaser
     }
 }
 public sealed record PedalSettings(PitchSettings? Pitch = null, FilterSettings? Filter = null, CompressorSettings? Compressor = null,
-    ModulationSettings? Modulation = null, WahSettings? Wah = null)
+    ModulationSettings? Modulation = null, WahSettings? Wah = null, PitchSettings? Drop = null, DigitalTuningSettings? Tuning = null)
 {
     public static readonly PedalSettings Default = new();
     internal static bool Valid(float v,float min,float max) => float.IsFinite(v) && v>=min && v<=max;
-    public void Validate() { Pitch?.Validate(); Filter?.Validate(); Compressor?.Validate(); Modulation?.Validate(); Wah?.Validate(); }
+    public void Validate() {
+        Pitch?.Validate(); Filter?.Validate(); Compressor?.Validate(); Modulation?.Validate(); Wah?.Validate(); Drop?.Validate(); Tuning?.Validate();
+        if (Drop?.Semitones > 0) throw new InvalidDataException("Pitch drop deve usar um intervalo entre -24 e 0 semitons.");
+    }
 }
 
-public sealed record PedalKeySettings(string PitchKey = "Space", bool Toggle = false, string? WahKey = null, bool WahToggle = false)
+public sealed record PedalKeySettings(string PitchKey = "Space", bool Toggle = false, string? WahKey = null, bool WahToggle = false,
+    string? DropKey = null, bool DropToggle = false)
 {
     public static IReadOnlyList<string> AllowedKeys { get; } = Array.AsReadOnly(new[]{"Space"}
         .Concat(Enumerable.Range(1,12).Select(n=>"F"+n)).Concat(Enumerable.Range('A',26).Select(n=>((char)n).ToString())).ToArray());
     // Null marks a legacy state: preserve its pitch key even when it was W.
     [System.Text.Json.Serialization.JsonIgnore]
     public string EffectiveWahKey=>WahKey ?? (PitchKey=="W"?"F2":"W");
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string EffectiveDropKey=>DropKey ?? (PitchKey!="D" && EffectiveWahKey!="D" ? "D" :
+        AllowedKeys.First(k=>k!=PitchKey && k!=EffectiveWahKey));
     public void Validate() {
-        if(!AllowedKeys.Contains(PitchKey,StringComparer.Ordinal) || !AllowedKeys.Contains(EffectiveWahKey,StringComparer.Ordinal) || PitchKey==EffectiveWahKey)
-            throw new InvalidDataException("Use teclas válidas e diferentes para pitch e wah.");
+        if(!AllowedKeys.Contains(PitchKey,StringComparer.Ordinal) || !AllowedKeys.Contains(EffectiveWahKey,StringComparer.Ordinal) ||
+            !AllowedKeys.Contains(EffectiveDropKey,StringComparer.Ordinal) || PitchKey==EffectiveWahKey || PitchKey==EffectiveDropKey || EffectiveWahKey==EffectiveDropKey)
+            throw new InvalidDataException("Use teclas válidas e diferentes para pitch up, drop e wah.");
     }
 }

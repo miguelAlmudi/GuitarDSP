@@ -5,8 +5,11 @@ namespace GuitarDsp.Core.Dsp;
 public sealed class DspChain : IDisposable
 {
     public const int BlockSize = 128;
+    public const int TuningWindowSize=4096;
     private readonly NativeModel? _amp, _cab, _cabSecond;
-    private readonly PitchPedal _pitch;
+    private readonly PitchPedal _pitch, _drop, _tuning;
+    private DigitalTuningSettings? _tuningSettings;
+    private int _tuningSemitones;
     private readonly WahPedal _wah;
     private readonly FilterLab _filter;
     private readonly PedalCompressor _compressor;
@@ -24,6 +27,9 @@ public sealed class DspChain : IDisposable
     public string ModelNote { get; }
     public long Clipped { get; private set; }
     public float GateReductionDb => _gate.ReductionDb;
+    public int ActiveEffects { get; private set; }
+    // Analysis-window reference only; not a measured end-to-end delay.
+    public int PitchWindowSamples => (_pitch.WetActive?_pitch.AnalysisSize:0)+(_drop.WetActive?_drop.AnalysisSize:0)+(_tuning.WetActive?_tuning.AnalysisSize:0);
 
     public DspChain(string? modelPath, string? irPath, int sampleRate, DspControls controls)
     {
@@ -32,7 +38,8 @@ public sealed class DspChain : IDisposable
         controls.Gate?.Validate();
         controls.Pedals?.Validate();
         var pedals = controls.Pedals ?? PedalSettings.Default;
-        _pitch = new(sampleRate); _compressor = new(sampleRate); _filter = new(sampleRate, pedals.Filter ?? FilterSettings.Default);
+        _pitch = new(sampleRate); _drop = new(sampleRate); _tuning = new(sampleRate,TuningWindowSize);
+        _compressor = new(sampleRate); _filter = new(sampleRate, pedals.Filter ?? FilterSettings.Default);
         _modulation = new(sampleRate);
         _wah = new(sampleRate,pedals.Wah);
         _gate = new(sampleRate);
@@ -59,9 +66,14 @@ public sealed class DspChain : IDisposable
     {
         if (count < 0 || count > BlockSize) throw new ArgumentOutOfRangeException(nameof(count));
         var pedals = controls.Pedals ?? PedalSettings.Default;
+        ActiveEffects = DspActivity.CountEnabled(controls,_cab!=null);
+        var tuning=pedals.Tuning ?? DigitalTuningSettings.Default;
+        if(!ReferenceEquals(tuning,_tuningSettings)) { _tuningSemitones=tuning.Semitones;_tuningSettings=tuning; }
         Array.Copy(input, _pedal, count);
         _compressor.Process(_pedal, count, pedals.Compressor ?? CompressorSettings.Default);
-        _pitch.Process(_pedal, _shifted, count, pedals.Pitch ?? PitchSettings.Default, controls.PitchActive);
+        _tuning.Process(_pedal,_shifted,count,tuning.Enabled,_tuningSemitones,40,40,1,true);
+        _pitch.Process(_shifted, _pedal, count, pedals.Pitch ?? PitchSettings.Default, controls.PitchActive);
+        _drop.Process(_pedal,_shifted,count,pedals.Drop ?? PitchSettings.DropDefault,controls.DropActive);
         _wah.Process(_shifted,count,pedals.Wah ?? WahSettings.Default,controls.WahActive);
         _filter.Process(_shifted, count, pedals.Filter ?? FilterSettings.Default);
         var targetGain = MathF.Pow(10, Math.Clamp(controls.GainDb, -24, 36) / 20);

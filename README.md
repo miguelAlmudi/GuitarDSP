@@ -1,4 +1,10 @@
-# GuitarDSP 0.11 — Windows x64
+# GuitarDSP 0.12 — Windows x64
+
+A versão **0.12** acrescenta **Pitch Drop** com tecla própria (D por padrão), LED, segurar/alternar, intervalo de −24 a 0 semitons e tempos de descida/retorno. A **Afinação Digital** transpõe o sinal wet continuamente: escolha a afinação física e uma saída compatível, como E → C padrão ou Drop D → Drop C. Uma entrada mono não separa as cordas: E padrão → Drop D/C não é uma conversão suportada. A entrada dry do BandLab continua independente, conforme a configuração da sua interface.
+
+**Limite observado:** os testes de software passaram, mas o ensaio USB com os novos efeitos ainda registrou esvaziamentos da saída. O painel sinaliza esse risco; esta revisão não está validada como livre de cortes. Afinação contínua experimental: janela de referência de 85,3 ms a 48 kHz. Detalhes em [VALIDATION.md](VALIDATION.md).
+
+O mostrador fixo conta **14 módulos possíveis**, mede DSP recente/pico por bloco e mostra as filas e as janelas de análise dos pitches em uso. CPU, filas e janela de análise são informações diferentes; **latência total física não medida**. Guia de uso e limites: [TUNING-DROP.md](TUNING-DROP.md).
 
 A versão **0.11** identifica o uso sugerido nos menus de AMP, IR e presets: **Clean**, **Overdrive / Crunch**, **Distorção**, **Fuzz** ou combinações. Os IRs usam o prefixo **Sug.**, pois uma resposta de caixa não produz distorção sozinha. A biblioteca inclui **35 NAMs, 34 IRs e 35 presets**: mais 10 capturas de amplificadores e 10 variações de IR. Os 10 presets novos são instalados separadamente, preservando os antigos, os seus ajustes e as exclusões. Arquivos externos sem classificação verificada mostram **Não classificado**. Guia, fontes e limites em [TONES.md](TONES.md).
 
@@ -8,7 +14,7 @@ A versão **0.10.1** reduz a margem fixa da entrada e entrega a saída em pacote
 
 ![Interface do GuitarDSP](GuitarDSP-interface.png)
 
-Monitor de guitarra independente: entrada física → detector dry do gate / conversão de taxa → Compressor → Pitch → Wah → Filter Lab → Gain → AMP NAM/drive básico → EQ do app → Volume → atenuação do gate → Phaser → Tremolo → Chorus → Delay → Reverb → CAB IR → Master → saída física. O CAB fica sempre no final dos efeitos; a interface segue essa mesma ordem. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
+Monitor de guitarra independente: entrada física → detector dry do gate / conversão de taxa → Compressor → Afinação digital → Pitch up → Pitch drop → Wah → Filter Lab → Gain → AMP NAM/drive básico → EQ do app → Volume → atenuação do gate → Phaser → Tremolo → Chorus → Delay → Reverb → CAB IR → Master → saída física. O CAB fica sempre no final dos efeitos; a interface segue essa mesma ordem. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
 
 A versão **0.10** inclui WAH · CLASSIC antes do AMP, com tecla local independente (W por padrão), modos segurar/alternar, botão de mouse e LED vermelho. HEEL/TOE, Q, Subida, Retorno e Mix ficam no preset. Pitch e wah podem ser acionados juntos; os seletores evitam teclas iguais e preservam a preferência antiga do pitch. Filtro próprio inspirado em wahs clássicos, sem alegar réplica do circuito Cry Baby. Guia em [WAH.md](WAH.md).
 

@@ -27,7 +27,8 @@ public sealed class WasapiEngine : IAsyncDisposable
     private float _gateReduction;
     private double _driftPpm;
     private long _timerPolls;
-    private double _dspLoad;
+    private double _dspLoad, _recentDspMs;
+    private int _activeEffects, _pitchWindowSamples;
     private long _capturedFrames, _renderedFrames;
     private int _captureTarget, _renderTarget, _outputPadding, _protectionIncreases;
     private long _renderStarvations, _captureWaits;
@@ -56,7 +57,7 @@ public sealed class WasapiEngine : IAsyncDisposable
         Volatile.Read(ref _dspLoad), Interlocked.Read(ref _capturedFrames), Interlocked.Read(ref _renderedFrames),
         Volatile.Read(ref _captureTarget), Volatile.Read(ref _renderTarget), Volatile.Read(ref _outputPadding),
         Interlocked.Read(ref _renderStarvations), Interlocked.Read(ref _captureWaits), Volatile.Read(ref _protectionIncreases),
-        Volatile.Read(ref _worstServiceMs), Volatile.Read(ref _worstRenderMs), Volatile.Read(ref _firstRenderStarvationMs));
+        Volatile.Read(ref _worstServiceMs), Volatile.Read(ref _worstRenderMs), Volatile.Read(ref _firstRenderStarvationMs), Volatile.Read(ref _recentDspMs), Volatile.Read(ref _activeEffects), Volatile.Read(ref _pitchWindowSamples));
 
     public static IReadOnlyList<DeviceChoice> Devices(DataFlow flow)
     {
@@ -235,6 +236,7 @@ public sealed class WasapiEngine : IAsyncDisposable
                     _underflows = pipeline.Underflows; _worstDsp = pipeline.WorstDspMs;
                     _gateReduction = chain.GateReductionDb; _driftPpm = pipeline.DriftPpm;
                     _dspLoad = pipeline.DspLoadPercent;
+                    _recentDspMs = pipeline.RecentDspMs; _activeEffects = chain.ActiveEffects; _pitchWindowSamples = chain.PitchWindowSamples;
                     if (Stopwatch.GetElapsedTime(lastCapture).TotalSeconds > 10)
                         throw new IOException("Entrada sem entregar buffers por 10 s. Confira a conexão USB e reinicie o monitor.");
                     if (Stopwatch.GetElapsedTime(lastRender).TotalSeconds > 10)
@@ -263,10 +265,12 @@ public sealed class WasapiEngine : IAsyncDisposable
         // synthetic warmup must not leave pedal tails, envelopes or model history in live audio.
         var p = controls.Pedals ?? PedalSettings.Default;
         var warm = controls with {
-            Muted = true, AmpBypass = false, CabBypass = false, PitchActive = true, WahActive = true,
+            Muted = true, AmpBypass = false, CabBypass = false, PitchActive = true, WahActive = true, DropActive = true,
             Effects = (controls.Effects ?? EffectSettings.Default) with { ChorusEnabled = true, DelayEnabled = true, ReverbEnabled = true },
             Pedals = p with {
                 Pitch = (p.Pitch ?? PitchSettings.Default) with { Enabled = true },
+                Drop = (p.Drop ?? PitchSettings.DropDefault) with { Enabled = true },
+                Tuning = new DigitalTuningSettings(true),
                 Wah = (p.Wah ?? WahSettings.Default) with { Enabled = true },
                 Filter = (p.Filter ?? FilterSettings.Default) with { Enabled = true },
                 Compressor = (p.Compressor ?? CompressorSettings.Default) with { Enabled = true },

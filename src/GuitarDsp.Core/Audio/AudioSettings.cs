@@ -3,7 +3,8 @@ namespace GuitarDsp.Core.Audio;
 public sealed record AudioSettings(string InputId, string OutputId, int InputChannel, int RequestedFrames, int SafetyBufferMs = 10);
 public sealed record DspControls(float GainDb = 0, float MasterDb = -18, bool AmpBypass = false, bool CabBypass = false, bool Muted = false,
     GuitarDsp.Core.Dsp.EffectSettings? Effects = null, GuitarDsp.Core.Dsp.AmpSettings? Amp = null,
-    GuitarDsp.Core.Dsp.NoiseGateSettings? Gate = null, GuitarDsp.Core.Dsp.PedalSettings? Pedals = null, bool PitchActive = false, bool WahActive = false);
+    GuitarDsp.Core.Dsp.NoiseGateSettings? Gate = null, GuitarDsp.Core.Dsp.PedalSettings? Pedals = null, bool PitchActive = false, bool WahActive = false,
+    bool DropActive = false);
 public sealed record DeviceChoice(string Id, string Name, int Channels, int SampleRate)
 {
     public override string ToString() => $"{Name} · {SampleRate / 1000.0:0.#} kHz / {Channels} ch";
@@ -19,7 +20,8 @@ public sealed record EngineStats(float InputPeak, float OutputPeak, long Underfl
     double DspLoadPercent = 0, long CapturedFrames = 0, long RenderedFrames = 0,
     int CaptureTargetFrames = 0, int RenderTargetFrames = 0, int OutputPaddingFrames = 0,
     long RenderStarvations = 0, long CaptureWaits = 0, int ProtectionIncreases = 0,
-    double WorstServiceMs = 0, double WorstRenderMs = 0, double FirstRenderStarvationMs = -1);
+    double WorstServiceMs = 0, double WorstRenderMs = 0, double FirstRenderStarvationMs = -1,
+    double RecentDspMs = 0, int ActiveEffects = 0, int PitchWindowSamples = 0);
 
 public static class PeriodSelection
 {

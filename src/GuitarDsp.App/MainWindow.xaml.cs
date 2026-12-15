@@ -155,6 +155,7 @@ public partial class MainWindow : Window
             var report = await _engine.StartAsync(settings, tone.Model == null ? null : _store.Resolve(tone.Model, false),
                 tone.Ir == null ? null : _store.Resolve(tone.Ir, true), MonitorControls());
             if (_closing) return;
+            _monitorReport=report;
             StatusText.Text = $"● MONITOR ATIVO · {report.InputSampleRate} → DSP {report.SampleRate} → {report.OutputSampleRate} Hz · reserva {report.SafetyBufferMs} ms · {report.ModelNote}";
             ActualBufferText.Text = $"Período real: entrada {report.Input.PeriodFrames} frames ({1000.0*report.Input.PeriodFrames/report.InputSampleRate:0.##} ms) · saída {report.Output.PeriodFrames} frames ({1000.0*report.Output.PeriodFrames/report.OutputSampleRate:0.##} ms) · reserva adicional do app {report.SafetyBufferMs} ms.";
             DiagnosticsText.Text = $"Biblioteca: {_store.Root}\nLogs: {Path.Combine(_store.Root, "Logs")}\n\nENTRADA\n{Describe(report.Input, report.InputSampleRate)}\n\nSAÍDA\n{Describe(report.Output, report.OutputSampleRate)}\n\nDSP: {report.SampleRate} Hz; conversão FIR automática e correção suave de relógios independentes.\n" +
@@ -172,8 +173,8 @@ public partial class MainWindow : Window
         $"Suporte: {r.SupportedPeriods}" + (r.FallbackReason == null ? "" : "\nMotivo do fallback: " + r.FallbackReason);
     private async Task StopMonitor(bool showStatus = true)
     {
-        ResetPitchGesture();ResetWahGesture();
-        SetBusy(true); var engine = _engine; _engine = null;
+        ResetPitchGesture();ResetWahGesture();ResetDropGesture();
+        SetBusy(true); var engine = _engine; _engine = null; _monitorReport=null;
         if (engine != null) await engine.DisposeAsync();
         InputMeter.Value = OutputMeter.Value = 0; InputDb.Text = OutputDb.Text = "−∞ dBFS";
         GateStateText.Text = GateEnabled.IsChecked == true ? "PRONTO" : "BYPASS";
@@ -197,6 +198,7 @@ public partial class MainWindow : Window
     private void UpdateLabels()
     {
         UpdatePedalLabels();
+        if(_engine==null)UpdateProcessingDisplay();
         GateThreshold.IsEnabled = GateRelease.IsEnabled = !_busy && GateEnabled.IsChecked == true;
         GateThreshold.DisabledText = GateRelease.DisabledText = "BYPASS";
         if (_engine == null) GateStateText.Text = GateEnabled.IsChecked == true ? "PRONTO" : "BYPASS";
@@ -220,7 +222,7 @@ public partial class MainWindow : Window
     private void ControlsChanged(object sender, RoutedEventArgs e) => UpdateControls();
     private void UpdateControls()
     {
-        if (!_loaded) return;
+        if (!_loaded || _updatingDigitalTuning) return;
         UpdateLabels(); _engine?.SetControls(MonitorControls()); _dirty = true;
     }
     private void LibraryChanged(object sender, SelectionChangedEventArgs e) { if (_loaded) { UpdateLabels(); _dirty = true; } }
@@ -234,6 +236,7 @@ public partial class MainWindow : Window
         if (_closing || _busy) return;
         if (_engine is { } engine) {
             var stats = engine.GetStats();
+            UpdateProcessingDisplay(stats);
             SetMeter(InputMeter, InputDb, stats.InputPeak); SetMeter(OutputMeter, OutputDb, stats.OutputPeak);
             StatsText.Text = $"Entrada {stats.QueuedFrames} / alvo {stats.CaptureTargetFrames} frames · saída {stats.OutputPaddingFrames} / alvo {stats.RenderTargetFrames} frames · faltas {stats.UnderflowFrames} · descartes {stats.DroppedFrames} · saída esvaziou {stats.RenderStarvations} · descontinuidades {stats.Discontinuities} · clips {stats.ClippedSamples}";
             PerformanceText.Text = $"DSP médio {stats.DspLoadPercent:0.0}% do tempo de áudio gerado (não é CPU total) · correção {stats.DriftPpm:0} ppm · frames IN {stats.CapturedFrames} / OUT {stats.RenderedFrames}";
@@ -309,7 +312,7 @@ public partial class MainWindow : Window
     private void ShowError(Exception ex) { StatusText.Text = "Erro: " + ex.Message; Log("ERROR " + ex); }
     private TunerPreferences CurrentTunerPreferences() => new((TuningBox.SelectedItem as TuningPreset)?.Id ?? "standard",
         TunerA4Box.SelectedItem is int hz ? hz : 440, TunerMuteBox.IsChecked == true);
-    private DspControls MonitorControls() => TunerMonitorControls(CurrentTone().Controls with { PitchActive = PitchPressed, WahActive = WahPressed }, _tunerActive, TunerMuteBox.IsChecked == true);
+    private DspControls MonitorControls() => TunerMonitorControls(CurrentTone().Controls with { PitchActive = PitchPressed, WahActive = WahPressed, DropActive = DropPressed }, _tunerActive, TunerMuteBox.IsChecked == true);
     internal static DspControls TunerMonitorControls(DspControls controls, bool active, bool silent) => controls with { Muted = controls.Muted || active && silent };
     private void ToggleTuner(object sender, RoutedEventArgs e) => SetTunerActive(!_tunerActive);
     private void SetTunerActive(bool enabled)
@@ -437,6 +440,7 @@ public partial class MainWindow : Window
         ApplyTone(original); Persist();
         VerifyPedalUiForSmoke();
         VerifyWahUiForSmoke();
+        VerifyDropUiForSmoke();
         VerifyTunerUiForSmoke();
         SetTunerActive(false);
         GateEnabled.IsChecked = true; GateThreshold.Value = -55; GateRelease.Value = 150;
@@ -444,7 +448,8 @@ public partial class MainWindow : Window
         ApplyTone(packExample.Tone);
         if (!AmpKindText.Text.Contains("EXPERIMENTAL",StringComparison.Ordinal)) throw new InvalidOperationException("Experimento não identificado na interface.");
         PresetBox.SelectedItem = PresetBox.Items.Cast<PresetOption>().Single(p => p.Preset == packExample); PresetName.Text = packExample.Name;
-        PitchEnabled.IsChecked = WahEnabled.IsChecked = FilterEnabled.IsChecked = true;
+        PitchEnabled.IsChecked = DropEnabled.IsChecked = WahEnabled.IsChecked = FilterEnabled.IsChecked = true;
+        DigitalTuningEnabled.IsChecked=true;
         UpdateBoardLayout();
         VerifyCompactLayout();
         StatusText.Text = "Board · AMP → gate → modulações → delay → reverb → CAB final · prévia sem captura real";

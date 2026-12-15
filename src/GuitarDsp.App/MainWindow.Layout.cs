@@ -43,14 +43,16 @@ public partial class MainWindow
     {
         UpdateLayout();
         var content=new Rect(BoardRoot.RenderSize);
-        foreach(var card in new FrameworkElement[]{AudioCard,CompressorCard,PitchCard,WahCard,FilterCard,AmpCard,GatePanel,ModulationCard,TremoloCard,ChorusCard,DelayCard,ReverbCard,CabPanel,PresetsRow,StatsText,PerformanceText}){
+        foreach(var card in new FrameworkElement[]{AudioCard,CompressorCard,PitchCard,DropCard,DigitalTuningCard,WahCard,FilterCard,AmpCard,GatePanel,ModulationCard,TremoloCard,ChorusCard,DelayCard,ReverbCard,CabPanel,PresetsRow,StatsText,PerformanceText}){
             var bounds=card.TransformToAncestor(BoardRoot).TransformBounds(new Rect(card.RenderSize));
             if(bounds.Left<-.5 || bounds.Right>content.Right+.5 || bounds.Bottom>content.Bottom+.5)
                 throw new InvalidOperationException("Controle cortado no board: "+card.Name+" "+bounds+" content "+content);
         }
+        var display=ProcessingCard.TransformToAncestor(ViewportRoot).TransformBounds(new Rect(ProcessingCard.RenderSize));
+        if(display.Left<-.5 || display.Right>ViewportRoot.ActualWidth+.5 || display.Bottom>HeaderStack.ActualHeight+.5)throw new InvalidOperationException("Mostrador fora do cabeçalho.");
         if(BoardScroll.ExtentWidth>BoardScroll.ViewportWidth+1)throw new InvalidOperationException("Rolagem horizontal inesperada.");
         var knobs=Descendants<AmpKnob>(BoardRoot).ToArray();
-        if(knobs.Length!=46 || Descendants<Slider>(BoardRoot).Any())throw new InvalidOperationException("Controles incompletos.");
+        if(knobs.Length!=50 || Descendants<Slider>(BoardRoot).Any())throw new InvalidOperationException("Controles incompletos.");
         foreach(var knob in knobs){
             var bounds=knob.TransformToAncestor(BoardRoot).TransformBounds(new Rect(knob.RenderSize));
             var parent=(FrameworkElement)VisualTreeHelper.GetParent(knob);
@@ -119,6 +121,6 @@ public partial class MainWindow
         if(CurrentTone()!=savedTone || !Descendants<AmpKnob>(BoardRoot).SequenceEqual(originalKnobs))throw new InvalidOperationException("Resize perdeu parâmetros ou recriou controles.");
         Width=previousWidth;Height=previousHeight;UpdateLayout();VerifyResponsiveBounds();
         string? report=Environment.GetEnvironmentVariable("GUITARDSP_UI_REPORT");
-        if(!string.IsNullOrWhiteSpace(report))File.WriteAllText(report,$"Viewport {ViewportRoot.ActualWidth:0}x{ViewportRoot.ActualHeight:0} DIP; board {BoardRoot.ActualWidth:0}x{BoardRoot.ActualHeight:0}; vertical scroll {BoardScroll.ScrollableHeight:0}; 46 knobs 76x96 DIP unscaled; reflow, scroll reachability, no overlap, preset preservation, overlays, pitch/wah LEDs and independent keys, live resize passed.");
+        if(!string.IsNullOrWhiteSpace(report))File.WriteAllText(report,$"Viewport {ViewportRoot.ActualWidth:0}x{ViewportRoot.ActualHeight:0} DIP; board {BoardRoot.ActualWidth:0}x{BoardRoot.ActualHeight:0}; vertical scroll {BoardScroll.ScrollableHeight:0}; 50 knobs 76x96 DIP unscaled; reflow, scroll reachability, no overlap, preset preservation, overlays, pitch/drop/wah LEDs and independent keys, digital tuning compatibility/presets and processing display, live resize passed.");
     }
 }

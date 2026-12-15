@@ -170,7 +170,7 @@ static class PedalChecks
         var result=new float[input.Length];var x=new float[block];var y=new float[block];
         for(int offset=0;offset<input.Length;offset+=block){int n=Math.Min(block,input.Length-offset);Array.Copy(input,offset,x,0,n);p.Process(x,y,n,settings,true);Array.Copy(y,0,result,offset,n);}return result;
     }
-    private static double PeakFrequency(float[] signal,int offset,int rate)
+    internal static double PeakFrequency(float[] signal,int offset,int rate)
     {
         const int size=32768;var fft=new Complex[size];
         for(int n=0;n<size;n++)fft[n].X=signal[offset+n]*(float)(.5-.5*Math.Cos(2*Math.PI*n/size));

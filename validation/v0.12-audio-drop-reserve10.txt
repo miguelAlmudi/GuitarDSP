@@ -1,0 +1,14 @@
+  Muted streams: Microfone (3- USB Audio Device) -> Alto-falantes (3- USB Audio Device)
+  Request 0: input IAudioClient3 compartilhado, period 480, buffer 1056; output IAudioClient3 compartilhado, period 480, buffer 1056
+  Fallback: IN none; OUT none
+  Rates: 48000 -> DSP 48000 -> 48000; duration 10s; events True
+  Stats: underflow 0, dropped 0, discontinuities 1; secondary capture bytes 1921920; timer polls 842
+  Recent DSP 0,993 ms; enabled modules 11; pitch analysis windows 2048 samples (not physical latency)
+  New pedals active: True; pitch mode drop; CAB final (fixed)
+  Model Marshall JCM2000 crunch - Tim R.nam; channel 1; reserve 10 ms; DSP load 41,4%; worst block 6,116 ms; clock correction 723 ppm; captured 480480; rendered 481792
+  Queue targets IN 1152; OUT initial/current 1056/1056; current padding 1056; output empty 2; capture waits 0; protection increases 0
+  Scheduling MMCSS Pro Audio / HIGH; worst service 16,635 ms; render packet 6,273 ms; first empty 3086,886 ms; GC delta 0/0/0
+FAIL Muted WASAPI duplex + second shared capture/render, restart x3: System.Exception: Render queue emptied after priming
+   at Program.<>c__DisplayClass0_0.<<Main>$>b__63() in C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\tests\GuitarDsp.Tests\Program.cs:line 731
+   at Program.<>c__DisplayClass0_0.<<Main>$>g__Test|3(String name, Action body, Boolean hardware, Boolean performance, Boolean pack) in C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\tests\GuitarDsp.Tests\Program.cs:line 25
+RESULT: 0 passed, 1 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\904609df15fe4bb0b4c551872a7ceb18

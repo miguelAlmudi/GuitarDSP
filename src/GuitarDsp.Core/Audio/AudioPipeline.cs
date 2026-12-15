@@ -22,6 +22,7 @@ public sealed class AudioPipeline
     public bool Primed { get; private set; }
     public long Underflows { get; private set; }
     public double WorstDspMs { get; private set; }
+    public double RecentDspMs { get; private set; }
     public double DriftPpm => _correction * 1e6;
     public double DspLoadPercent => _processedFrames == 0 ? 0 : _totalDspMs * _dspRate / (_processedFrames * 10.0);
 
@@ -94,6 +95,7 @@ public sealed class AudioPipeline
             long start = Stopwatch.GetTimestamp();
             _chain.Process(_block, _left, _right, _block.Length, _controls);
             double elapsed = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            RecentDspMs += (1-Math.Exp(-(double)_block.Length/_dspRate/.5))*(elapsed-RecentDspMs);
             WorstDspMs = Math.Max(WorstDspMs, elapsed); _totalDspMs += elapsed; _processedFrames += _block.Length;
             _offset = 0;
         }

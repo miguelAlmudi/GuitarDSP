@@ -44,7 +44,7 @@ No synth, notas isoladas com sinal limpo e captador do braço tendem a facilitar
 
 ## Cadeia fixa com caixa no final
 
-A ordem do áudio e dos cartões na tela é: **Compressor → Pitch → Wah → Filter Lab → Gain → AMP → EQ/Volume → Noise Gate → Phaser → Tremolo → Chorus → Delay → Reverb → Caixa/IR → Master/limite de saída**. O afinador e o detector do gate continuam lendo a entrada dry original em paralelo. O BandLab recebe a mesma entrada física, independente do processamento do GuitarDSP.
+A ordem do áudio e dos cartões na tela é: **Compressor → Afinação Digital → Pitch Up → Pitch Drop → Wah → Filter Lab → Gain → AMP → EQ/Volume → Noise Gate → Phaser → Tremolo → Chorus → Delay → Reverb → Caixa/IR → Master/limite de saída**. O afinador e o detector do gate continuam lendo a entrada dry original em paralelo. O BandLab recebe a mesma entrada física, independente do processamento do GuitarDSP.
 
 Na **0.7.1**, o CAB fica sempre depois de todos os pedais, conforme solicitado, e seu cartão aparece logo depois de Chorus/Delay/Reverb. O seletor de posição foi removido. O gate fica depois do AMP e antes das modulações/ambiências para controlar o ruído do modelo e preservar as caudas. Essa é a cadeia escolhida para este aplicativo; outras ordens são possíveis em equipamentos e estúdios.
 
@@ -61,3 +61,8 @@ Execute `./Build.ps1 -SkipNative` para compilar, testar e publicar usando a DLL 
 O ensaio WASAPI permanece opcional e sai mudo, sem salvar gravação. Defina `GUITARDSP_TEST_INPUT`, `GUITARDSP_TEST_OUTPUT`, opcionalmente `GUITARDSP_TEST_MODEL`, `GUITARDSP_TEST_CHANNEL` (base zero), `GUITARDSP_TEST_SECONDS` e `GUITARDSP_TEST_PEDALS=1`; rode `--audio-only --audio-smoke`. Isso testa segundo cliente compartilhado, não o navegador BandLab real. Veja resultados e limites em VALIDATION.md.
 
 O [UltraRig](https://ultrarig.app/) foi consultado como referência do pedido de pitch/expressão. Os efeitos aqui são independentes, executados no PC, e não usam nem alteram o firmware do aparelho.
+
+
+## 0.12 — Pitch Drop e afinação digital
+
+O novo módulo Drop usa o mesmo DSP do Pitch, com intervalo negativo e acionamento independente. A transposição contínua e o mostrador de processamento estão descritos em [TUNING-DROP.md](TUNING-DROP.md). A cadeia agora inclui Afinação Digital → Up → Drop antes do Wah.
