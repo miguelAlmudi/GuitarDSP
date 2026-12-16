@@ -11,11 +11,13 @@ var root = args.FirstOrDefault(a => !a.StartsWith("--")) ?? Directory.GetCurrent
 root = Path.GetFullPath(root);
 var scratch = Path.Combine(root, "artifacts", "test-data", Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(scratch);
+if(args.Contains("--pitch-eval")){NativePitchEvaluation.Run(root);return 0;}
 int passed = 0, failed = 0;
 void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
 void Near(float actual, double expected, double tolerance = 2e-5) => Check(Math.Abs(actual - expected) <= tolerance, $"{actual} != {expected}");
 void Test(string name, Action body, bool hardware = false, bool performance = false, bool pack = false) {
     if (args.Contains("--pack-profile")) return;
+    if (args.Contains("--duplex-only") && !name.StartsWith("Buffer Duplex",StringComparison.Ordinal)) return;
     if (args.Contains("--pedals-only") && !name.StartsWith("Pedal ",StringComparison.Ordinal)) return;
     if (args.Contains("--pack-only") && !pack) return;
     if (args.Contains("--perf-only") && !performance) return;
@@ -688,6 +690,7 @@ if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared ca
         try {
             string? heavyModel=Environment.GetEnvironmentVariable("GUITARDSP_TEST_MODEL");
             bool withPedals=Environment.GetEnvironmentVariable("GUITARDSP_TEST_PEDALS")=="1";
+            float pitchMix=Environment.GetEnvironmentVariable("GUITARDSP_TEST_PARTIAL_MIX")=="1"?.5f:1;
             string pitchMode=Environment.GetEnvironmentVariable("GUITARDSP_TEST_PITCH_MODE") ?? "all";
             bool otherEffects=Environment.GetEnvironmentVariable("GUITARDSP_TEST_OTHER_FX")!="0";
             bool up=withPedals && pitchMode is "all" or "up",drop=withPedals && pitchMode is "all" or "drop",tuning=withPedals && pitchMode is "all" or "tuning";
@@ -698,7 +701,7 @@ if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared ca
                 heavyModel==null?Path.Combine(root, "assets", "GuitarDSP-Cab-Demo.wav"):Path.Combine(root,"assets","factory","IRs","Jester Brutal 4x12 - Blend 6.wav"), new(Muted: true,GainDb:heavyModel==null?0:33,
                     Gate: new(heavyModel==null && otherEffects), Effects: new(ChorusEnabled: otherEffects, DelayEnabled: otherEffects, ReverbEnabled: otherEffects),
                     Amp: new(BassDb: 3, MidDb: -2, TrebleDb: 2, PresenceDb: 1, DepthDb: 2, VolumeDb: -3),
-                    Pedals:withPedals?new(new(up,12),new(otherEffects),new(otherEffects),new(otherEffects,TremoloEnabled:otherEffects),Wah:new(otherEffects),Drop:new(drop,-12),Tuning:new(tuning)):null,PitchActive:up,WahActive:withPedals,DropActive:drop))
+                    Pedals:withPedals?new(new(up,12,Mix:pitchMix),new(otherEffects),new(otherEffects),new(otherEffects,TremoloEnabled:otherEffects),Wah:new(otherEffects),Drop:new(drop,-12,Mix:pitchMix),Tuning:new(tuning)):null,PitchActive:up,WahActive:withPedals,DropActive:drop))
                 .WaitAsync(TimeSpan.FromSeconds(20)).GetAwaiter().GetResult();
             using var enumerator = new MMDeviceEnumerator();
             using var inDevice = enumerator.GetDevice(input.Id); using var outDevice = enumerator.GetDevice(output.Id);
@@ -723,10 +726,11 @@ if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared ca
                 Console.WriteLine($"  Fallback: IN {report.Input.FallbackReason ?? "none"}; OUT {report.Output.FallbackReason ?? "none"}");
                 Console.WriteLine($"  Rates: {report.InputSampleRate} -> DSP {report.SampleRate} -> {report.OutputSampleRate}; duration {seconds}s; events {request!=128}");
                 Console.WriteLine($"  Stats: underflow {stats.UnderflowFrames}, dropped {stats.DroppedFrames}, discontinuities {stats.Discontinuities}; secondary capture bytes {observedBytes}; timer polls {stats.TimerPolls}");
-                if(withPedals) Check(stats.RecentDspMs>0 && stats.PitchWindowSamples==2048*((up?1:0)+(drop?1:0))+DspChain.TuningWindowSize*(tuning?1:0) && stats.ActiveEffects==(otherEffects?(heavyModel==null?11:10):2)+(up?1:0)+(drop?1:0)+(tuning?1:0),"New telemetry invalid");
-                Console.WriteLine($"  Recent DSP {stats.RecentDspMs:F3} ms; enabled modules {stats.ActiveEffects}; pitch analysis windows {stats.PitchWindowSamples} samples (not physical latency)");
+                if(withPedals) Check(stats.RecentDspMs>0 && stats.PitchWindowSamples==((up || drop || tuning)?PitchRack.ReportedBufferingSamples(report.SampleRate,tuning):0) && stats.ActiveEffects==(otherEffects?(heavyModel==null?11:10):2)+(up?1:0)+(drop?1:0)+(tuning?1:0),"New telemetry invalid");
+                Console.WriteLine($"  Recent DSP {stats.RecentDspMs:F3} ms; enabled modules {stats.ActiveEffects}; pitch buffering reference {stats.PitchWindowSamples} samples (not physical latency)");
                 Console.WriteLine($"  New pedals active: {withPedals}; pitch mode {pitchMode}; other FX {otherEffects}; CAB final (fixed)");
                 Console.WriteLine($"  Model {heavyModel??"LSTM fixture"}; channel {testChannel+1}; reserve {report.SafetyBufferMs} ms; DSP load {stats.DspLoadPercent:F1}%; worst block {stats.WorstDspMs:F3} ms; clock correction {stats.DriftPpm:F0} ppm; captured {stats.CapturedFrames}; rendered {stats.RenderedFrames}");
+                Console.WriteLine($"  Wet queue {stats.WetQueuedFrames} / target {stats.WetTargetFrames}; combined application inventory target {report.CaptureTargetFrames+stats.WetTargetFrames*(double)report.InputSampleRate/report.OutputSampleRate:F1} input frames");
                 Console.WriteLine($"  Queue targets IN {report.CaptureTargetFrames}; OUT initial/current {report.RenderTargetFrames}/{stats.RenderTargetFrames}; current padding {stats.OutputPaddingFrames}; output empty {stats.RenderStarvations}; capture waits {stats.CaptureWaits}; protection increases {stats.ProtectionIncreases}");
                 Console.WriteLine($"  Scheduling {report.SchedulingNote}; worst service {stats.WorstServiceMs:F3} ms; render packet {stats.WorstRenderMs:F3} ms; first empty {stats.FirstRenderStarvationMs:F3} ms; GC delta {GC.CollectionCount(0)-gc0}/{GC.CollectionCount(1)-gc1}/{GC.CollectionCount(2)-gc2}");
                 Check(stats.RenderStarvations==0,"Render queue emptied after priming");
@@ -772,6 +776,8 @@ if(args.Contains("--perf-only")) Test("Factory NAM/IR throughput and synthetic o
 PedalChecks.Run((name,body)=>Test("Pedal "+name,body),root,scratch);
 WahChecks.RunTests((name,body)=>Test("Pedal "+name,body),scratch);
 DropChecks.Run((name,body)=>Test("Pedal "+name,body),scratch);
+DuplexChecks.Run((name,body)=>Test("Buffer Duplex "+name,body));
+PitchRackChecks.Run((name,body)=>Test("Pedal "+name,body));
 if(args.Contains("--drop-perf")) DropChecks.Performance((name,body)=>Test("Pedal "+name,body,performance:true),root);
 if(args.Contains("--pedal-perf")) PedalChecks.Performance((name,body)=>Test("Pedal "+name,body,performance:true),root);
 Console.WriteLine($"RESULT: {passed} passed, {failed} failed. Fixtures: {scratch}");

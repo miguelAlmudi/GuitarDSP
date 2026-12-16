@@ -3,6 +3,7 @@ using NAudio.Dsp;
 namespace GuitarDsp.Core.Dsp;
 
 /// <summary>Original streaming phase vocoder: 2048/256 by default, 4096/512 for continuous tuning.
+/// Legacy reference retained for comparison/tests. Live monitoring uses PitchRack.
 /// Creative pitch bend without formant preservation or proprietary pedal algorithms.</summary>
 public sealed class PitchPedal
 {

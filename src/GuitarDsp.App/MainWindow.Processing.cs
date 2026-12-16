@@ -21,12 +21,12 @@ public partial class MainWindow
         DspBudgetText.ToolTip="Tempo recente medido da cadeia DSP por bloco de 128 amostras (média suavizada de 0,5 s). Não inclui driver, conversão de taxa ou CPU total. Não deve ser somado às filas como atraso fixo. Pico da sessão: "+$"{stats?.WorstDspMs ?? 0:0.00} ms.";
         if(stats!=null && report!=null) {
             double windowMs=1000.0*stats.PitchWindowSamples/report.SampleRate;
-            PitchDelayText.Text=$"Janelas pitch em uso: {windowMs:0.0} ms (referência)";
-            PitchDelayText.ToolTip="Soma das janelas dos estágios que misturam sinal transposto, inclusive no retorno: Up/Drop usam 2048 amostras; Afinação Digital usa 4096 para separar melhor notas próximas. Referência do algoritmo, não latência física medida; com mix parcial existe também caminho dry. Estágios em série acumulam janelas.";
-            QueueDelayText.Text=$"Filas agora: entrada {1000.0*stats.QueuedFrames/report.InputSampleRate:0.0} ms + saída {1000.0*stats.OutputPaddingFrames/report.OutputSampleRate:0.0} ms · latência total não medida.";
+            PitchDelayText.Text=$"Pitch: buffering do algoritmo: {windowMs:0.0} ms (referência)";
+            PitchDelayText.ToolTip="Up, Drop e afinação compartilham análise e síntese: os atrasos não se somam por pedal. Mix parcial pode gerar até quatro vozes alinhadas. Inclui o bloco de automação de 16 amostras. É referência de buffering do software, não latência física medida.";
+            QueueDelayText.Text=$"Filas agora: entrada {1000.0*stats.QueuedFrames/report.InputSampleRate:0.0} ms + wet pronto {1000.0*stats.WetQueuedFrames/report.OutputSampleRate:0.0} ms + saída {1000.0*stats.OutputPaddingFrames/report.OutputSampleRate:0.0} ms · latência total não medida.";
             if(stats.RenderStarvations>0)QueueDelayText.Text+=$" · ALERTA: saída esvaziou {stats.RenderStarvations} vez(es). Reduza os efeitos ou revise período/reserva.";
         } else {
-            PitchDelayText.Text="Janelas a 48 kHz: Up/Drop 42,7 ms · Afinação 85,3 ms";
+            PitchDelayText.Text="Buffer pitch a 48 kHz: Up/Drop 27,0 ms · Afinação 48,3 ms (compartilhado)";
             QueueDelayText.Text="Filas e processamento aparecem ao iniciar. AMP/CAB mantêm histórico mesmo em bypass; reverberação e ecos têm seus próprios tempos.";
         }
     }

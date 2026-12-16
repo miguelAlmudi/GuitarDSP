@@ -7,7 +7,7 @@ public sealed class DspChain : IDisposable
     public const int BlockSize = 128;
     public const int TuningWindowSize=4096;
     private readonly NativeModel? _amp, _cab, _cabSecond;
-    private readonly PitchPedal _pitch, _drop, _tuning;
+    private readonly PitchRack _pitchRack;
     private DigitalTuningSettings? _tuningSettings;
     private int _tuningSemitones;
     private readonly WahPedal _wah;
@@ -29,7 +29,7 @@ public sealed class DspChain : IDisposable
     public float GateReductionDb => _gate.ReductionDb;
     public int ActiveEffects { get; private set; }
     // Analysis-window reference only; not a measured end-to-end delay.
-    public int PitchWindowSamples => (_pitch.WetActive?_pitch.AnalysisSize:0)+(_drop.WetActive?_drop.AnalysisSize:0)+(_tuning.WetActive?_tuning.AnalysisSize:0);
+    public int PitchWindowSamples => _pitchRack.BufferingSamples;
 
     public DspChain(string? modelPath, string? irPath, int sampleRate, DspControls controls)
     {
@@ -38,7 +38,6 @@ public sealed class DspChain : IDisposable
         controls.Gate?.Validate();
         controls.Pedals?.Validate();
         var pedals = controls.Pedals ?? PedalSettings.Default;
-        _pitch = new(sampleRate); _drop = new(sampleRate); _tuning = new(sampleRate,TuningWindowSize);
         _compressor = new(sampleRate); _filter = new(sampleRate, pedals.Filter ?? FilterSettings.Default);
         _modulation = new(sampleRate);
         _wah = new(sampleRate,pedals.Wah);
@@ -51,6 +50,7 @@ public sealed class DspChain : IDisposable
         _fadeStep = 1f / (.02f * sampleRate);
         _gain = MathF.Pow(10, controls.GainDb / 20); _master = MathF.Pow(10, controls.MasterDb / 20);
         try {
+            _pitchRack=new(sampleRate);
             if (modelPath != null) _amp = NativeModel.Open(modelPath, sampleRate, BlockSize, false);
             if (irPath != null) {
                 _cab = NativeModel.Open(irPath, sampleRate, BlockSize, true);
@@ -71,9 +71,7 @@ public sealed class DspChain : IDisposable
         if(!ReferenceEquals(tuning,_tuningSettings)) { _tuningSemitones=tuning.Semitones;_tuningSettings=tuning; }
         Array.Copy(input, _pedal, count);
         _compressor.Process(_pedal, count, pedals.Compressor ?? CompressorSettings.Default);
-        _tuning.Process(_pedal,_shifted,count,tuning.Enabled,_tuningSemitones,40,40,1,true);
-        _pitch.Process(_shifted, _pedal, count, pedals.Pitch ?? PitchSettings.Default, controls.PitchActive);
-        _drop.Process(_pedal,_shifted,count,pedals.Drop ?? PitchSettings.DropDefault,controls.DropActive);
+        _pitchRack.Process(_pedal,_shifted,count,pedals.Pitch ?? PitchSettings.Default,pedals.Drop ?? PitchSettings.DropDefault,tuning.Enabled,_tuningSemitones,controls.PitchActive,controls.DropActive);
         _wah.Process(_shifted,count,pedals.Wah ?? WahSettings.Default,controls.WahActive);
         _filter.Process(_shifted, count, pedals.Filter ?? FilterSettings.Default);
         var targetGain = MathF.Pow(10, Math.Clamp(controls.GainDb, -24, 36) / 20);
@@ -115,5 +113,5 @@ public sealed class DspChain : IDisposable
             right[n] = controls.Muted ? 0 : Math.Clamp(r, -.98f, .98f);
         }
     }
-    public void Dispose() { _cabSecond?.Dispose(); _cab?.Dispose(); _amp?.Dispose(); }
+    public void Dispose() { _pitchRack?.Dispose(); _cabSecond?.Dispose(); _cab?.Dispose(); _amp?.Dispose(); }
 }

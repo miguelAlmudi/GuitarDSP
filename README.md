@@ -1,10 +1,14 @@
-# GuitarDSP 0.12 — Windows x64
+# GuitarDSP 0.13 — Windows x64
+
+A **0.13** separa captura/entrega do cálculo DSP, redistribui a reserva para áudio wet preparado e usa um rack compartilhado de afinação/Up/Drop. A síntese central curta reduz o buffering de referência a **27,0 ms no Up/Drop** e **48,3 ms com afinação a 48 kHz**; os três juntos compartilham 48,3 ms, em vez de somar três janelas. O teste sintético de ataque e a metodologia estão em [AUDIO-PERFORMANCE.md](AUDIO-PERFORMANCE.md). **Isso não é latência física medida.** O WASAPI continua compartilhado para coexistir com outro capturador/reprodutor, como o BandLab.
+
+O aplicativo agora requer as DLLs **GuitarDsp.Native.dll e GuitarDsp.Pitch.dll**, ambas incluídas no ZIP. Extraia em uma pasta nova; seus presets locais são preservados. A biblioteca continua com 35 NAMs, 34 IRs e 35 presets, sem mudanças nos arquivos do pack.
 
 A versão **0.12** acrescenta **Pitch Drop** com tecla própria (D por padrão), LED, segurar/alternar, intervalo de −24 a 0 semitons e tempos de descida/retorno. A **Afinação Digital** transpõe o sinal wet continuamente: escolha a afinação física e uma saída compatível, como E → C padrão ou Drop D → Drop C. Uma entrada mono não separa as cordas: E padrão → Drop D/C não é uma conversão suportada. A entrada dry do BandLab continua independente, conforme a configuração da sua interface.
 
-**Limite observado:** os testes de software passaram, mas o ensaio USB com os novos efeitos ainda registrou esvaziamentos da saída. O painel sinaliza esse risco; esta revisão não está validada como livre de cortes. Afinação contínua experimental: janela de referência de 85,3 ms a 48 kHz. Detalhes em [VALIDATION.md](VALIDATION.md).
+Os esvaziamentos detectados na 0.12 motivaram a nova entrega separada; os resultados de estabilidade desta revisão estão em [VALIDATION.md](VALIDATION.md). A afinação continua experimental quanto à qualidade perceptual, e a entrada mono não separa cordas.
 
-O mostrador fixo conta **14 módulos possíveis**, mede DSP recente/pico por bloco e mostra as filas e as janelas de análise dos pitches em uso. CPU, filas e janela de análise são informações diferentes; **latência total física não medida**. Guia de uso e limites: [TUNING-DROP.md](TUNING-DROP.md).
+O mostrador fixo conta **14 módulos possíveis**, mede DSP recente/pico por bloco e mostra as filas e o buffering compartilhado dos pitches em uso. CPU, filas e janela de análise são informações diferentes; **latência total física não medida**. Guia de uso e limites: [TUNING-DROP.md](TUNING-DROP.md).
 
 A versão **0.11** identifica o uso sugerido nos menus de AMP, IR e presets: **Clean**, **Overdrive / Crunch**, **Distorção**, **Fuzz** ou combinações. Os IRs usam o prefixo **Sug.**, pois uma resposta de caixa não produz distorção sozinha. A biblioteca inclui **35 NAMs, 34 IRs e 35 presets**: mais 10 capturas de amplificadores e 10 variações de IR. Os 10 presets novos são instalados separadamente, preservando os antigos, os seus ajustes e as exclusões. Arquivos externos sem classificação verificada mostram **Não classificado**. Guia, fontes e limites em [TONES.md](TONES.md).
 
@@ -97,7 +101,7 @@ Na pasta do projeto:
 
 Se a política local bloquear scripts, use uma política apenas para o processo, conforme as regras da sua máquina: `powershell -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1 -SkipNative`. Não é necessário executar como administrador.
 
-Saída: `artifacts/GuitarDSP-win-x64/GuitarDSP.exe`. Solução `GuitarDSP.sln` também pode ser aberta no Visual Studio. Antes do primeiro build .NET, compile a DLL ou preserve `native/bin/x64/Release/GuitarDsp.Native.dll` fornecida. A ponte C exporta ABI 2, usa `float32`/cdecl e handles com destruição determinística via `SafeHandle`. Todos os componentes de áudio são x64.
+Saída: `artifacts/GuitarDSP-win-x64/GuitarDSP.exe`. Solução `GuitarDSP.sln` também pode ser aberta no Visual Studio. Antes do primeiro build .NET, compile as DLLs ou preserve `native/bin/x64/Release/GuitarDsp.Native.dll` e `GuitarDsp.Pitch.dll` fornecidas. A ponte C exporta ABI 2, usa `float32`/cdecl e handles com destruição determinística via `SafeHandle`. Todos os componentes de áudio são x64.
 
 Dependências fixadas: NAudio.Core/WASAPI **3.3.0** (NuGet), NAM Core **0.6.2** commit `c52bc01c510fefeb466b674a6f4441719f690177`, Eigen commit `bc3b39870ecb690a623a3f49149a358b95c5781d`. Ver [licenças e fontes](THIRD-PARTY-NOTICES.md). O comando de restore usa lockfiles. O build MSVC/CMake está fornecido, mas o binário entregue foi compilado e testado com MinGW-w64/GCC, pois a instalação local do Visual Studio estava incompleta.
 

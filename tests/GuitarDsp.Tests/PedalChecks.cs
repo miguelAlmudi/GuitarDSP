@@ -162,7 +162,7 @@ static class PedalChecks
                     Check(load<80,"Sustained DSP workload exceeds 80% budget on this machine");
                 }
             } finally {NativeModel.EndAudioThread(mode);}
-            File.WriteAllLines(Path.Combine(root,"validation","v0.10.1-pedal-cost.csv"),rows);
+            File.WriteAllLines(Path.Combine(root,"validation","v0.13-pedal-cost.csv"),rows);
         });
     }
     private static float[] Pitch(PitchPedal p,float[] input,PitchSettings settings,int block)

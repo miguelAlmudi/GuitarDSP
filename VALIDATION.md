@@ -1,3 +1,35 @@
+# Validação 0.13 — Entrega de áudio separada e pitch compartilhado
+
+Data: **16 de dezembro de 2026**. Captura/reprodução e DSP agora executam em trabalhadores separados, ligados por filas SPSC pré-alocadas. A reserva protege áudio wet pronto; a captura, o processamento em trânsito e as duas saídas de fila entram no controle de relógio na linha de tempo do I/O. O monitor inicia a reprodução somente depois de preparar áudio. O modo continua WASAPI compartilhado, sem driver virtual ou mudança nas configurações do Windows. Arquitetura, alvos e método em [AUDIO-PERFORMANCE.md](AUDIO-PERFORMANCE.md).
+
+**92 testes de software aprovados, 0 falhas**; build Release sem avisos/erros. Incluem saturação/wrap e acesso simultâneo às filas, 200 mil frames estéreo sem perda, ausência de alocação gerenciada no laço aquecido, precisão de transposição, mixes parciais, rampas/retorno, cancelamento Up/Drop, persistência e regressões dos outros efeitos. As simulações de duplex com entrega assíncrona e pausas DSP de 8 ms cobrem 44,1→48, 48→44,1 e 48→48 kHz durante 60 s simulados por caso: nenhum esvaziamento, underflow ou descarte, com correções finais de 499,9/−499,5/0,0 ppm para relógios impostos de +500/−500/0 ppm. Após o ajuste final da proteção da saída com reserva zero, os quatro grupos `--duplex-only` foram novamente aprovados.
+
+**Ensaio WASAPI final — 9 sessões, 120 segundos ao todo:** entrada USB 3 mono e saída USB 3 estéreo, ambas em 48 kHz, com período real de 480 frames e capacidade de 1056 frames. Marshall JCM2000 crunch + IR, afinação/Up/Drop simultâneos com mixes parciais (até quatro vozes), demais pedais e afinador ativos. Gate em bypass; 13 módulos habilitados. A saída foi mantida muda, sem salvar áudio. Uma segunda captura e uma segunda reprodução compartilhadas ficaram abertas simultaneamente no mesmo processo.
+
+| Reserva | Sessões mínimo / 128 / padrão | Alvo captura / wet | Saída inicial | Esvaziamentos / underflows / descartes |
+|---|---|---|---|---|
+| 0 ms | 3 × 20 s | 160 / 512 frames | 1056 frames | 0 / 0 / 0 |
+| 10 ms | 3 × 10 s | 160 / 992 frames | 576 frames | 0 / 0 / 0 |
+| 20 ms | 3 × 10 s | 160 / 1472 frames | 576 frames | 0 / 0 / 0 |
+
+Todos os pedidos usaram o período realmente aceito de **480**, inclusive a seleção de 128. As rodadas de mínimo/padrão usaram eventos; a rodada de 128 exercitou o fallback de consulta. Com 10/20 ms, a proteção da saída pôde crescer automaticamente conforme os atrasos observados, sem ultrapassar a capacidade do driver. Houve uma descontinuidade reportada por abertura, zero erros fatais e delta de GC 0/0/0 em todas essas sessões. A segunda captura recebeu dados em todos os casos. Os logs finais são `v0.13-audio-reserve0-final.txt`, `v0.13-audio-reserve10.txt` e `v0.13-audio-reserve20.txt`.
+
+O ensaio exploratório `v0.13-audio-reserve0.txt` teve **um esvaziamento em 10 s** quando a saída também começava reduzida sem reserva. A correção final conserva o alvo original de saída nessa opção; a repetição de três sessões de 20 s acima passou. O log de falha foi preservado. Nos testes de zero reserva finais, o pior bloco DSP chegou a 9,652 ms e o pior atendimento de I/O a 6,630 ms: separar a entrega protege contra picos, mas não elimina o custo nem oferece garantia para qualquer carga, driver ou duração.
+
+**Pitch e afinação:** uma única análise compartilhada substitui três processadores em série. Up/Drop mantêm análise 2048, afinação 4096 a 48 kHz; a síntese central usa 512 e hop 256, com phase locking. Referência de buffering, incluindo automação de 16 amostras: **1295 amostras / 26,98 ms** para Up/Drop e **2319 / 48,31 ms** para afinação ou afinação + Up + Drop. O caminho em repouso volta a dry após o fade; vozes parciais continuam alinhadas. São referências de software, não latência física de ida/volta.
+
+No sinal gaussiano sintético de 440 Hz, medindo o pico RMS em janela de 256 amostras, o atraso do ataque mudou de **34,15→27,75 ms** (Up), **62,92→48,88 ms** (afinação) e **150,77→48,88 ms** (três pitches). O acorde sintético E2/A2/C#3 → D2/G2/B2 fica dentro de aproximadamente 1 cent nesse teste. Isso não equivale à qualidade perceptual de uma guitarra real, nem permite afinar cordas separadamente em uma entrada mono.
+
+**Perfil offline final:** mesmo NAM/IR, 48 kHz/128 frames, aquecimento de 1000 blocos e 3750 blocos medidos por cenário. AMP/CAB: média 0,5735 ms; Up 0,6470; Drop 0,6611; afinação 0,7564; três pitches 0,7596; todos os efeitos 0,7699 ms (28,9% do orçamento). Todos os efeitos com mixes parciais: média **1,0566 ms**, p99 **2,2399 ms**, máximo **2,9229 ms**, 39,6% do orçamento médio. Zero bytes gerenciados alocados no laço medido. Buffers/planos nativos são pré-alocados por implementação; não foi medida a heap nativa. Uma afinação isolada pode custar mais CPU que na 0.12; o ganho principal é na entrega e no atraso compartilhado. Dados em `v0.13-pitch-performance.txt` e `v0.13-pitch-cost.csv`.
+
+**Interface:** teste WPF final aprovado em 1920×1040, 960×1040, 683×728 e 560×728, com perfis isolados. Os 50 knobs, teclas/LEDs independentes, menus, presets, redimensionamento e acesso por rolagem foram preservados. O mostrador inclui fila wet pronta e buffering compartilhado, sem somar três janelas. Logs `v0.13-ui-*.txt`.
+
+**Dependências e conteúdo:** NAM ABI 2 preservada; SHA-256 de `GuitarDsp.Native.dll`: `D46229152E951E8458A5F61DF1338ADC6628074BE8048CBA2E07C87947213A38`. A DLL adicional `GuitarDsp.Pitch.dll` tem ABI própria 1 e depende somente de KERNEL32/msvcrt no build distribuído. O DSP de pitch é próprio MIT; a FFT usa Signalsmith Linear 0.6.6 MIT, revisão `7bb1c8f36794d6980080ce817c91f8da8fe56a66`, com fontes e licença incluídos. Signalsmith Stretch e SoundTouch foram avaliados, mas não foram incorporados. Pack inalterado: **35 NAMs, 34 IRs e 35 presets**, com licenças e procedência preservadas.
+
+**Limites:** nenhum teste físico de ida/volta, audição de guitarra ou sessão no navegador BandLab foi realizado. A coexistência foi exercitada com clientes WASAPI adicionais, não com a cadeia completa do navegador. A combinação de taxas diferentes foi validada em simulação/regressão; o ensaio de hardware final foi 48→48 kHz. A ausência de esvaziamentos nesses ensaios não garante ausência de cortes em toda configuração. Comece com reserva de 10 ms; se necessário, use 20 ms e acompanhe os contadores. Os resultados 0.12 abaixo são históricos e não descrevem a entrega corrigida da 0.13.
+
+---
+
 # Validação 0.12 — Pitch Drop, afinação digital e mostrador
 
 Data: **15 de dezembro de 2026**. Pitch Drop independente (−24 a 0 st), gestos locais/LED e preferências de tecla migradas sem conflito. Afinação digital uniforme por catálogo de intervalos de cada corda, sem alegar separação de cordas na entrada mono. E padrão → Drop D/C é rejeitado; Drop D → Drop C e E → C/D padrão são suportados. Presets antigos continuam com os novos módulos desligados. O indicador fixo conta módulos habilitados (até 14), tempo recente/pico de DSP, janelas de pitch efetivamente misturadas e ocupação instantânea das filas. A saída esvaziada produz alerta visível.

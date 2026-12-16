@@ -1,5 +1,8 @@
 # Pedais — GuitarDSP 0.10
 
+**Atualização 0.13:** o aplicativo usa um rack de pitch compartilhado com FFT nativa, síntese curta e fases coerentes, preservando os controles. As descrições abaixo sobre FFT NAudio/2048-4096 pertencem ao algoritmo anterior, mantido no código para comparação. A arquitetura atual e os atrasos estão em [AUDIO-PERFORMANCE.md](AUDIO-PERFORMANCE.md).
+
+
 Interface responsiva, rolagem, gestos dos knobs e painéis: [LAYOUT.md](LAYOUT.md).
 
 Novo wah com tecla independente: [WAH.md](WAH.md).

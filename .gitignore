@@ -11,3 +11,4 @@ native/build*/
 !native/bin/x64/Release/
 native/bin/x64/Release/*
 !native/bin/x64/Release/GuitarDsp.Native.dll
+!native/bin/x64/Release/GuitarDsp.Pitch.dll

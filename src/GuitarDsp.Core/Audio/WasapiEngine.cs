@@ -7,11 +7,11 @@ using NAudio.Wave;
 
 namespace GuitarDsp.Core.Audio;
 
-public sealed class WasapiEngine : IAsyncDisposable
+public sealed partial class WasapiEngine : IAsyncDisposable
 {
     private readonly bool _useEventWakeups;
     // Timer-only mode is also useful for diagnosing a driver that fails to signal events.
-    public WasapiEngine(bool useEventWakeups = true) => _useEventWakeups = useEventWakeups;
+    public WasapiEngine(bool useEventWakeups = true) => _useEventWakeups=useEventWakeups;
     private readonly EventWaitHandle _stop = new(false, EventResetMode.ManualReset);
     private readonly TaskCompletionSource<EngineReport> _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _finished = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -28,7 +28,8 @@ public sealed class WasapiEngine : IAsyncDisposable
     private double _driftPpm;
     private long _timerPolls;
     private double _dspLoad, _recentDspMs;
-    private int _activeEffects, _pitchWindowSamples;
+    private double _clockAdjustment,_clockError;
+    private int _activeEffects, _pitchWindowSamples, _wetQueued, _wetTarget;
     private long _capturedFrames, _renderedFrames;
     private int _captureTarget, _renderTarget, _outputPadding, _protectionIncreases;
     private long _renderStarvations, _captureWaits;
@@ -57,7 +58,7 @@ public sealed class WasapiEngine : IAsyncDisposable
         Volatile.Read(ref _dspLoad), Interlocked.Read(ref _capturedFrames), Interlocked.Read(ref _renderedFrames),
         Volatile.Read(ref _captureTarget), Volatile.Read(ref _renderTarget), Volatile.Read(ref _outputPadding),
         Interlocked.Read(ref _renderStarvations), Interlocked.Read(ref _captureWaits), Volatile.Read(ref _protectionIncreases),
-        Volatile.Read(ref _worstServiceMs), Volatile.Read(ref _worstRenderMs), Volatile.Read(ref _firstRenderStarvationMs), Volatile.Read(ref _recentDspMs), Volatile.Read(ref _activeEffects), Volatile.Read(ref _pitchWindowSamples));
+        Volatile.Read(ref _worstServiceMs), Volatile.Read(ref _worstRenderMs), Volatile.Read(ref _firstRenderStarvationMs), Volatile.Read(ref _recentDspMs), Volatile.Read(ref _activeEffects), Volatile.Read(ref _pitchWindowSamples), Volatile.Read(ref _wetQueued), Volatile.Read(ref _wetTarget));
 
     public static IReadOnlyList<DeviceChoice> Devices(DataFlow flow)
     {
@@ -86,175 +87,117 @@ public sealed class WasapiEngine : IAsyncDisposable
 
     private void Run(AudioSettings settings, string? model, string? ir)
     {
-        IntPtr mmcss = IntPtr.Zero;
-        uint previousFloatMode = 0; bool floatModeChanged = false;
-        bool timerResolutionChanged = false;
+        IntPtr mmcss=IntPtr.Zero;uint previousFloatMode=0;bool floating=false,timerResolutionChanged=false;
         try {
-            previousFloatMode = NativeModel.BeginAudioThread(); floatModeChanged = true;
-            using var enumerator = new MMDeviceEnumerator();
-            using var inputDevice = enumerator.GetDevice(settings.InputId);
-            using var outputDevice = enumerator.GetDevice(settings.OutputId);
-            using var captureEvent = new EventWaitHandle(false, EventResetMode.AutoReset);
-            using var renderEvent = new EventWaitHandle(false, EventResetMode.AutoReset);
-            using var input = Endpoint.Open(inputDevice, captureEvent, settings.RequestedFrames);
-            using var output = Endpoint.Open(outputDevice, renderEvent, settings.RequestedFrames);
-            var inFormat = input.Format; var outFormat = output.Format;
-            if (settings.InputChannel < 0 || settings.InputChannel >= inFormat.Channels)
-                throw new InvalidOperationException("Canal de entrada indisponível. Atualize os dispositivos.");
-            if (outFormat.Channels > 8) throw new NotSupportedException("Este MVP suporta saída de até 8 canais; usa L/R nos dois primeiros.");
-            var decoder = new SampleCodec(inFormat); var encoder = new SampleCodec(outFormat);
-            // A model's declared rate takes priority over the endpoints. Legacy NAMs and the
-            // built-in drive use 48 kHz, the rate at which the factory pack was validated.
-            int dspRate = 48000;
-            if (model != null) {
-                using var probe = NativeModel.Open(model, 0, DspChain.BlockSize, false);
-                if (probe.ExpectedRate > 0) dspRate = checked((int)Math.Round(probe.ExpectedRate));
-            }
-            WarmUpDsp(model, ir, dspRate, Volatile.Read(ref _controls));
-            using var chain = new DspChain(model, ir, dspRate, Volatile.Read(ref _controls));
-            using var tuner = new LiveTuner(inFormat.SampleRate);
-            lock (_tunerSync) { _tuner = tuner; tuner.SetEnabled(_tunerEnabled); }
-            var plan = AudioBufferPlan.Create(inFormat.SampleRate, dspRate, outFormat.SampleRate,
-                input.Report.PeriodFrames, output.Report.PeriodFrames, output.Client.BufferSize, settings.SafetyBufferMs);
-            int target = plan.CaptureTargetFrames;
-            var renderGuard = new RenderQueueGuard(outFormat.SampleRate, output.Report.PeriodFrames, output.Client.BufferSize, plan.RenderTargetFrames);
-            _captureTarget = target; _renderTarget = renderGuard.TargetFrames;
-            var queue = new MonoQueue(Math.Max(4096, 8 * target));
-            var pipeline = new AudioPipeline(queue, chain, inFormat.SampleRate, dspRate, outFormat.SampleRate, target, Volatile.Read(ref _controls));
-            var preparedLeft = new float[output.Client.BufferSize]; var preparedRight = new float[output.Client.BufferSize];
-            int renderPacketFrames = Math.Min(output.Report.PeriodFrames,
-                Math.Max(1, (int)Math.Floor((double)DspChain.BlockSize * outFormat.SampleRate / dspRate)));
-            var capture = input.Client.AudioCaptureClient; var render = output.Client.AudioRenderClient;
-            var waits = _useEventWakeups ? new WaitHandle[] { _stop, captureEvent, renderEvent } : [_stop];
-            mmcss = AvSetMmThreadCharacteristics("Pro Audio", out _);
+            previousFloatMode=NativeModel.BeginAudioThread();floating=true;
+            using var enumerator=new MMDeviceEnumerator();
+            using var inputDevice=enumerator.GetDevice(settings.InputId);using var outputDevice=enumerator.GetDevice(settings.OutputId);
+            using var captureEvent=new EventWaitHandle(false,EventResetMode.AutoReset);using var renderEvent=new EventWaitHandle(false,EventResetMode.AutoReset);
+            using var input=Endpoint.Open(inputDevice,captureEvent,settings.RequestedFrames);using var output=Endpoint.Open(outputDevice,renderEvent,settings.RequestedFrames);
+            var inFormat=input.Format;var outFormat=output.Format;
+            if(settings.InputChannel<0 || settings.InputChannel>=inFormat.Channels)throw new InvalidOperationException("Canal de entrada indisponível. Atualize os dispositivos.");
+            if(outFormat.Channels>8)throw new NotSupportedException("Este MVP suporta saída de até 8 canais; usa L/R nos dois primeiros.");
+            var decoder=new SampleCodec(inFormat);var encoder=new SampleCodec(outFormat);
+            int dspRate=48000;
+            if(model!=null){using var probe=NativeModel.Open(model,0,DspChain.BlockSize,false);if(probe.ExpectedRate>0)dspRate=checked((int)Math.Round(probe.ExpectedRate));}
+            var plan=DuplexBufferPlan.Create(inFormat.SampleRate,dspRate,outFormat.SampleRate,input.Report.PeriodFrames,output.Report.PeriodFrames,output.Client.BufferSize,settings.SafetyBufferMs);
+            _captureTarget=plan.CaptureTargetFrames;_renderTarget=plan.RenderTargetFrames;_wetTarget=plan.WetTargetFrames;
+            using var worker=new DspWorker(this,model,ir,inFormat.SampleRate,dspRate,outFormat.SampleRate,plan);worker.Start();
+            using var tuner=new LiveTuner(inFormat.SampleRate);lock(_tunerSync){_tuner=tuner;tuner.SetEnabled(_tunerEnabled);}
+            var guard=new RenderQueueGuard(outFormat.SampleRate,output.Report.PeriodFrames,output.Client.BufferSize,plan.RenderTargetFrames);
+            int packet=Math.Min(output.Report.PeriodFrames,Math.Max(1,(int)Math.Floor((double)DspChain.BlockSize*outFormat.SampleRate/dspRate)));
+            var left=new float[packet];var right=new float[packet];
+            var capture=input.Client.AudioCaptureClient;var render=output.Client.AudioRenderClient;
+            var waits=_useEventWakeups?new WaitHandle[]{_stop,captureEvent,renderEvent,worker.WetAvailable}:new WaitHandle[]{_stop,worker.WetAvailable};
+            mmcss=AvSetMmThreadCharacteristics("Pro Audio",out _);
             string scheduling;
-            if (mmcss != IntPtr.Zero) {
-                bool high = AvSetMmThreadPriority(mmcss, 1); // AVRT_PRIORITY_HIGH, per avrt.h
-                scheduling = high ? "MMCSS Pro Audio / HIGH" : $"MMCSS Pro Audio / prioridade padrão (erro {Marshal.GetLastPInvokeError()})";
-            } else {
-                int error = Marshal.GetLastPInvokeError();
-                Thread.CurrentThread.Priority = ThreadPriority.Highest;
-                scheduling = $"MMCSS indisponível (erro {error}); prioridade alta apenas na thread de áudio";
-            }
-            timerResolutionChanged = TimeBeginPeriod(1) == 0;
+            if(mmcss!=IntPtr.Zero){bool high=AvSetMmThreadPriority(mmcss,1);scheduling=high?"I/O MMCSS Pro Audio / HIGH":"I/O MMCSS Pro Audio / padrão";}
+            else {Thread.CurrentThread.Priority=ThreadPriority.Highest;scheduling=$"I/O prioridade alta (MMCSS indisponível: {Marshal.GetLastPInvokeError()})";}
+            scheduling+="; "+worker.SchedulingNote+"; entrega de áudio separada do DSP";
+            timerResolutionChanged=TimeBeginPeriod(1)==0;
+            // Capture and prepare wet audio first; prime the render client with real
+            // prepared frames before starting its clock, rather than queued startup silence.
+            _renderedFrames=0;
             try {
-                input.Client.Start(); output.Client.Start();
-                long monitorStarted = Stopwatch.GetTimestamp();
-                _ready.TrySetResult(new(dspRate, input.Report, output.Report, chain.ModelNote, inFormat.SampleRate, outFormat.SampleRate,
-                    settings.SafetyBufferMs, target, renderGuard.TargetFrames, scheduling));
-                // Events are a wake-up hint, not proof of device health. Poll on a bounded
-                // timeout as well; silent capture packets still count as progress.
-                int pollMs = Math.Clamp((int)Math.Floor(500.0 * Math.Min(
-                    (double)input.Report.PeriodFrames / inFormat.SampleRate,
-                    (double)output.Report.PeriodFrames / outFormat.SampleRate)), 1, 5);
-                long lastCapture = Stopwatch.GetTimestamp(), lastRender = lastCapture;
-                long lastService = lastCapture;
-                bool audioStarted = false, renderEmpty = false;
-                while (!_stop.WaitOne(0)) {
-                    // Processing time belongs to the service interval. Sleeping a full poll
-                    // period AFTER inference makes the timer-only path progressively late.
-                    double remainingMs = pollMs - Stopwatch.GetElapsedTime(lastService).TotalMilliseconds;
-                    int timeout = remainingMs <= 0 ? 0 : Math.Min(pollMs, (int)Math.Ceiling(remainingMs));
-                    var signaled = WaitHandle.WaitAny(waits, timeout);
-                    if (signaled == 0) break;
-                    double serviceMs = Stopwatch.GetElapsedTime(lastService).TotalMilliseconds;
-                    _worstServiceMs = Math.Max(_worstServiceMs, serviceMs);
-                    renderGuard.ObserveServiceGap(serviceMs);
-                    lastService = Stopwatch.GetTimestamp();
-                    if (signaled == WaitHandle.WaitTimeout) _timerPolls++;
-                    while (capture.GetNextPacketSize() > 0) {
-                        var ptr = capture.GetBuffer(out var frames, out var flags);
+                input.Client.Start();long started=Stopwatch.GetTimestamp();bool outputStarted=false;
+
+                int poll=Math.Clamp((int)Math.Floor(500.0*Math.Min((double)input.Report.PeriodFrames/inFormat.SampleRate,(double)output.Report.PeriodFrames/outFormat.SampleRate)),1,5);
+                long lastService=Stopwatch.GetTimestamp(),lastCapture=lastService,lastRender=lastService;
+                bool audioStarted=false,empty=false;
+                while(!_stop.WaitOne(0)){
+                    double remaining=poll-Stopwatch.GetElapsedTime(lastService).TotalMilliseconds;
+                    int timeout=remaining<=0?0:Math.Min(poll,(int)Math.Ceiling(remaining));int signaled=WaitHandle.WaitAny(waits,timeout);
+                    if(signaled==0)break;
+                    double gap=Stopwatch.GetElapsedTime(lastService).TotalMilliseconds;_worstServiceMs=Math.Max(_worstServiceMs,gap);guard.ObserveServiceGap(gap);lastService=Stopwatch.GetTimestamp();
+                    if(signaled==WaitHandle.WaitTimeout)_timerPolls++;
+                    bool captured=false;
+                    while(capture.GetNextPacketSize()>0){
+                        var ptr=capture.GetBuffer(out var frames,out var flags);
                         try {
-                            if ((flags & AudioClientBufferFlags.DataDiscontinuity) != 0) _discontinuities++;
+                            if((flags&AudioClientBufferFlags.DataDiscontinuity)!=0)_discontinuities++;
                             unsafe {
-                                bool silent = (flags & AudioClientBufferFlags.Silent) != 0;
-                                var bytes = silent ? ReadOnlySpan<byte>.Empty : new ReadOnlySpan<byte>((void*)ptr, frames * inFormat.BlockAlign);
-                                float peak = 0;
-                                for (int n = 0; n < frames; n++) {
-                                    var v = silent ? 0 : decoder.Read(bytes.Slice(n * inFormat.BlockAlign + settings.InputChannel * decoder.Bytes, decoder.Bytes));
-                                    peak = Math.Max(peak, Math.Abs(v)); queue.Push(v); tuner.Push(v);
+                                bool silent=(flags&AudioClientBufferFlags.Silent)!=0;
+                                var bytes=silent?ReadOnlySpan<byte>.Empty:new ReadOnlySpan<byte>((void*)ptr,frames*inFormat.BlockAlign);float peak=0;
+                                for(int n=0;n<frames;n++){
+                                    float v=silent?0:decoder.Read(bytes.Slice(n*inFormat.BlockAlign+settings.InputChannel*decoder.Bytes,decoder.Bytes));
+                                    peak=Math.Max(peak,Math.Abs(v));worker.Input.TryPush(v);tuner.Push(v);
                                 }
-                                _inputPeak = Math.Max(peak, _inputPeak * .9f);
+                                _inputPeak=Math.Max(peak,_inputPeak*.9f);
                             }
-                        } finally { capture.ReleaseBuffer(frames); }
-                        _capturedFrames += frames;
-                        lastCapture = Stopwatch.GetTimestamp();
+                        } finally {capture.ReleaseBuffer(frames);}
+                        _capturedFrames+=frames;lastCapture=Stopwatch.GetTimestamp();captured=true;
                     }
-                    int padding = output.Client.CurrentPadding;
-                    if (audioStarted && padding == 0 && !renderEmpty) {
-                        if (_renderStarvations == 0) _firstRenderStarvationMs = Stopwatch.GetElapsedTime(monitorStarted).TotalMilliseconds;
-                        _renderStarvations++; renderGuard.ObserveStarvation();
+                    if(captured)worker.Notify();
+                    int padding=output.Client.CurrentPadding;
+                    if(audioStarted && padding==0 && !empty){if(_renderStarvations==0)_firstRenderStarvationMs=Stopwatch.GetElapsedTime(started).TotalMilliseconds;_renderStarvations++;guard.ObserveStarvation();}
+                    empty=padding==0;
+                    if(!audioStarted){
+                        if(worker.Wet.Count<plan.InitialWetFrames){
+                            if(Stopwatch.GetElapsedTime(lastCapture).TotalSeconds>10)throw new IOException("Entrada sem buffers durante a preparação.");
+                            continue;
+                        }
+                        audioStarted=true;worker.BeginStreaming();
                     }
-                    renderEmpty = padding == 0;
-                    // Publish small packets promptly. A long catch-up must not hold the first
-                    // packet behind all remaining NAM work, nor monopolize capture indefinitely.
-                    int writeBudget = audioStarted ? renderGuard.FramesToWrite(padding) : output.Client.BufferSize - padding;
-                    int clockFrames = writeBudget; bool clockUpdated = false;
-                    while (writeBudget > 0) {
-                        int available = Math.Min(writeBudget, renderPacketFrames);
-                        // Compute before acquiring the WASAPI buffer; hand the prepared frames
-                        // back promptly instead of holding the driver lease through NAM inference.
-                        bool ready = pipeline.BeginRender(Volatile.Read(ref _controls), available, !clockUpdated, clockFrames);
-                        if (!ready && pipeline.Primed) { _captureWaits++; break; }
-                        if (ready) clockUpdated = true;
-                        long renderStarted = Stopwatch.GetTimestamp();
-                        for (int offset = 0; offset < available; offset++) pipeline.Read(out preparedLeft[offset], out preparedRight[offset]);
-                        // Observe emptiness during DSP too; checking only after ReleaseBuffer
-                        // would conceal a deadline missed while preparing this very packet.
-                        if (audioStarted && output.Client.CurrentPadding == 0 && !renderEmpty) {
-                            if (_renderStarvations == 0) _firstRenderStarvationMs = Stopwatch.GetElapsedTime(monitorStarted).TotalMilliseconds;
-                            _renderStarvations++; renderEmpty = true; renderGuard.ObserveStarvation();
+                    int budget=guard.FramesToWrite(padding);
+                    while(budget>0){
+                        int count=Math.Min(packet,budget);long workStarted=Stopwatch.GetTimestamp();
+                        if(audioStarted){count=worker.Wet.Read(left,right,count);if(count==0)break;worker.Notify();}
+                        else {Array.Clear(left,0,count);Array.Clear(right,0,count);}
+                        if(outputStarted && output.Client.CurrentPadding==0 && !empty){
+                            if(_renderStarvations==0)_firstRenderStarvationMs=Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+                            _renderStarvations++;empty=true;guard.ObserveStarvation();
                         }
-                        using var lease = render.GetBufferLease(available, outFormat.BlockAlign);
-                        var bytes = lease.Buffer; bytes.Clear();
-                        float peak = 0;
-                        for (int offset = 0; offset < available; offset++) {
-                            float left = preparedLeft[offset], right = preparedRight[offset];
-                            int at = offset * outFormat.BlockAlign;
-                            // The FIR converter may overshoot a bounded input; protect the final endpoint too.
-                            left = Math.Clamp(left, -.98f, .98f); right = Math.Clamp(right, -.98f, .98f);
-                            encoder.Write(bytes.Slice(at, encoder.Bytes), outFormat.Channels == 1 ? (left + right) * .5f : left);
-                            if (outFormat.Channels > 1) encoder.Write(bytes.Slice(at + encoder.Bytes, encoder.Bytes), right);
-                            peak = Math.Max(peak, Math.Max(Math.Abs(left), Math.Abs(right)));
+                        using var lease=render.GetBufferLease(count,outFormat.BlockAlign);var bytes=lease.Buffer;bytes.Clear();float peak=0;
+                        for(int n=0;n<count;n++){
+                            float l=Math.Clamp(left[n],-.98f,.98f),r=Math.Clamp(right[n],-.98f,.98f);int at=n*outFormat.BlockAlign;
+                            encoder.Write(bytes.Slice(at,encoder.Bytes),outFormat.Channels==1?(l+r)*.5f:l);
+                            if(outFormat.Channels>1)encoder.Write(bytes.Slice(at+encoder.Bytes,encoder.Bytes),r);
+                            peak=Math.Max(peak,Math.Max(Math.Abs(l),Math.Abs(r)));
                         }
-                        lease.Release(); _outputPeak = Math.Max(peak, _outputPeak * .9f);
-                        _renderedFrames += available;
-                        lastRender = Stopwatch.GetTimestamp();
-                        if (ready) {
-                            audioStarted = true;
-                            double workMs = Stopwatch.GetElapsedTime(renderStarted).TotalMilliseconds;
-                            _worstRenderMs = Math.Max(_worstRenderMs, workMs);
-                            renderGuard.ObserveWork(workMs);
-                        }
-                        writeBudget -= available;
-                        padding = output.Client.CurrentPadding;
-                        if (padding > 0) renderEmpty = false;
+                        lease.Release();_outputPeak=Math.Max(peak,_outputPeak*.9f);_renderedFrames+=count;lastRender=Stopwatch.GetTimestamp();budget-=count;
+                        double work=Stopwatch.GetElapsedTime(workStarted).TotalMilliseconds;_worstRenderMs=Math.Max(_worstRenderMs,work);guard.ObserveWork(work);
+                        padding=output.Client.CurrentPadding;if(padding>0)empty=false;
                     }
-                    _outputPadding = padding; _renderTarget = renderGuard.TargetFrames;
-                    _protectionIncreases = renderGuard.ProtectionIncreases;
-                    _dropped = queue.Dropped; _queued = queue.Count; _clipped = chain.Clipped;
-                    _underflows = pipeline.Underflows; _worstDsp = pipeline.WorstDspMs;
-                    _gateReduction = chain.GateReductionDb; _driftPpm = pipeline.DriftPpm;
-                    _dspLoad = pipeline.DspLoadPercent;
-                    _recentDspMs = pipeline.RecentDspMs; _activeEffects = chain.ActiveEffects; _pitchWindowSamples = chain.PitchWindowSamples;
-                    if (Stopwatch.GetElapsedTime(lastCapture).TotalSeconds > 10)
-                        throw new IOException("Entrada sem entregar buffers por 10 s. Confira a conexão USB e reinicie o monitor.");
-                    if (Stopwatch.GetElapsedTime(lastRender).TotalSeconds > 10)
-                        throw new IOException("Saída sem consumir buffers por 10 s. Confira o dispositivo e reinicie o monitor.");
+                    if(!outputStarted){output.Client.Start();outputStarted=true;started=Stopwatch.GetTimestamp();_ready.TrySetResult(new(dspRate,input.Report,output.Report,worker.ModelNote,inFormat.SampleRate,outFormat.SampleRate,settings.SafetyBufferMs,plan.CaptureTargetFrames,plan.RenderTargetFrames,scheduling,plan.WetTargetFrames));}
+                    _outputPadding=padding;_renderTarget=guard.TargetFrames;_protectionIncreases=guard.ProtectionIncreases;_wetQueued=worker.Wet.Count;
+                    // Sample total inventory on the I/O timeline, including the driver.
+                    // Transfers from prepared audio into the driver must not look like
+                    // clock drift merely because DSP woke in the middle of a refill.
+                    double ratio=(double)inFormat.SampleRate/outFormat.SampleRate;
+                    double inventory=worker.Input.WritePosition-worker.Wet.ReadPosition*ratio+Volatile.Read(ref _clockAdjustment)+padding*ratio;
+                    Volatile.Write(ref _clockError,inventory-(plan.CaptureTargetFrames+plan.WetTargetFrames*ratio+guard.TargetFrames*ratio));
+                    if(Stopwatch.GetElapsedTime(lastCapture).TotalSeconds>10)throw new IOException("Entrada sem buffers por 10 s. Confira a conexão USB.");
+                    if(Stopwatch.GetElapsedTime(lastRender).TotalSeconds>10)throw new IOException("Saída sem buffers por 10 s. Confira o dispositivo.");
                 }
-            } finally {
-                try { output.Client.Stop(); } catch { }
-                try { input.Client.Stop(); } catch { }
-            }
-        } catch (Exception ex) {
-            Volatile.Write(ref _failureDetails, ex.ToString());
-            Volatile.Write(ref _fatalError, $"{ex.Message} (0x{ex.HResult:X8})");
-            _ready.TrySetException(ex);
-        } finally {
-            lock (_tunerSync) { _tuner = null; }
-            if (mmcss != IntPtr.Zero) AvRevertMmThreadCharacteristics(mmcss);
-            if (timerResolutionChanged) TimeEndPeriod(1);
-            if (floatModeChanged) NativeModel.EndAudioThread(previousFloatMode);
+            } finally {try{output.Client.Stop();}catch{}try{input.Client.Stop();}catch{}}
+            if(FatalError!=null)_ready.TrySetException(new IOException(FatalError));
+        } catch(Exception ex){Volatile.Write(ref _failureDetails,ex.ToString());Volatile.Write(ref _fatalError,$"{ex.Message} (0x{ex.HResult:X8})");_ready.TrySetException(ex);}
+        finally {
+            lock(_tunerSync){_tuner=null;}
+            if(mmcss!=IntPtr.Zero)AvRevertMmThreadCharacteristics(mmcss);
+            if(timerResolutionChanged)TimeEndPeriod(1);
+            if(floating)NativeModel.EndAudioThread(previousFloatMode);
+            if(!_ready.Task.IsCompleted)_ready.TrySetException(new OperationCanceledException("Monitor interrompido durante a preparação."));
             _finished.TrySetResult();
         }
     }

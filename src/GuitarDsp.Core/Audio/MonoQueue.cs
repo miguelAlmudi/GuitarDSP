@@ -1,7 +1,8 @@
 namespace GuitarDsp.Core.Audio;
 
-// Single worker owns both capture and playback; no cross-thread sample access.
-public sealed class MonoQueue(int capacity)
+// Single-owner queue for legacy/offline pipelines. Live I/O uses SpscAudioQueue.
+public interface IMonoSource { int Count { get; } bool TryPop(out float value); }
+public sealed class MonoQueue(int capacity) : IMonoSource
 {
     private readonly float[] _data = new float[capacity > 1 ? capacity : throw new ArgumentOutOfRangeException(nameof(capacity))];
     private int _read, _write;

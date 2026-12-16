@@ -162,7 +162,7 @@ public partial class MainWindow : Window
                 "Período, capacidade e StreamLatency são dados do driver. Latência total não medida.\n" +
                 "Faltas/descartes crescentes indicam instabilidade. Eventos atrasados são atendidos por consulta periódica; não encerram o monitor sozinhos.";
             DiagnosticsText.Text += $"\nReserva adicional do app: {report.SafetyBufferMs} ms (não é latência total medida).";
-            DiagnosticsText.Text += $"\nAlvos iniciais das filas: entrada {report.CaptureTargetFrames} frames; saída {report.RenderTargetFrames} frames. A proteção de saída aumenta automaticamente se necessário; veja os valores atuais abaixo.";
+            DiagnosticsText.Text += $"\nAlvos iniciais das filas: entrada {report.CaptureTargetFrames} frames; wet pronto {report.WetTargetFrames} frames; saída {report.RenderTargetFrames} frames. A proteção de saída aumenta automaticamente se necessário; veja os valores atuais abaixo.";
             DiagnosticsText.Text += $"\nAgendamento: {report.SchedulingNote}.";
             Log("READY " + DiagnosticsText.Text.Replace('\n', ' '));
         } catch (Exception ex) { await StopMonitor(false); ShowError(ex); }
@@ -238,7 +238,7 @@ public partial class MainWindow : Window
             var stats = engine.GetStats();
             UpdateProcessingDisplay(stats);
             SetMeter(InputMeter, InputDb, stats.InputPeak); SetMeter(OutputMeter, OutputDb, stats.OutputPeak);
-            StatsText.Text = $"Entrada {stats.QueuedFrames} / alvo {stats.CaptureTargetFrames} frames · saída {stats.OutputPaddingFrames} / alvo {stats.RenderTargetFrames} frames · faltas {stats.UnderflowFrames} · descartes {stats.DroppedFrames} · saída esvaziou {stats.RenderStarvations} · descontinuidades {stats.Discontinuities} · clips {stats.ClippedSamples}";
+            StatsText.Text = $"Entrada {stats.QueuedFrames} / alvo {stats.CaptureTargetFrames} frames · wet pronto {stats.WetQueuedFrames}/{stats.WetTargetFrames} · saída {stats.OutputPaddingFrames} / alvo {stats.RenderTargetFrames} frames · faltas {stats.UnderflowFrames} · descartes {stats.DroppedFrames} · saída esvaziou {stats.RenderStarvations} · descontinuidades {stats.Discontinuities} · clips {stats.ClippedSamples}";
             PerformanceText.Text = $"DSP médio {stats.DspLoadPercent:0.0}% do tempo de áudio gerado (não é CPU total) · correção {stats.DriftPpm:0} ppm · frames IN {stats.CapturedFrames} / OUT {stats.RenderedFrames}";
             PerformanceText.Text += $" · maior bloco {stats.WorstDspMs:0.00} ms · proteção ampliada {stats.ProtectionIncreases} · esperas de captura {stats.CaptureWaits}";
             PerformanceText.Text += $" · maior intervalo {stats.WorstServiceMs:0.00} ms · maior pacote {stats.WorstRenderMs:0.00} ms";

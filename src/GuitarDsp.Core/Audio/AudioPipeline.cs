@@ -7,7 +7,7 @@ namespace GuitarDsp.Core.Audio;
 public sealed class AudioPipeline
 {
     private readonly DspChain _chain;
-    private readonly MonoQueue _queue;
+    private readonly IMonoSource _queue;
     private readonly StreamingResampler _input, _output;
     private readonly float[] _block = new float[DspChain.BlockSize], _left = new float[DspChain.BlockSize], _right = new float[DspChain.BlockSize];
     private DspControls _controls;
@@ -23,10 +23,11 @@ public sealed class AudioPipeline
     public long Underflows { get; private set; }
     public double WorstDspMs { get; private set; }
     public double RecentDspMs { get; private set; }
+    public double BufferedInputFrames=>(DspChain.BlockSize-_offset)*_inputPerDsp;
     public double DriftPpm => _correction * 1e6;
     public double DspLoadPercent => _processedFrames == 0 ? 0 : _totalDspMs * _dspRate / (_processedFrames * 10.0);
 
-    public AudioPipeline(MonoQueue queue, DspChain chain, int inputRate, int dspRate, int outputRate,
+    public AudioPipeline(IMonoSource queue, DspChain chain, int inputRate, int dspRate, int outputRate,
         int targetInputFrames, DspControls controls)
     {
         _queue = queue; _chain = chain; _controls = controls;
@@ -46,7 +47,7 @@ public sealed class AudioPipeline
     }
 
     // False after priming means "wait for capture", not "consume zero samples".
-    public bool BeginRender(DspControls controls, int outputFrames = 0, bool updateClock = true, int clockFrames = 0)
+    public bool BeginRender(DspControls controls, int outputFrames = 0, bool updateClock = true, int clockFrames = 0, double queuedInputEquivalent = 0, double? clockErrorOverride = null)
     {
         _controls = controls;
         if (!Primed) {
@@ -57,7 +58,7 @@ public sealed class AudioPipeline
         }
         if (!updateClock) return _queue.Count >= RequiredCaptureFrames(outputFrames);
         // Inventory includes the unconsumed DSP block. Smooth packet-sized queue fluctuations.
-        double error = _queue.Count + (DspChain.BlockSize - _offset) * _inputPerDsp - _target;
+        double error = clockErrorOverride ?? (_queue.Count + BufferedInputFrames + queuedInputEquivalent - _target);
         double seconds = Math.Clamp((double)(clockFrames > 0 ? clockFrames : outputFrames) / _outputRate, .0001, .1);
         double filtered = _filteredError + (1 - Math.Exp(-seconds / .25)) * (error - _filteredError);
         // PI removes the permanent queue deficit of proportional-only tracking on a slow

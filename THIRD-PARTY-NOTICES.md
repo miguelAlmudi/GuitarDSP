@@ -1,5 +1,8 @@
 # Componentes e licenças
 
+Na 0.13, GuitarDsp.Pitch.dll contém o rack de transposição próprio do GuitarDSP (MIT) e utiliza somente a FFT **Signalsmith Linear 0.6.6**, MIT, Signalsmith Audio. Revisão fixada: 7bb1c8f36794d6980080ce817c91f8da8fe56a66, https://github.com/Signalsmith-Audio/linear/tree/0.6.6. Fontes em vendor/Signalsmith-Linear; licença integral em licenses/Signalsmith-Linear-MIT.txt. O backend usa a FFT interna, sem Accelerate/IPP/PFFFT. Signalsmith Stretch e SoundTouch foram avaliados separadamente e **não estão incorporados**. A DLL NAM ABI 2 e os arquivos dos modelos/IRs permanecem intactos.
+
+
 Na versão 0.10, o wah por tecla é uma implementação própria MIT de filtro TPT e varredura logarítmica. Cry Baby/Dunlop foram consultados como referência de função/gesto. Não há código, áudio, circuito copiado, marca gráfica, firmware, vínculo ou endosso do fabricante, nem alegação de reprodução exata. Não foram adicionadas dependências.
 
 ## Novos pedais da versão 0.7

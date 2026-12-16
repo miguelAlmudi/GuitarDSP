@@ -102,11 +102,13 @@ static class WahChecks
             var outputs=new List<double>();
             foreach(bool pitch in new[]{false,true})foreach(bool wah in new[]{false,true}){
                 var controls=new DspControls(MasterDb:-18,AmpBypass:true,Pedals:new(Pitch:new(true,12),Wah:new(true)),PitchActive:pitch,WahActive:wah);
-                using var chain=new DspChain(null,null,48000,controls);var x=new float[128];var l=new float[128];var r=new float[128];double power=0;
-                for(int k=0;k<700;k++){for(int n=0;n<128;n++)x[n]=(float)(.1*Math.Sin(2*Math.PI*220*(k*128+n)/48000));chain.Process(x,l,r,128,controls);if(k>400)power+=l.Sum(v=>(double)v*v);}
+                using var chain=new DspChain(null,null,48000,controls);var x=new float[128];var l=new float[128];var r=new float[128];var signal=new float[700*128];double power=0;
+                for(int k=0;k<700;k++){for(int n=0;n<128;n++)x[n]=(float)(.1*Math.Sin(2*Math.PI*220*(k*128+n)/48000));chain.Process(x,l,r,128,controls);Array.Copy(l,0,signal,k*128,128);if(k>400)power+=l.Sum(v=>(double)v*v);}
                 Check(l.All(float.IsFinite),"Combined effect nonfinite");outputs.Add(power);
+                double hz=PedalChecks.PeakFrequency(signal,48000,48000),expected=pitch?440:220;
+                Check(Math.Abs(1200*Math.Log2(hz/expected))<25,"Pitch command did not change frequency independently of wah");
             }
-            Check(outputs.DistinctBy(v=>Math.Round(v,3)).Count()==4,"Commands share or ignore state");
+            Check(Math.Abs(outputs[0]-outputs[1])>.01 && Math.Abs(outputs[2]-outputs[3])>.01,"Wah command ignored with/without pitch");
         });
     }
 }

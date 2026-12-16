@@ -6,5 +6,6 @@
   <ItemGroup>
     <ProjectReference Include="../../src/GuitarDsp.Core/GuitarDsp.Core.csproj" />
     <Content Include="../../native/bin/x64/Release/GuitarDsp.Native.dll" Link="GuitarDsp.Native.dll" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../native/bin/x64/Release/GuitarDsp.Pitch.dll" Link="GuitarDsp.Pitch.dll" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

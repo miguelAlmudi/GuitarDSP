@@ -54,7 +54,7 @@ public partial class MainWindow
         DigitalSourceBox.IsEnabled=DigitalTargetBox.IsEnabled=!_busy;
         if(!_updatingDigitalTuning) {
             var t=CurrentDigitalTuning();
-            DigitalTuningHint.Text=(t.Enabled?"ATIVO":"BYPASS")+$" · {t.Semitones:+0;-0;0} semitons · janela 4096 amostras · saída wet; BandLab dry.";
+            DigitalTuningHint.Text=(t.Enabled?"ATIVO":"BYPASS")+$" · {t.Semitones:+0;-0;0} semitons · transposição no wet; BandLab dry.";
         }
     }
     private void DropKeyChanged(object sender,SelectionChangedEventArgs e)

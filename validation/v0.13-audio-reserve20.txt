@@ -1,0 +1,33 @@
+  Muted streams: Microfone (3- USB Audio Device) -> Alto-falantes (3- USB Audio Device)
+  Request 0: input IAudioClient3 compartilhado, period 480, buffer 1056; output IAudioClient3 compartilhado, period 480, buffer 1056
+  Fallback: IN none; OUT none
+  Rates: 48000 -> DSP 48000 -> 48000; duration 10s; events True
+  Stats: underflow 0, dropped 0, discontinuities 1; secondary capture bytes 1923840; timer polls 551
+  Recent DSP 1,590 ms; enabled modules 13; pitch buffering reference 2319 samples (not physical latency)
+  New pedals active: True; pitch mode all; other FX True; CAB final (fixed)
+  Model Marshall JCM2000 crunch - Tim R.nam; channel 1; reserve 20 ms; DSP load 56,4%; worst block 10,903 ms; clock correction -298 ppm; captured 483840; rendered 482221
+  Wet queue 537 / target 1472; combined application inventory target 1632,0 input frames
+  Queue targets IN 160; OUT initial/current 576/781; current padding 781; output empty 0; capture waits 1043; protection increases 4
+  Scheduling I/O MMCSS Pro Audio / HIGH; DSP MMCSS Audio / HIGH; entrega de áudio separada do DSP; worst service 6,256 ms; render packet 1,262 ms; first empty -1,000 ms; GC delta 0/0/0
+  Request 128: input IAudioClient3 compartilhado, period 480, buffer 1056; output IAudioClient3 compartilhado, period 480, buffer 1056
+  Fallback: IN none; OUT none
+  Rates: 48000 -> DSP 48000 -> 48000; duration 10s; events False
+  Stats: underflow 0, dropped 0, discontinuities 1; secondary capture bytes 1923840; timer polls 1096
+  Recent DSP 1,198 ms; enabled modules 13; pitch buffering reference 2319 samples (not physical latency)
+  New pedals active: True; pitch mode all; other FX True; CAB final (fixed)
+  Model Marshall JCM2000 crunch - Tim R.nam; channel 1; reserve 20 ms; DSP load 44,9%; worst block 7,842 ms; clock correction -245 ppm; captured 483360; rendered 481748
+  Wet queue 1120 / target 1472; combined application inventory target 1632,0 input frames
+  Queue targets IN 160; OUT initial/current 576/788; current padding 788; output empty 0; capture waits 115; protection increases 4
+  Scheduling I/O MMCSS Pro Audio / HIGH; DSP MMCSS Audio / HIGH; entrega de áudio separada do DSP; worst service 6,404 ms; render packet 0,041 ms; first empty -1,000 ms; GC delta 0/0/0
+  Request -1: input IAudioClient3 compartilhado, period 480, buffer 1056; output IAudioClient3 compartilhado, period 480, buffer 1056
+  Fallback: IN none; OUT none
+  Rates: 48000 -> DSP 48000 -> 48000; duration 10s; events True
+  Stats: underflow 0, dropped 0, discontinuities 1; secondary capture bytes 1921920; timer polls 405
+  Recent DSP 1,354 ms; enabled modules 13; pitch buffering reference 2319 samples (not physical latency)
+  New pedals active: True; pitch mode all; other FX True; CAB final (fixed)
+  Model Marshall JCM2000 crunch - Tim R.nam; channel 1; reserve 20 ms; DSP load 51,5%; worst block 9,979 ms; clock correction 1194 ppm; captured 483360; rendered 482209
+  Wet queue 1120 / target 1472; combined application inventory target 1632,0 input frames
+  Queue targets IN 160; OUT initial/current 576/769; current padding 769; output empty 0; capture waits 1448; protection increases 1
+  Scheduling I/O MMCSS Pro Audio / HIGH; DSP MMCSS Audio / HIGH; entrega de áudio separada do DSP; worst service 6,009 ms; render packet 0,059 ms; first empty -1,000 ms; GC delta 0/0/0
+PASS Muted WASAPI duplex + second shared capture/render, restart x3
+RESULT: 1 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\0fc246e50ffd4c7d9bbbd8d182bd525d

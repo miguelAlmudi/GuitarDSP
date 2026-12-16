@@ -52,14 +52,14 @@ static class DropChecks
                 Check(Math.Abs(1200*Math.Log2(actual/expected))<25,$"{rate}: {actual} vs {expected}");
             }
         });
-        test("Drop and up are independent and serial; window display follows wet tails",()=>{
+        test("Drop and up keep independent ramps in one shared graph; latency follows wet tails",()=>{
             var pedals=new PedalSettings(Pitch:new(true,12,10,10),Drop:new(true,-12,10,10),Tuning:new(true));
             var controls=new DspControls(AmpBypass:true,MasterDb:0,Pedals:pedals,PitchActive:true,DropActive:true);
             using var chain=new DspChain(null,null,48000,controls);var x=new float[128];var l=new float[128];var r=new float[128];
             for(int k=0;k<500;k++)chain.Process(x,l,r,128,controls);
-            Check(chain.PitchWindowSamples==2*PitchPedal.WindowSize+DspChain.TuningWindowSize,"Three active wet stages not counted");
+            Check(chain.PitchWindowSamples==PitchRack.ReportedBufferingSamples(48000,true),"Combined pitches did not share latency");
             controls=controls with{DropActive=false};for(int k=0;k<100;k++)chain.Process(x,l,r,128,controls);
-            Check(chain.PitchWindowSamples==PitchPedal.WindowSize+DspChain.TuningWindowSize,"Drop return not excluded");
+            Check(chain.PitchWindowSamples==PitchRack.ReportedBufferingSamples(48000,true),"Releasing drop changed shared latency");
             controls=controls with{PitchActive=false,Pedals=pedals with{Tuning=new(false)}};
             for(int k=0;k<100;k++)chain.Process(x,l,r,128,controls);
             Check(chain.PitchWindowSamples==0,"Bypass/return retained window count");
@@ -88,7 +88,7 @@ static class DropChecks
             var pipeline=new AudioPipeline(q,chain,48000,48000,48000,512,controls);
             Check(pipeline.BeginRender(controls,128),"Pipeline not primed");for(int n=0;n<12000;n++)pipeline.Read(out _,out _);
             Check(pipeline.RecentDspMs>0 && double.IsFinite(pipeline.RecentDspMs) && pipeline.WorstDspMs>=pipeline.RecentDspMs,"Processing meter invalid");
-            Check(chain.PitchWindowSamples==DspChain.TuningWindowSize && pipeline.Underflows==0,"Window/capture telemetry mismatch");
+            Check(chain.PitchWindowSamples==PitchRack.ReportedBufferingSamples(48000,true) && pipeline.Underflows==0,"Window/capture telemetry mismatch");
         });
         test("Digital tuning transposes a simultaneous chord and is invariant to partial blocks",()=>{
             const int rate=48000;double[] notes=[82.4069,110,138.5913];
@@ -124,7 +124,7 @@ static class DropChecks
     public static void Performance(Action<string,Action> test,string root)
     {
         test("Drop/tuning cost by scenario (offline, not physical latency)",()=>{
-            var rows=new List<string>{"scenario,avg_ms,p99_ms,max_ms,dsp_load_percent,pitch_window_samples,allocated_bytes"};
+            var rows=new List<string>{"scenario,avg_ms,p99_ms,max_ms,dsp_load_percent,pitch_buffering_samples,allocated_bytes"};
             var baseline=new DspControls(GainDb:18,MasterDb:-24);
             var scenarios=new Dictionary<string,DspControls>{
                 ["amp-cab"]=baseline,
@@ -135,6 +135,7 @@ static class DropChecks
                 ["all-effects"]=baseline with{Effects=new(ChorusEnabled:true,DelayEnabled:true,ReverbEnabled:true),Gate=new(true),
                     Pedals=new(new(true),new(true),new(true),new(true,TremoloEnabled:true),new(true),new(true,-12),new(true)),PitchActive=true,DropActive=true,WahActive=true}
             };
+            var full=scenarios["all-effects"];scenarios["all-effects-partial"]=full with{Pedals=full.Pedals! with{Pitch=full.Pedals!.Pitch! with{Mix=.5f},Drop=full.Pedals!.Drop! with{Mix=.5f}}};
             uint mode=NativeModel.BeginAudioThread();
             try {foreach(var (name,controls) in scenarios) {
                 using var chain=new DspChain(Path.Combine(root,"assets","factory","Models","Marshall JCM2000 crunch - Tim R.nam"),
@@ -149,7 +150,7 @@ static class DropChecks
                 Console.WriteLine($"  {name}: avg {times.Average():F4} ms, p99 {sorted[(int)(blocks*.99)]:F4}, max {times.Max():F4}; budget {load:F1}%; windows {chain.PitchWindowSamples}; allocated {allocated}");
                 Check(load<85 && l.All(float.IsFinite) && r.All(float.IsFinite),"Sustained workload exceeds budget or invalid audio");
             }} finally {NativeModel.EndAudioThread(mode);}
-            File.WriteAllLines(Path.Combine(root,"validation","v0.12-pitch-cost.csv"),rows);
+            File.WriteAllLines(Path.Combine(root,"validation","v0.13-pitch-cost.csv"),rows);
         });
     }
 }

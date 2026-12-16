@@ -1,0 +1,8 @@
+PASS Buffer Duplex reserve moves to prepared audio without increasing ordinary endpoint inventory
+PASS Buffer Duplex SPSC wrap, ownership, saturation and zero-allocation transfers
+PASS Buffer Duplex SPSC simultaneous producer and consumer keep every stereo frame
+  Duplex simulation 44100->48000, imposed 500 ppm, tracked 499,9, empty 0, source 529, wet 512
+  Duplex simulation 48000->44100, imposed -500 ppm, tracked -499,5, empty 0, source 607, wet 471
+  Duplex simulation 48000->48000, imposed 0 ppm, tracked 0,0, empty 0, source 576, wet 512
+PASS Buffer Duplex clock tracks total capture plus wet inventory despite asynchronous DSP delivery
+RESULT: 4 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\11b6548780544e9080731ddc298d5eec
