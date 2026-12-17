@@ -7,10 +7,10 @@ public sealed class NativePitch : SafeHandleZeroOrMinusOneIsInvalid
 {
     private NativePitch():base(true){}
     public int LatencySamples=>Api.gp_latency(this);
-    public static NativePitch Open(int window,int synthesis)
+    public static NativePitch Open(int window,int synthesis,bool fastResponse=false)
     {
-        if(Api.gp_abi_version()!=1)throw new InvalidOperationException("DLL de pitch incompatível. Extraia o aplicativo completo.");
-        var error=new byte[1024];var pointer=Api.gp_open(window,synthesis,error,error.Length);
+        if(Api.gp_abi_version()!=2)throw new InvalidOperationException("DLL de pitch incompatível. Extraia o aplicativo completo.");
+        var error=new byte[1024];var pointer=Api.gp_open_profile(window,synthesis,fastResponse?1:0,error,error.Length);
         if(pointer==IntPtr.Zero)throw new InvalidDataException(System.Text.Encoding.UTF8.GetString(error).TrimEnd('\0'));
         var result=new NativePitch();result.SetHandle(pointer);return result;
     }
@@ -30,7 +30,7 @@ public sealed class NativePitch : SafeHandleZeroOrMinusOneIsInvalid
     {
         private const string Dll="GuitarDsp.Pitch.dll";
         [DllImport(Dll,CallingConvention=CallingConvention.Cdecl)]internal static extern int gp_abi_version();
-        [DllImport(Dll,CallingConvention=CallingConvention.Cdecl)]internal static extern IntPtr gp_open(int window,int hop,byte[] error,int size);
+        [DllImport(Dll,CallingConvention=CallingConvention.Cdecl)]internal static extern IntPtr gp_open_profile(int window,int synthesis,int response,byte[] error,int size);
         [DllImport(Dll,CallingConvention=CallingConvention.Cdecl)]internal static extern void gp_close(IntPtr p);
         [DllImport(Dll,CallingConvention=CallingConvention.Cdecl)]internal static extern int gp_latency(NativePitch p);
         [DllImport(Dll,CallingConvention=CallingConvention.Cdecl)]internal static extern int gp_reset(NativePitch p);

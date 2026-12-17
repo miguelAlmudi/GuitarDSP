@@ -50,7 +50,7 @@ public sealed class DspChain : IDisposable
         _fadeStep = 1f / (.02f * sampleRate);
         _gain = MathF.Pow(10, controls.GainDb / 20); _master = MathF.Pow(10, controls.MasterDb / 20);
         try {
-            _pitchRack=new(sampleRate);
+            _pitchRack=new(sampleRate,pedals.Tuning?.Response==DigitalTuningResponse.Fast);
             if (modelPath != null) _amp = NativeModel.Open(modelPath, sampleRate, BlockSize, false);
             if (irPath != null) {
                 _cab = NativeModel.Open(irPath, sampleRate, BlockSize, true);

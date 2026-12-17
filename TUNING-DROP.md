@@ -1,4 +1,4 @@
-# Pitch Drop, afinação digital e mostrador — 0.13
+# Pitch Drop, afinação digital e mostrador — 0.13.1
 
 ## Pitch Drop
 
@@ -11,8 +11,9 @@ O pitch anterior mantém sua faixa e comportamento para compatibilidade. O aplic
 ## Afinação Digital
 
 1. Em **AFINAÇÃO FÍSICA DA GUITARRA**, selecione como suas cordas estão afinadas de verdade. O padrão inicial é E standard; isso não é detectado automaticamente.
-2. Em **AFINAÇÃO QUE VOCÊ VAI OUVIR**, escolha a transposição disponível e ligue o módulo. É contínuo, sem precisar manter uma tecla pressionada. A implementação é experimental e usa análise longa com reconstrução curta: o buffering de referência é 48,3 ms a 48 kHz, além das filas/driver.
-3. A transposição altera apenas a cadeia wet do app. O afinador analisa a captura original, e o BandLab pode gravar a mesma entrada dry com o monitor da pista desligado. Se o equipamento já envia áudio processado pelo USB, o app não consegue desfazer esse processamento.
+2. Em **AFINAÇÃO QUE VOCÊ VAI OUVIR**, escolha a transposição disponível e ligue o módulo. É contínuo, sem precisar manter uma tecla pressionada.
+3. Com o monitor parado, escolha **RESPOSTA**: **Qualidade** mantém o processamento da 0.13 e é o padrão dos presets antigos. **Rápida · EXP** reduz o buffering de referência de 48,3 para **27,0 ms a 48 kHz**, preservando a janela de análise longa. Pode alterar mais o timbre, ataques e acordes; compare com sua guitarra. O seletor fica bloqueado durante o monitor para não mudar o atraso no meio de uma nota. Pare, troque e inicie novamente. A resposta escolhida fica no preset.
+4. A transposição altera apenas a cadeia wet do app. O afinador analisa a captura original, e o BandLab pode gravar a mesma entrada dry com o monitor da pista desligado. Se o equipamento já envia áudio processado pelo USB, o app não consegue desfazer esse processamento.
 
 | Afinação física | Opções de saída compatíveis (exemplos) | Intervalo |
 |---|---|---|
@@ -30,7 +31,7 @@ O cabeçalho permanece visível ao rolar o board e mostra:
 
 * **Efeitos ligados / 14:** afinação digital, compressor, up, drop, wah, Filter Lab, AMP, gate, phaser, tremolo, chorus, delay, reverb e CAB. Pedais armados contam sem estar pressionados, e mix zero ainda conta. EQ pertence ao AMP; o afinador não entra na contagem. CAB sem IR não conta. A quantidade não estima CPU: NAMs e IRs têm custos diferentes e mantêm histórico em bypass.
 * **DSP recente / orçamento:** duração medida da cadeia DSP por bloco de 128 amostras, suavizada por 0,5 s, e o pico da sessão. A 48 kHz, o bloco representa 2,67 ms de áudio. A barra fica amarela a 65% e vermelha a 85%, com aviso de pouca margem. Mede tempo de execução, não CPU total nem driver/conversão de taxa. O tempo de execução não deve ser somado às filas como atraso fixo. Picos e agendamento também podem causar cortes mesmo com média baixa.
-* **Buffering do pitch:** referência do rack compartilhado, incluindo automação. A 48 kHz: Up/Drop 27,0 ms; com afinação, 48,3 ms. Os três usam a mesma análise/síntese, sem acumular três atrasos. Mix parcial pode usar até quatro vozes alinhadas. Durante a transição é mostrado o maior modo ainda em uso. Isso **não é latência física medida**. Após retornar/fade, o caminho dry não mantém esse atraso.
+* **Buffering do pitch:** referência do rack compartilhado, incluindo automação. A 48 kHz: Up/Drop 27,0 ms; com afinação, 48,3 ms em Qualidade ou 27,0 ms em Rápida. Os três usam a mesma análise/síntese, sem acumular três atrasos. Mix parcial pode usar até quatro vozes alinhadas. Durante a transição é mostrado o maior modo ainda em uso. Isso **não é latência física medida**. Após retornar/fade, o caminho dry não mantém esse atraso.
 * **Filas agora:** quadros atualmente na entrada, no wet preparado e no buffer de saída convertidos em ms nas respectivas taxas. São ocupações instantâneas, não uma medição completa do percurso. Conversores físicos, buffers do driver, resampling e posição do impulso do IR não estão incluídos nessa soma.
 
 Cadeia: **COMP → AFINAÇÃO DIGITAL → UP → DROP → WAH → FILTER → AMP/EQ → GATE → PHASER/TREM → CHORUS → DELAY → REVERB → CAB → MASTER**. Up e Drop podem operar juntos: seus intervalos se somam no rack compartilhado, preservando os mixes; não há três transposições sequenciais. Para baixar a afinação continuamente, use apenas Afinação Digital e deixe os pitches criativos desligados quando desnecessários. Desative afinação digital e os pitches para o caminho com menor atraso; chorus/delay/reverb têm componentes wet com seus próprios tempos e caminho dry imediato.
@@ -39,7 +40,7 @@ O modo WASAPI compartilhado, períodos reais do driver, proteção de saída e c
 
 ## Verificação
 
-Build: executar Build.ps1 -SkipNative. Testes específicos: dotnet run --project tests/GuitarDsp.Tests -c Release -- --pedals-only. Perfil sintético por cenário: acrescentar --perf-only --pedals-only --drop-perf (usa o pack e não mede latência física). Resultados desta revisão em VALIDATION.md e validation/v0.13-*.
+Build: executar Build.ps1 -SkipNative com as duas DLLs desta versão. Testes específicos: dotnet run --project tests/GuitarDsp.Tests -c Release -- --pedals-only. Perfil sintético por cenário: acrescentar --perf-only --pedals-only --drop-perf (usa o pack e não mede latência física). Resultados desta revisão em VALIDATION.md e validation/v0.13.1-*.
 
 ## Limites e resultados
 

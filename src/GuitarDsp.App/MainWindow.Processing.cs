@@ -26,7 +26,8 @@ public partial class MainWindow
             QueueDelayText.Text=$"Filas agora: entrada {1000.0*stats.QueuedFrames/report.InputSampleRate:0.0} ms + wet pronto {1000.0*stats.WetQueuedFrames/report.OutputSampleRate:0.0} ms + saída {1000.0*stats.OutputPaddingFrames/report.OutputSampleRate:0.0} ms · latência total não medida.";
             if(stats.RenderStarvations>0)QueueDelayText.Text+=$" · ALERTA: saída esvaziou {stats.RenderStarvations} vez(es). Reduza os efeitos ou revise período/reserva.";
         } else {
-            PitchDelayText.Text="Buffer pitch a 48 kHz: Up/Drop 27,0 ms · Afinação 48,3 ms (compartilhado)";
+            var response=CurrentDigitalTuning().Response;
+            PitchDelayText.Text="Buffer pitch a 48 kHz: Up/Drop 27,0 ms · Afinação "+(response==DigitalTuningResponse.Fast?"rápida 27,0":"qualidade 48,3")+" ms (referência)";
             QueueDelayText.Text="Filas e processamento aparecem ao iniciar. AMP/CAB mantêm histórico mesmo em bypass; reverberação e ecos têm seus próprios tempos.";
         }
     }

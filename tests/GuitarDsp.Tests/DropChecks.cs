@@ -136,6 +136,8 @@ static class DropChecks
                     Pedals=new(new(true),new(true),new(true),new(true,TremoloEnabled:true),new(true),new(true,-12),new(true)),PitchActive=true,DropActive=true,WahActive=true}
             };
             var full=scenarios["all-effects"];scenarios["all-effects-partial"]=full with{Pedals=full.Pedals! with{Pitch=full.Pedals!.Pitch! with{Mix=.5f},Drop=full.Pedals!.Drop! with{Mix=.5f}}};
+            scenarios["digital-tuning-fast"]=baseline with{Pedals=new(Tuning:new(true,Response:DigitalTuningResponse.Fast))};
+            var partial=scenarios["all-effects-partial"];scenarios["all-effects-partial-fast"]=partial with{Pedals=partial.Pedals! with{Tuning=new(true,Response:DigitalTuningResponse.Fast)}};
             uint mode=NativeModel.BeginAudioThread();
             try {foreach(var (name,controls) in scenarios) {
                 using var chain=new DspChain(Path.Combine(root,"assets","factory","Models","Marshall JCM2000 crunch - Tim R.nam"),
@@ -150,7 +152,7 @@ static class DropChecks
                 Console.WriteLine($"  {name}: avg {times.Average():F4} ms, p99 {sorted[(int)(blocks*.99)]:F4}, max {times.Max():F4}; budget {load:F1}%; windows {chain.PitchWindowSamples}; allocated {allocated}");
                 Check(load<85 && l.All(float.IsFinite) && r.All(float.IsFinite),"Sustained workload exceeds budget or invalid audio");
             }} finally {NativeModel.EndAudioThread(mode);}
-            File.WriteAllLines(Path.Combine(root,"validation","v0.13-pitch-cost.csv"),rows);
+            File.WriteAllLines(Path.Combine(root,"validation","v0.13.1-pitch-cost.csv"),rows);
         });
     }
 }

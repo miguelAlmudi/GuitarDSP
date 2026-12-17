@@ -21,14 +21,19 @@ public sealed class PitchRack : IDisposable
     public int ActiveVoices {get;private set;}
     public static int AnalysisSamples(int rate,bool precise)=>PowerOfTwo((precise?4096:2048)*rate/48000.0,512);
     public static int SynthesisSamples(int rate)=>PowerOfTwo(512*rate/48000.0,128);
-    public static int ReportedBufferingSamples(int rate,bool precise)=>(AnalysisSamples(rate,precise)+SynthesisSamples(rate))/2-1+Quantum;
+    public static int ReportedBufferingSamples(int rate,bool precise,bool fastTuning=false)
+    {
+        int analysis=AnalysisSamples(rate,precise),synthesis=SynthesisSamples(rate);
+        int anchor=precise && fastTuning?Math.Min(3*analysis/4,analysis-synthesis/2):analysis/2;
+        return analysis-anchor+synthesis/2-1+Quantum;
+    }
     private static int PowerOfTwo(double value,int minimum){int n=minimum;while(n<value)n<<=1;return n;}
-    public PitchRack(int rate)
+    public PitchRack(int rate,bool fastTuning=false)
     {
         if(rate is <8000 or >192000)throw new ArgumentOutOfRangeException(nameof(rate));
         _rate=rate;_fadeStep=1f/(.012f*rate);_modeStep=1f/(.020f*rate);
         _short=NativePitch.Open(AnalysisSamples(rate,false),SynthesisSamples(rate));
-        try{_long=NativePitch.Open(AnalysisSamples(rate,true),SynthesisSamples(rate));}catch{_short.Dispose();throw;}
+        try{_long=NativePitch.Open(AnalysisSamples(rate,true),SynthesisSamples(rate),fastTuning);}catch{_short.Dispose();throw;}
         _shortLatency=_short.LatencySamples+Quantum;_longLatency=_long.LatencySamples+Quantum;
     }
     public void Process(float[] input,float[] output,int count,PitchSettings up,PitchSettings down,

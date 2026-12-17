@@ -213,7 +213,7 @@ public sealed partial class WasapiEngine : IAsyncDisposable
             Pedals = p with {
                 Pitch = (p.Pitch ?? PitchSettings.Default) with { Enabled = true },
                 Drop = (p.Drop ?? PitchSettings.DropDefault) with { Enabled = true },
-                Tuning = new DigitalTuningSettings(true),
+                Tuning = (p.Tuning ?? DigitalTuningSettings.Default) with { Enabled=true },
                 Wah = (p.Wah ?? WahSettings.Default) with { Enabled = true },
                 Filter = (p.Filter ?? FilterSettings.Default) with { Enabled = true },
                 Compressor = (p.Compressor ?? CompressorSettings.Default) with { Enabled = true },

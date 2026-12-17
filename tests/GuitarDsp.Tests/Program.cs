@@ -778,6 +778,7 @@ WahChecks.RunTests((name,body)=>Test("Pedal "+name,body),scratch);
 DropChecks.Run((name,body)=>Test("Pedal "+name,body),scratch);
 DuplexChecks.Run((name,body)=>Test("Buffer Duplex "+name,body));
 PitchRackChecks.Run((name,body)=>Test("Pedal "+name,body));
+TuningResponseChecks.Run((name,body)=>Test("Pedal "+name,body),scratch);
 if(args.Contains("--drop-perf")) DropChecks.Performance((name,body)=>Test("Pedal "+name,body,performance:true),root);
 if(args.Contains("--pedal-perf")) PedalChecks.Performance((name,body)=>Test("Pedal "+name,body,performance:true),root);
 Console.WriteLine($"RESULT: {passed} passed, {failed} failed. Fixtures: {scratch}");

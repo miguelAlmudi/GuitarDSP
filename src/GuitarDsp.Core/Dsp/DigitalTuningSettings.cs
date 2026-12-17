@@ -2,13 +2,16 @@ using GuitarDsp.Core.Tuning;
 
 namespace GuitarDsp.Core.Dsp;
 
-/// <summary>Uniform transposition of a mono mix; never attempts to isolate individual strings.</summary>
-public sealed record DigitalTuningSettings(bool Enabled = false, string SourceId = "standard", string TargetId = "d-standard")
+public enum DigitalTuningResponse { Quality, Fast }
+/// <summary>Uniform transposition of a mono mix; never attempts to isolate individual strings.
+/// Response is chosen when the monitor starts, to avoid changing delay mid-note.</summary>
+public sealed record DigitalTuningSettings(bool Enabled = false, string SourceId = "standard", string TargetId = "d-standard",
+    DigitalTuningResponse Response = DigitalTuningResponse.Quality)
 {
     public static readonly DigitalTuningSettings Default = new();
     [System.Text.Json.Serialization.JsonIgnore]
     public int Semitones => DigitalTuningCatalog.Interval(SourceId, TargetId);
-    public void Validate() => _ = Semitones;
+    public void Validate() { _ = Semitones; if(!Enum.IsDefined(Response))throw new InvalidDataException("Resposta de afinação inválida."); }
 }
 
 public static class DigitalTuningCatalog

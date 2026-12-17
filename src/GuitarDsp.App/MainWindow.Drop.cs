@@ -12,7 +12,8 @@ public partial class MainWindow
     private bool DropPressed=>DropEnabled.IsChecked==true && (_dropMouseHeld || (DropToggleBox.IsChecked==true?_dropLatched:_dropKeyHeld));
     private PitchSettings CurrentDrop()=>new(DropEnabled.IsChecked==true,(float)DropTarget.Value,(float)DropRise.Value,(float)DropFall.Value,(float)DropMix.Value/100);
     private DigitalTuningSettings CurrentDigitalTuning()=>new(DigitalTuningEnabled.IsChecked==true,
-        (DigitalSourceBox.SelectedItem as TuningPreset)?.Id ?? "standard",(DigitalTargetBox.SelectedItem as TuningPreset)?.Id ?? "standard");
+        (DigitalSourceBox.SelectedItem as TuningPreset)?.Id ?? "standard",(DigitalTargetBox.SelectedItem as TuningPreset)?.Id ?? "standard",
+        DigitalResponseBox.SelectedIndex==1?DigitalTuningResponse.Fast:DigitalTuningResponse.Quality);
     private void ApplyDrop(PitchSettings? settings)
     {
         ResetDropGesture();var p=settings ?? PitchSettings.DropDefault;
@@ -24,7 +25,7 @@ public partial class MainWindow
         try {
             DigitalSourceBox.ItemsSource=DigitalTuningCatalog.Sources;
             DigitalSourceBox.SelectedItem=TuningCatalog.Get(t.SourceId);
-            RefreshDigitalTargets(t.TargetId);DigitalTuningEnabled.IsChecked=t.Enabled;
+            RefreshDigitalTargets(t.TargetId);DigitalResponseBox.SelectedIndex=t.Response==DigitalTuningResponse.Fast?1:0;DigitalTuningEnabled.IsChecked=t.Enabled;
         } finally {_updatingDigitalTuning=false;}
     }
     private void RefreshDigitalTargets(string? target)
@@ -52,9 +53,11 @@ public partial class MainWindow
         DropLed.ToolTip=DropPressed?"Pitch drop acionado":"Pitch drop em repouso";
         DropStateText.Text=DropEnabled.IsChecked!=true?"BYPASS":DropPressed?DropTarget.Value.ToString("+0;-0;0")+" st":"PRONTO";
         DigitalSourceBox.IsEnabled=DigitalTargetBox.IsEnabled=!_busy;
+        DigitalResponseBox.IsEnabled=!_busy && _engine==null;
         if(!_updatingDigitalTuning) {
             var t=CurrentDigitalTuning();
-            DigitalTuningHint.Text=(t.Enabled?"ATIVO":"BYPASS")+$" · {t.Semitones:+0;-0;0} semitons · transposição no wet; BandLab dry.";
+            double delay=1000.0*PitchRack.ReportedBufferingSamples(_monitorReport?.SampleRate ?? 48000,true,t.Response==DigitalTuningResponse.Fast)/(_monitorReport?.SampleRate ?? 48000);
+            DigitalTuningHint.Text=(t.Enabled?"ATIVO":"BYPASS")+$" · {t.Semitones:+0;-0;0} st · {(t.Response==DigitalTuningResponse.Fast?"RÁPIDA · EXP":"QUALIDADE")} · {delay:0.0} ms de referência; BandLab dry.";
         }
     }
     private void DropKeyChanged(object sender,SelectionChangedEventArgs e)
@@ -110,8 +113,8 @@ public partial class MainWindow
         DropKeyBox.SelectedItem="F4";Ensure(!PitchKeyBox.Items.Contains("F4") && !WahKeyBox.Items.Contains("F4"),"Teclas conflitantes.");
         Ensure(HandleDropKey(Key.F4,true,false,false,ModifierKeys.None,true),"Tecla drop personalizada falhou.");
         DropEnabled.IsChecked=false;Ensure(!DropPressed,"Bypass drop deixou comando preso.");DropEnabled.IsChecked=true;
-        ApplyDigitalTuning(new(true,"drop-d","drop-c"));UpdateControls();
-        Ensure(CurrentDigitalTuning().Semitones==-2 && DigitalTargetBox.Items.Cast<TuningPreset>().Any(t=>t.Id=="drop-d"),"Drop D/C não disponíveis para base compatível.");
+        ApplyDigitalTuning(new(true,"drop-d","drop-c",DigitalTuningResponse.Fast));UpdateControls();
+        Ensure(CurrentDigitalTuning().Semitones==-2 && CurrentDigitalTuning().Response==DigitalTuningResponse.Fast && DigitalTargetBox.Items.Cast<TuningPreset>().Any(t=>t.Id=="drop-d"),"Resposta rápida ou Drop D/C não disponíveis para base compatível.");
         var selected=CurrentTone();DropToggleBox.IsChecked=true;Persist();
         HandleDropKey(Key.F4,true,false,false,ModifierKeys.None,true);HandleDropKey(Key.F4,false,false,false,ModifierKeys.None,true);
         Ensure(DropPressed,"Latch para teste de preset falhou.");ApplyTone(new());ApplyTone(selected);

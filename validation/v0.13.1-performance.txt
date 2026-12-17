@@ -1,0 +1,11 @@
+  amp-cab: avg 0,6186 ms, p99 1,1086, max 1,8022; budget 23,2%; windows 0; allocated 0
+  pitch-up: avg 0,7130 ms, p99 1,3281, max 2,0444; budget 26,7%; windows 1295; allocated 0
+  pitch-drop: avg 0,7505 ms, p99 1,5101, max 2,1764; budget 28,1%; windows 1295; allocated 0
+  digital-tuning: avg 0,8397 ms, p99 1,6832, max 2,1545; budget 31,5%; windows 2319; allocated 0
+  three-pitch-stages: avg 0,9528 ms, p99 2,0681, max 5,1150; budget 35,7%; windows 2319; allocated 0
+  all-effects: avg 0,7985 ms, p99 1,4379, max 2,1662; budget 29,9%; windows 2319; allocated 0
+  all-effects-partial: avg 1,0997 ms, p99 2,3712, max 3,6754; budget 41,2%; windows 2319; allocated 0
+  digital-tuning-fast: avg 0,8532 ms, p99 2,0144, max 33,3658; budget 32,0%; windows 1295; allocated 0
+  all-effects-partial-fast: avg 1,1554 ms, p99 2,4942, max 3,4678; budget 43,3%; windows 1295; allocated 0
+PASS Pedal Drop/tuning cost by scenario (offline, not physical latency)
+RESULT: 1 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\6f0bea86eee44a96a80084444046ec7c

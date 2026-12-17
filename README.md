@@ -1,4 +1,6 @@
-# GuitarDSP 0.13 — Windows x64
+# GuitarDSP 0.13.1 — Windows x64
+
+A **0.13.1** acrescenta **Resposta: Rápida · EXP** na Afinação Digital. Ela mantém a análise longa e reconstrói uma região posterior, reduzindo o buffering de referência de 48,3 para **27,0 ms a 48 kHz**. Nos ataques sintéticos testados, o pico respondeu 21–26 ms antes; isso não mede a latência física. O modo **Qualidade**, igual ao da 0.13, continua padrão para preservar presets antigos. Pare o monitor, escolha a resposta e inicie novamente. Rápida pode alterar mais o timbre/ataques, embora tenha preservado as notas e o acorde grave dos testes. Veja [TUNING-DROP.md](TUNING-DROP.md) e [VALIDATION.md](VALIDATION.md).
 
 A **0.13** separa captura/entrega do cálculo DSP, redistribui a reserva para áudio wet preparado e usa um rack compartilhado de afinação/Up/Drop. A síntese central curta reduz o buffering de referência a **27,0 ms no Up/Drop** e **48,3 ms com afinação a 48 kHz**; os três juntos compartilham 48,3 ms, em vez de somar três janelas. O teste sintético de ataque e a metodologia estão em [AUDIO-PERFORMANCE.md](AUDIO-PERFORMANCE.md). **Isso não é latência física medida.** O WASAPI continua compartilhado para coexistir com outro capturador/reprodutor, como o BandLab.
 

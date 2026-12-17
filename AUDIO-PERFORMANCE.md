@@ -1,4 +1,12 @@
-# Áudio e pitch otimizados — GuitarDSP 0.13
+# Áudio e pitch otimizados — GuitarDSP 0.13.1
+
+## Resposta rápida da afinação (0.13.1)
+
+O novo seletor **Qualidade / Rápida · EXP** é aplicado ao iniciar o monitor e salvo no preset. Qualidade mantém a 0.13. Rápida conserva análise 4096/síntese 512/hop 256 a 48 kHz, mas ancora fases e reconstrução em 3/4 da análise, em vez de 1/2. O ganho de síntese compensa a janela de análise na região escolhida. Isso reduz o atraso de referência de 2319 para 1295 amostras, incluindo o quantum de 16: **48,31→26,98 ms a 48 kHz**. Up/Drop, filas e agendamento não foram alterados. A análise não foi encurtada para 2048: essa tentativa apresentou desvios de dezenas de cents em acordes graves.
+
+A reconstrução posterior pode alterar mais timbre e transientes. Nos testes sintéticos de notas E2/A2/C#3, com fases iniciais diferentes, transpostos −1/−2/−4 st em 44,1/48 kHz, o maior erro foi 1,46 cents. Os ataques gaussianos de E2 e A4 transpostos −2/−4 responderam 21–26 ms antes pelo critério RMS usado; não é medição física nem garantia perceptual para toda guitarra. O modo é experimental e optativo; os presets antigos continuam em Qualidade. Não há detecção de notas isoladas/acordes nem troca automática entre modos.
+
+O perfil é fixo por sessão, sem reinicialização nativa no laço de áudio. A UI bloqueia o seletor enquanto o monitor está aberto. Por API, alterações de Response no DspControls só entram ao criar uma nova DspChain. A DLL de pitch passa para ABI 2; a DLL NAM ABI 2 segue com o mesmo hash. Extraia sempre as duas DLLs do pacote inteiro. Os ensaios de estabilidade WASAPI da 0.13 abaixo são históricos: na 0.13.1 foram usados testes offline e da interface, sem abrir áudio adicional durante a sessão do usuário.
 
 O monitor continua em **WASAPI compartilhado**: o GuitarDSP ouve/processa a entrada física e o BandLab pode abrir a mesma entrada para gravar dry e reproduzir sua backing track. Não há driver virtual, ASIO ou modo exclusivo. Mantenha o monitor da pista do BandLab desligado.
 

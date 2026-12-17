@@ -1,0 +1,76 @@
+PASS Pedal Pedal validation and legacy state migration / transient gesture excluded
+PASS Pedal Pitch disabled is sample exact; rise and return follow milliseconds
+  Pitch 44100 Hz: 82,41 / -12 st -> 41,19 Hz (target 41,20)
+  Pitch 44100 Hz: 82,41 / -5 st -> 61,72 Hz (target 61,74)
+  Pitch 44100 Hz: 82,41 / +7 st -> 123,45 Hz (target 123,47)
+  Pitch 44100 Hz: 82,41 / +12 st -> 164,82 Hz (target 164,81)
+  Pitch 44100 Hz: 440,00 / -12 st -> 220,01 Hz (target 220,00)
+  Pitch 44100 Hz: 440,00 / -5 st -> 329,62 Hz (target 329,63)
+  Pitch 44100 Hz: 440,00 / +7 st -> 659,24 Hz (target 659,26)
+  Pitch 44100 Hz: 440,00 / +12 st -> 879,99 Hz (target 880,00)
+  Pitch 48000 Hz: 82,41 / -12 st -> 41,22 Hz (target 41,20)
+  Pitch 48000 Hz: 82,41 / -5 st -> 61,75 Hz (target 61,74)
+  Pitch 48000 Hz: 82,41 / +7 st -> 123,49 Hz (target 123,47)
+  Pitch 48000 Hz: 82,41 / +12 st -> 164,81 Hz (target 164,81)
+  Pitch 48000 Hz: 440,00 / -12 st -> 220,02 Hz (target 220,00)
+  Pitch 48000 Hz: 440,00 / -5 st -> 329,63 Hz (target 329,63)
+  Pitch 48000 Hz: 440,00 / +7 st -> 659,26 Hz (target 659,26)
+  Pitch 48000 Hz: 440,00 / +12 st -> 879,98 Hz (target 880,00)
+PASS Pedal Pitch spectrum reaches positive/negative intervals on low E and A4
+PASS Pedal Pitch arbitrary block boundaries and parameter transitions remain finite
+PASS Pedal Compressor static ratio and neutral bypass
+PASS Pedal Filter bank eight distinct modes / parameter extremes / silence
+PASS Pedal Filter live mode changes and effect toggles stay bounded
+PASS Pedal Filter envelope responds to playing level
+PASS Pedal Phaser changes spectrum; tremolo stereo phase; neutral bypass
+PASS Pedal Fixed final CAB processes all stereo effects, bypass and legacy settings
+PASS Pedal New pedals bypass matches legacy pipeline reference and allocates no processing memory
+PASS Pedal Wah validation, legacy key migration and local preset persistence
+PASS Pedal Wah bypass, zero mix and release return exact dry without buffering
+PASS Pedal Wah rise/fall positions follow sample counts and log sweep
+PASS Pedal Wah steady response matches independent bilinear bandpass oracle
+PASS Pedal Wah block partition invariance and live extremes remain finite
+PASS Pedal Wah allocates no audio-loop memory and rejects DC / decays to silence
+PASS Pedal Wah chain placement precedes nonlinear AMP against external-stage oracle
+PASS Pedal Pitch and wah have independent audio commands and can operate together
+PASS Pedal Drop and digital tuning migrate old state and persist without gestures
+PASS Pedal Digital tuning checks each string; standard is not Drop D or Drop C
+PASS Pedal Digital tuning and separate drop reach low-string target frequencies through actual chain
+PASS Pedal Drop and up keep independent ramps in one shared graph; latency follows wet tails
+PASS Pedal All fourteen modules count correctly and allocate zero audio-loop memory
+PASS Pedal DSP processing meter updates during real pipeline reads
+  Chord 82,41 -> target 73,42; peak 73,43; error 0,3 cents; power 2,197E-004
+  Chord 110,00 -> target 98,00; peak 98,04; error 0,7 cents; power 1,589E-004
+  Chord 138,59 -> target 123,47; peak 123,50; error 0,4 cents; power 1,948E-004
+PASS Pedal Digital tuning transposes a simultaneous chord and is invariant to partial blocks
+PASS Pedal Rack native neutral delay agrees with report and preserves arbitrary blocks
+  Partial mix amplitudes: dry 0,01467, up 0,00645, down 0,00754
+PASS Pedal Rack independent rise/return timing, exact idle dry and aligned partial mixes
+PASS Pedal Rack combines full-wet offsets with one latency and preserves chord tuning
+PASS Pedal Rack transitions at extreme parameters and sample rates stay finite without hot allocations
+  Software envelope up: v0.12 1639 samples (34,15 ms); new 1332 (27,75 ms)
+  Software envelope tuning: v0.12 3020 samples (62,92 ms); new 2346 (48,88 ms)
+  Software envelope stack: v0.12 7237 samples (150,77 ms); new 2346 (48,88 ms)
+PASS Pedal Rack short synthesis reduces software attack lag against v0.12 reference
+PASS Pedal Tuning response preserves legacy quality and persists explicit fast presets
+PASS Pedal Tuning native response delay is exact at every supported rate
+  Fast response 44100 Hz, -1 st, single: worst 0,42 cents
+  Fast response 44100 Hz, -1 st, chord: worst 0,94 cents
+  Fast response 44100 Hz, -2 st, single: worst 0,23 cents
+  Fast response 44100 Hz, -2 st, chord: worst 0,55 cents
+  Fast response 44100 Hz, -4 st, single: worst 0,43 cents
+  Fast response 44100 Hz, -4 st, chord: worst 0,43 cents
+  Fast response 48000 Hz, -1 st, single: worst 0,25 cents
+  Fast response 48000 Hz, -1 st, chord: worst 1,03 cents
+  Fast response 48000 Hz, -2 st, single: worst 0,32 cents
+  Fast response 48000 Hz, -2 st, chord: worst 1,46 cents
+  Fast response 48000 Hz, -4 st, single: worst 0,58 cents
+  Fast response 48000 Hz, -4 st, chord: worst 0,58 cents
+PASS Pedal Tuning fast response keeps low-note and simultaneous chord frequencies with arbitrary blocks
+  Fast attack 82,41 Hz, -2 st: quality 50,48 ms; fast 26,71 ms (software RMS criterion)
+  Fast attack 82,41 Hz, -4 st: quality 52,98 ms; fast 26,75 ms (software RMS criterion)
+  Fast attack 440,00 Hz, -2 st: quality 48,88 ms; fast 27,46 ms (software RMS criterion)
+  Fast attack 440,00 Hz, -4 st: quality 49,23 ms; fast 28,02 ms (software RMS criterion)
+PASS Pedal Tuning fast response reduces synthetic attack delay without excessive transient gain
+PASS Pedal Tuning fast shared rack keeps transitions finite and performs no hot managed allocations
+RESULT: 36 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\fecad41a53f4411088677a70bcae3e21

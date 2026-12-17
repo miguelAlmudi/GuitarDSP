@@ -1,3 +1,32 @@
+# Validação 0.13.1 — Opção de resposta rápida da afinação digital
+
+Data: **17 de dezembro de 2026**. Acrescenta Resposta **Qualidade / Rápida · EXP**, persistida no preset e escolhida antes de iniciar o monitor. Qualidade é o default dos JSONs antigos e mantém o algoritmo da 0.13. Rápida conserva a análise longa (4096 em 48 kHz), mas desloca a região de reconstrução e sua âncora de fase de 1/2 para 3/4 da análise. A síntese continua 512/hop 256 e a automação 16 amostras. **Referência do software: 2319→1295 amostras, 48,31→26,98 ms a 48 kHz.** A UI bloqueia a mudança de resposta durante o monitor; a configuração nativa é fixa por sessão, sem alocação/reinicialização no laço de áudio. Não há detecção de acorde nem troca automática de perfil.
+
+**98 testes de software aprovados, 0 falhas**, build Release com 0 avisos/erros. Os seis grupos novos cobrem migração de estado/preset, perfil inválido, delay neutro nativo exato em 8/44,1/48/96/192 kHz, aplicação do perfil à cadeia real, particionamento 73/128 com saída idêntica, transientes, rampas/bypass, quatro vozes parciais, valores finitos e zero alocação gerenciada após o aquecimento. As regressões incluem as filas, conversão de taxas/relógios, NAM/IRs e demais pedais. Logs em `validation/v0.13.1-build.txt` e `v0.13.1-tests.txt`.
+
+**Precisão sintética:** notas isoladas e acorde simultâneo E2/A2/C#3, com fases iniciais diferentes, transpostos −1/−2/−4 st a 44,1/48 kHz. Maior desvio de pico interpolado: **1,46 cents** entre os casos rápidos medidos. Isso não demonstra qualidade perceptual com guitarra real. A janela curta de análise 2048 foi descartada como substituição geral: na exploração do mesmo acorde produziu desvios de dezenas de cents. A opção rápida distribuída mantém análise 4096 a 48 kHz.
+
+**Ataques:** seno com envoltória gaussiana (sigma 240 amostras em 48 kHz), pico RMS em janela de 256 amostras. Up/Drop desligados, afinação estabilizada antes do ataque. Comparação pelo mesmo critério:
+
+| Nota / transposição | Qualidade | Rápida |
+|---|---:|---:|
+| E2 / −2 st | 50,48 ms | 26,71 ms |
+| E2 / −4 st | 52,98 ms | 26,75 ms |
+| A4 / −2 st | 48,88 ms | 27,46 ms |
+| A4 / −4 st | 49,23 ms | 28,02 ms |
+
+São respostas daquele sinal/critério, **não latência física da guitarra**. O ganho de tempo ficou entre 21,21 e 26,23 ms nesses ensaios. A resposta posterior também altera a reconstrução de transientes/timbre; não se promete equivalência auditiva ao modo Qualidade nem afinação individual de cordas.
+
+**Perfil offline**, Marshall JCM2000 + Jester Brutal Blend 6, 48 kHz/128, aquecimento 1000 blocos e 3750 medidos por cenário: afinação Qualidade média 0,8397 ms/p99 1,6832 ms; Rápida média **0,8532 ms/p99 2,0144 ms**. Todos os efeitos com mixes parciais rápidos: média **1,1554 ms**, p99 **2,4942 ms**, máximo **3,4678 ms**, 43,3% do orçamento médio. Zero bytes gerenciados alocados no laço medido; heap nativa não foi medida. O caso de afinação rápida isolada registrou um pico de **33,3658 ms** de tempo decorrido. A causa desse pico não foi isolada, e médias baixas não garantem cumprimento dos prazos. A sessão da 0.13 do usuário continuava aberta durante os testes; não foi tratada como ambiente exclusivo de benchmark. A opção reduz buffering, **não promete reduzir CPU**. CSV/log completos preservados em `v0.13.1-pitch-cost.csv` e `v0.13.1-performance.txt`.
+
+**Interface WPF:** testes aprovados em 1920×1040, 960×1040, 683×728 e 560×728. Novo seletor/valor, salvar e recuperar perfil rápido, menus compatíveis, 50 knobs, resize/rolagem, teclas/LEDs e mostrador conferidos com dados isolados. Captura em meia tela inspecionada. Nenhum preset pessoal foi escrito.
+
+**Áudio compartilhado e limites:** filas, reserva, alvo de saída, controle de relógios e agendamento são os mesmos da 0.13. Só o aquecimento passa a respeitar o perfil escolhido. **Não foi repetido o ensaio WASAPI de hardware nesta revisão**, para não abrir mais fluxos durante o uso do aplicativo pelo usuário. Os resultados de nove sessões da 0.13 abaixo são históricos, não validação física do novo pitch. Não houve audição de guitarra, medição de ida/volta nem sessão de teste no BandLab. Recomenda-se comparar a opção experimental com Qualidade na configuração real e acompanhar os contadores de saída.
+
+GuitarDsp.Pitch.dll passa para **ABI 2**; extraia o pacote inteiro. A DLL NAM não mudou: SHA-256 `D46229152E951E8458A5F61DF1338ADC6628074BE8048CBA2E07C87947213A38`. Dependências nativas continuam KERNEL32/msvcrt; sem nova dependência externa. Pack/licenças preservados: 35 NAMs, 34 IRs e 35 presets.
+
+---
+
 # Validação 0.13 — Entrega de áudio separada e pitch compartilhado
 
 Data: **16 de dezembro de 2026**. Captura/reprodução e DSP agora executam em trabalhadores separados, ligados por filas SPSC pré-alocadas. A reserva protege áudio wet pronto; a captura, o processamento em trânsito e as duas saídas de fila entram no controle de relógio na linha de tempo do I/O. O monitor inicia a reprodução somente depois de preparar áudio. O modo continua WASAPI compartilhado, sem driver virtual ou mudança nas configurações do Windows. Arquitetura, alvos e método em [AUDIO-PERFORMANCE.md](AUDIO-PERFORMANCE.md).
