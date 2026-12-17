@@ -51,7 +51,7 @@ public partial class MainWindow : Window
             TunerA4Box.SelectedItem = tuner.ReferenceA4; TunerMuteBox.IsChecked = tuner.MuteWhileTuning;
             if (firstRun) _state.LastTone = new(Ir: "GuitarDSP-Cab-Demo.wav");
             ReloadDevices(); ReloadLibrary(); ReloadPresets();
-            try { ApplyTone(_state.LastTone); } catch (Exception ex) { ShowError(ex); }
+            try { ApplyTone(_state.LastTone); RestorePresetSelection(); } catch (Exception ex) { ShowError(ex); }
             DiagnosticsText.Text = "Biblioteca e presets: " + _store.Root + "\n" +
                 "Conversão automática entre as taxas da entrada, do modelo e da saída. Logs: " + Path.Combine(_store.Root, "Logs") + "\n" +
                 "O período e o buffer informados pelo driver não são uma medição da latência entre entrada e saída.";
@@ -92,9 +92,12 @@ public partial class MainWindow : Window
     }
     private void ReloadPresets()
     {
+        string? selected=(PresetBox.SelectedItem as PresetOption)?.Name ?? _activePresetName;
         PresetBox.ItemsSource = null; PresetBox.ItemsSource = _state.Presets.OrderBy(p => p.Name)
             .Select(p => new PresetOption(p, _store.PresetUse(p.Tone))).ToArray();
-        PresetBox.SelectedIndex = PresetBox.Items.Count > 0 ? 0 : -1;
+        PresetBox.SelectedItem=PresetBox.Items.Cast<PresetOption>().FirstOrDefault(p=>p.Name==selected);
+        if(PresetBox.SelectedIndex<0)PresetBox.SelectedIndex=PresetBox.Items.Count>0?0:-1;
+        UpdatePresetDisplay();
     }
     private Tone CurrentTone() => new(
         NullIfEmpty((ModelBox.SelectedItem as LibraryItem)?.FileName), NullIfEmpty((IrBox.SelectedItem as LibraryItem)?.FileName),
@@ -118,25 +121,28 @@ public partial class MainWindow : Window
             ?? throw new InvalidDataException("Modelo do preset não encontrado.");
         var ir = IrBox.Items.Cast<LibraryItem>().FirstOrDefault(x => x.FileName == (tone.Ir ?? ""))
             ?? throw new InvalidDataException("IR do preset não encontrado.");
-        ModelBox.SelectedItem = model; IrBox.SelectedItem = ir;
-        GainSlider.Value = tone.GainDb; MasterSlider.Value = tone.MasterDb;
-        AmpBypass.IsChecked = tone.AmpBypass; CabBypass.IsChecked = tone.CabBypass;
-        MuteBox.IsChecked = tone.Muted;
-        var effects = tone.Effects ?? EffectSettings.Default;
-        ChorusEnabled.IsChecked = effects.ChorusEnabled; ChorusRate.Value = effects.ChorusRateHz;
-        ChorusDepth.Value = effects.ChorusDepthMs; ChorusMix.Value = effects.ChorusMix * 100;
-        DelayEnabled.IsChecked = effects.DelayEnabled; DelayTime.Value = effects.DelayTimeMs;
-        DelayFeedback.Value = effects.DelayFeedback * 100; DelayMix.Value = effects.DelayMix * 100;
-        ReverbEnabled.IsChecked = effects.ReverbEnabled; ReverbDecay.Value = effects.ReverbDecaySeconds;
-        ReverbMix.Value = effects.ReverbMix * 100;
-        var amp = tone.Amp ?? AmpSettings.Default;
-        EqEnabledBox.IsChecked = amp.EqEnabled;
-        BassKnob.Value = amp.BassDb; MidKnob.Value = amp.MidDb; TrebleKnob.Value = amp.TrebleDb;
-        PresenceKnob.Value = amp.PresenceDb; DepthKnob.Value = amp.DepthDb;
-        AmpVolumeKnob.Value = amp.VolumeDb; BrightKnob.Value = amp.Bright; SagKnob.Value = amp.Sag;
-        var gate = tone.Gate ?? NoiseGateSettings.Default;
-        GateEnabled.IsChecked = gate.Enabled; GateThreshold.Value = gate.ThresholdDb; GateRelease.Value = gate.ReleaseMs;
-        ApplyPedals(tone.Pedals);
+        _applyingTone=true;
+        try {
+            ModelBox.SelectedItem = model; IrBox.SelectedItem = ir;
+            GainSlider.Value = tone.GainDb; MasterSlider.Value = tone.MasterDb;
+            AmpBypass.IsChecked = tone.AmpBypass; CabBypass.IsChecked = tone.CabBypass;
+            MuteBox.IsChecked = tone.Muted;
+            var effects = tone.Effects ?? EffectSettings.Default;
+            ChorusEnabled.IsChecked = effects.ChorusEnabled; ChorusRate.Value = effects.ChorusRateHz;
+            ChorusDepth.Value = effects.ChorusDepthMs; ChorusMix.Value = effects.ChorusMix * 100;
+            DelayEnabled.IsChecked = effects.DelayEnabled; DelayTime.Value = effects.DelayTimeMs;
+            DelayFeedback.Value = effects.DelayFeedback * 100; DelayMix.Value = effects.DelayMix * 100;
+            ReverbEnabled.IsChecked = effects.ReverbEnabled; ReverbDecay.Value = effects.ReverbDecaySeconds;
+            ReverbMix.Value = effects.ReverbMix * 100;
+            var amp = tone.Amp ?? AmpSettings.Default;
+            EqEnabledBox.IsChecked = amp.EqEnabled;
+            BassKnob.Value = amp.BassDb; MidKnob.Value = amp.MidDb; TrebleKnob.Value = amp.TrebleDb;
+            PresenceKnob.Value = amp.PresenceDb; DepthKnob.Value = amp.DepthDb;
+            AmpVolumeKnob.Value = amp.VolumeDb; BrightKnob.Value = amp.Bright; SagKnob.Value = amp.Sag;
+            var gate = tone.Gate ?? NoiseGateSettings.Default;
+            GateEnabled.IsChecked = gate.Enabled; GateThreshold.Value = gate.ThresholdDb; GateRelease.Value = gate.ReleaseMs;
+            ApplyPedals(tone.Pedals);
+        } finally { _applyingTone=false; }
         if (_loaded) UpdateLabels();
     }
     private async void ToggleMonitor(object sender, RoutedEventArgs e)
@@ -145,28 +151,32 @@ public partial class MainWindow : Window
         if (_engine != null) { await StopMonitor(); return; }
         SetBusy(true);
         try {
-            var settings = CurrentAudio() ?? throw new InvalidOperationException("Selecione entrada, saída e canal.");
-            var tone = CurrentTone(); Persist();
-            Log($"START input={(InputBox.SelectedItem as DeviceChoice)}; output={(OutputBox.SelectedItem as DeviceChoice)}; requested={settings.RequestedFrames}; reserve={settings.SafetyBufferMs}ms; model={tone.Model}; ir={tone.Ir}");
-            StatusText.Text = "Preparando o motor e o driver…";
-            _lastDiagnosticLog = DateTime.UtcNow;
-            _engine = new WasapiEngine();
-            _engine.SetTunerEnabled(_tunerActive);
-            var report = await _engine.StartAsync(settings, tone.Model == null ? null : _store.Resolve(tone.Model, false),
-                tone.Ir == null ? null : _store.Resolve(tone.Ir, true), MonitorControls());
-            if (_closing) return;
-            _monitorReport=report;
-            StatusText.Text = $"● MONITOR ATIVO · {report.InputSampleRate} → DSP {report.SampleRate} → {report.OutputSampleRate} Hz · reserva {report.SafetyBufferMs} ms · {report.ModelNote}";
-            ActualBufferText.Text = $"Período real: entrada {report.Input.PeriodFrames} frames ({1000.0*report.Input.PeriodFrames/report.InputSampleRate:0.##} ms) · saída {report.Output.PeriodFrames} frames ({1000.0*report.Output.PeriodFrames/report.OutputSampleRate:0.##} ms) · reserva adicional do app {report.SafetyBufferMs} ms.";
-            DiagnosticsText.Text = $"Biblioteca: {_store.Root}\nLogs: {Path.Combine(_store.Root, "Logs")}\n\nENTRADA\n{Describe(report.Input, report.InputSampleRate)}\n\nSAÍDA\n{Describe(report.Output, report.OutputSampleRate)}\n\nDSP: {report.SampleRate} Hz; conversão FIR automática e correção suave de relógios independentes.\n" +
-                "Período, capacidade e StreamLatency são dados do driver. Latência total não medida.\n" +
-                "Faltas/descartes crescentes indicam instabilidade. Eventos atrasados são atendidos por consulta periódica; não encerram o monitor sozinhos.";
-            DiagnosticsText.Text += $"\nReserva adicional do app: {report.SafetyBufferMs} ms (não é latência total medida).";
-            DiagnosticsText.Text += $"\nAlvos iniciais das filas: entrada {report.CaptureTargetFrames} frames; wet pronto {report.WetTargetFrames} frames; saída {report.RenderTargetFrames} frames. A proteção de saída aumenta automaticamente se necessário; veja os valores atuais abaixo.";
-            DiagnosticsText.Text += $"\nAgendamento: {report.SchedulingNote}.";
-            Log("READY " + DiagnosticsText.Text.Replace('\n', ' '));
+            await StartMonitorAsync();
         } catch (Exception ex) { await StopMonitor(false); ShowError(ex); }
         finally { SetBusy(false); }
+    }
+    private async Task StartMonitorAsync()
+    {
+        var settings = CurrentAudio() ?? throw new InvalidOperationException("Selecione entrada, saída e canal.");
+        var tone = CurrentTone(); Persist();
+        Log($"START input={(InputBox.SelectedItem as DeviceChoice)}; output={(OutputBox.SelectedItem as DeviceChoice)}; requested={settings.RequestedFrames}; reserve={settings.SafetyBufferMs}ms; model={tone.Model}; ir={tone.Ir}");
+        StatusText.Text = "Preparando o motor e o driver…";
+        _lastDiagnosticLog = DateTime.UtcNow;
+        _engine = new WasapiEngine();
+        _engine.SetTunerEnabled(_tunerActive);
+        var report = await _engine.StartAsync(settings, tone.Model == null ? null : _store.Resolve(tone.Model, false),
+            tone.Ir == null ? null : _store.Resolve(tone.Ir, true), MonitorControls());
+        if (_closing) return;
+        _monitorReport=report;
+        StatusText.Text = $"● MONITOR ATIVO · {report.InputSampleRate} → DSP {report.SampleRate} → {report.OutputSampleRate} Hz · reserva {report.SafetyBufferMs} ms · {report.ModelNote}";
+        ActualBufferText.Text = $"Período real: entrada {report.Input.PeriodFrames} frames ({1000.0*report.Input.PeriodFrames/report.InputSampleRate:0.##} ms) · saída {report.Output.PeriodFrames} frames ({1000.0*report.Output.PeriodFrames/report.OutputSampleRate:0.##} ms) · reserva adicional do app {report.SafetyBufferMs} ms.";
+        DiagnosticsText.Text = $"Biblioteca: {_store.Root}\nLogs: {Path.Combine(_store.Root, "Logs")}\n\nENTRADA\n{Describe(report.Input, report.InputSampleRate)}\n\nSAÍDA\n{Describe(report.Output, report.OutputSampleRate)}\n\nDSP: {report.SampleRate} Hz; conversão FIR automática e correção suave de relógios independentes.\n" +
+            "Período, capacidade e StreamLatency são dados do driver. Latência total não medida.\n" +
+            "Faltas/descartes crescentes indicam instabilidade. Eventos atrasados são atendidos por consulta periódica; não encerram o monitor sozinhos.";
+        DiagnosticsText.Text += $"\nReserva adicional do app: {report.SafetyBufferMs} ms (não é latência total medida).";
+        DiagnosticsText.Text += $"\nAlvos iniciais das filas: entrada {report.CaptureTargetFrames} frames; wet pronto {report.WetTargetFrames} frames; saída {report.RenderTargetFrames} frames. A proteção de saída aumenta automaticamente se necessário; veja os valores atuais abaixo.";
+        DiagnosticsText.Text += $"\nAgendamento: {report.SchedulingNote}.";
+        Log("READY " + DiagnosticsText.Text.Replace('\n', ' '));
     }
     private static string Describe(EndpointReport r, int rate) => $"{r.Format}\n{r.Mode}\n" +
         $"Período: {r.PeriodFrames} frames ({1000.0 * r.PeriodFrames / rate:0.##} ms); capacidade: {r.BufferFrames} frames; StreamLatency: {r.ReportedStreamMs:0.##} ms\n" +
@@ -185,7 +195,9 @@ public partial class MainWindow : Window
     {
         _busy = busy; bool editing = !busy && _engine == null;
         AudioPanel.IsEnabled = RefreshButton.IsEnabled = ModelBox.IsEnabled = IrBox.IsEnabled =
-            ImportModelButton.IsEnabled = ImportIrButton.IsEnabled = LoadPresetButton.IsEnabled = editing;
+            ImportModelButton.IsEnabled = ImportIrButton.IsEnabled = editing;
+        PresetBox.IsEnabled=PresetName.IsEnabled=!busy;
+        UpdatePresetDisplay();
         StartButton.IsEnabled = !busy && !_closing;
         TunerToggleButton.IsEnabled = TunerPanel.IsEnabled = !busy && !_closing;
         SavePresetButton.IsEnabled = DeletePresetButton.IsEnabled = !busy;
@@ -222,10 +234,10 @@ public partial class MainWindow : Window
     private void ControlsChanged(object sender, RoutedEventArgs e) => UpdateControls();
     private void UpdateControls()
     {
-        if (!_loaded || _updatingDigitalTuning) return;
-        UpdateLabels(); _engine?.SetControls(MonitorControls()); _dirty = true;
+        if (!_loaded || _updatingDigitalTuning || _applyingTone) return;
+        UpdateLabels(); _engine?.SetControls(MonitorControls()); _dirty = true; UpdatePresetDisplay();
     }
-    private void LibraryChanged(object sender, SelectionChangedEventArgs e) { if (_loaded) { UpdateLabels(); _dirty = true; } }
+    private void LibraryChanged(object sender, SelectionChangedEventArgs e) { if (_loaded && !_applyingTone) { UpdateLabels(); _dirty = true; UpdatePresetDisplay(); } }
     private void ResetAmpTone(object sender, RoutedEventArgs e)
     {
         BassKnob.Value = MidKnob.Value = TrebleKnob.Value = PresenceKnob.Value = DepthKnob.Value = 0;
@@ -288,20 +300,23 @@ public partial class MainWindow : Window
         var existing = _state.Presets.FindIndex(x => x.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         var preset = new Preset(name, CurrentTone());
         if (existing >= 0) _state.Presets[existing] = preset; else _state.Presets.Add(preset);
-        Persist(); ReloadPresets(); PresetBox.SelectedItem = PresetBox.Items.Cast<PresetOption>().Single(p => p.Preset == preset); StatusText.Text = $"Preset salvo: {name}";
+        _activePresetName=name;_loadedPresetTone=CurrentTone();
+        Persist(); ReloadPresets(); PresetBox.SelectedItem = PresetBox.Items.Cast<PresetOption>().Single(p => p.Preset == preset); UpdatePresetDisplay(); StatusText.Text = $"Preset salvo: {name}";
     });
-    private void LoadPreset(object sender, RoutedEventArgs e) => Perform(() => {
-        if (PresetBox.SelectedItem is not PresetOption option) return;
-        var preset = option.Preset;
-        ApplyTone(preset.Tone); PresetName.Text = preset.Name; Persist(); StatusText.Text = $"Preset carregado: {preset.Name}";
-    });
+    private async void LoadPreset(object sender, RoutedEventArgs e)
+    {
+        if(PresetBox.SelectedItem is PresetOption option)await BeginPresetChange(option);
+    }
     private void DeletePreset(object sender, RoutedEventArgs e) => Perform(() => {
         if (PresetBox.SelectedItem is not PresetOption option) return;
         var preset = option.Preset;
-        _state.Presets.Remove(preset); Persist(); ReloadPresets(); StatusText.Text = "Preset excluído; áudio da biblioteca preservado.";
+        _state.Presets.Remove(preset);
+        if(_activePresetName==preset.Name){_activePresetName=null;_loadedPresetTone=null;}
+        Persist(); ReloadPresets(); StatusText.Text = "Preset excluído; áudio da biblioteca preservado.";
     });
     private void Persist()
     {
+        _state.LastPresetName=_activePresetName;
         _state.Tuner = CurrentTunerPreferences();
         _state.PedalKeys = CurrentPedalKeys();
         _state.LastTone = CurrentTone(); _state.LastAudio = CurrentAudio(); _store.Save(_state);
@@ -441,11 +456,12 @@ public partial class MainWindow : Window
         VerifyPedalUiForSmoke();
         VerifyWahUiForSmoke();
         VerifyDropUiForSmoke();
+        VerifyPresetNavigationForSmoke();
         VerifyTunerUiForSmoke();
         SetTunerActive(false);
         GateEnabled.IsChecked = true; GateThreshold.Value = -55; GateRelease.Value = 150;
         var packExample = _state.Presets.Single(p=>p.Tone.Model?.EndsWith("EXP Brasil Solid Drive.nam",StringComparison.Ordinal)==true);
-        ApplyTone(packExample.Tone);
+        BeginPresetChange(PresetBox.Items.Cast<PresetOption>().Single(p=>p.Preset==packExample)).GetAwaiter().GetResult();
         if (!AmpKindText.Text.Contains("EXPERIMENTAL",StringComparison.Ordinal)) throw new InvalidOperationException("Experimento não identificado na interface.");
         PresetBox.SelectedItem = PresetBox.Items.Cast<PresetOption>().Single(p => p.Preset == packExample); PresetName.Text = packExample.Name;
         PitchEnabled.IsChecked = DropEnabled.IsChecked = WahEnabled.IsChecked = FilterEnabled.IsChecked = true;
@@ -503,6 +519,7 @@ public partial class MainWindow : Window
         e.Cancel = true;
         if (_closing) return;
         _closing = true; _timer.Stop();
+        await _presetChangeTask;
         if (_engine != null) Log("STOP fechamento da janela; " + StatsText.Text);
         await StopMonitor(false);
         if (_loaded) Perform(Persist);

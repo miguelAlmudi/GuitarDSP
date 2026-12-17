@@ -78,7 +78,7 @@ public partial class MainWindow
     {
         _wahKeyHeld=_wahMouseHeld=_wahLatched=false;
         if(WahHoldButton?.IsMouseCaptured==true)WahHoldButton.ReleaseMouseCapture();
-        if(notify && _loaded){_engine?.SetControls(MonitorControls());UpdateWahLabels();}
+        if(notify && _loaded && !_applyingTone){_engine?.SetControls(MonitorControls());UpdateWahLabels();}
     }
     private void VerifyWahUiForSmoke()
     {

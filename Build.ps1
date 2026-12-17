@@ -42,6 +42,6 @@ try {
     $contained = if ($SelfContained) { 'true' } else { 'false' }
     & dotnet publish src/GuitarDsp.App -c Release -r win-x64 --self-contained $contained -o artifacts/GuitarDSP-win-x64
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao publicar.' }
-    Copy-Item README.md,GuitarDSP-interface.png,LAYOUT.md,WAH.md,TUNING-DROP.md,AUDIO-PERFORMANCE.md,PEDALS.md,AUDIO-GATE.md,TUNER.md,AMP-CONTROLS.md,TONES.md,VALIDATION.md,LICENSE,THIRD-PARTY-NOTICES.md artifacts/GuitarDSP-win-x64
+    Copy-Item README.md,GuitarDSP-interface.png,PRESETS.md,LAYOUT.md,WAH.md,TUNING-DROP.md,AUDIO-PERFORMANCE.md,PEDALS.md,AUDIO-GATE.md,TUNER.md,AMP-CONTROLS.md,TONES.md,VALIDATION.md,LICENSE,THIRD-PARTY-NOTICES.md artifacts/GuitarDSP-win-x64
     Write-Output "Aplicativo pronto: $PSScriptRoot\artifacts\GuitarDSP-win-x64\GuitarDSP.exe"
 } finally { Pop-Location }

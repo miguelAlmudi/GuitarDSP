@@ -1,0 +1,4 @@
+PASS Preset navigation wraps in both directions and handles empty/single/unselected lists
+PASS Preset restart plan distinguishes session resources from live controls and legacy defaults
+PASS Preset last selection persists separately without replacing stored tones or losing legacy state
+RESULT: 3 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\f844dc6065644d049d6dc627512d408d

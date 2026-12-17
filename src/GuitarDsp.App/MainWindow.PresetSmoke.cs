@@ -1,0 +1,79 @@
+using System.IO;
+using System.Windows;
+using GuitarDsp.Core.Audio;
+using GuitarDsp.Core.Dsp;
+using GuitarDsp.Core.Storage;
+using NAudio.CoreAudioApi;
+using NAudio.Wave;
+
+namespace GuitarDsp.App;
+
+public partial class MainWindow
+{
+    // Explicit opt-in hardware check inside an isolated --smoke-test instance.
+    // Every temporary preset is muted; the second renderer also generates zeros.
+    internal async Task VerifyPresetAudioForSmokeAsync()
+    {
+        if(string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GUITARDSP_DATA_DIR")) || _engine!=null)
+            throw new InvalidOperationException("Preset audio check requires an isolated stopped session.");
+        string inputId=Environment.GetEnvironmentVariable("GUITARDSP_TEST_INPUT_ID") ?? throw new InvalidOperationException("Input ID required");
+        string outputId=Environment.GetEnvironmentVariable("GUITARDSP_TEST_OUTPUT_ID") ?? throw new InvalidOperationException("Output ID required");
+        var oldTone=CurrentTone();var oldPresets=_state.Presets;string? oldName=_activePresetName;var oldSnapshot=_loadedPresetTone;
+        var oldInput=InputBox.SelectedItem;var oldOutput=OutputBox.SelectedItem;
+        int oldChannel=ChannelBox.SelectedIndex,oldPeriod=BufferBox.SelectedIndex,oldReserve=SafetyBufferBox.SelectedIndex;
+        var rows=new List<string>();
+        void Ensure(bool value,string message){if(!value)throw new InvalidOperationException(message);}
+        try {
+            InputBox.SelectedItem=InputBox.Items.Cast<DeviceChoice>().Single(d=>d.Id==inputId);
+            OutputBox.SelectedItem=OutputBox.Items.Cast<DeviceChoice>().Single(d=>d.Id==outputId);
+            ChannelBox.SelectedIndex=0;BufferBox.SelectedIndex=1;SafetyBufferBox.SelectedIndex=1;
+            var a=PresetNavigation.Normalize(oldPresets.First(p=>p.Name.StartsWith("PACK 01",StringComparison.Ordinal)).Tone) with{Muted=true};
+            var b=PresetNavigation.Normalize(oldPresets.First(p=>p.Name.StartsWith("PACK 03",StringComparison.Ordinal)).Tone) with{Muted=true,
+                Pedals=new(Tuning:new(true,Response:DigitalTuningResponse.Fast))};
+            b=PresetNavigation.Normalize(b);
+            var c=b with{GainDb=b.GainDb==0?3:0,Effects=new(ChorusEnabled:true),Amp=new(BassDb:3)};
+            string invalid=Path.Combine(_store.Root,"Models","preset-smoke-invalid.nam");File.WriteAllText(invalid,"{}");
+            ReloadLibrary();
+            _state.Presets=[new("01 A",a),new("02 B",b),new("03 C",c),new("04 Invalid",a with{Model=Path.GetFileName(invalid)})];ReloadPresets();
+            await BeginPresetChange((PresetOption)PresetBox.Items[0]);Ensure(CurrentTone().Muted,"Unmuted test preset");
+            using var enumerator=new MMDeviceEnumerator();using var input=enumerator.GetDevice(inputId);using var output=enumerator.GetDevice(outputId);
+            using var formatClient=output.CreateAudioClient();
+            var recorder=new WasapiRecorderBuilder().WithDevice(input).WithSharedMode().WithLowLatency().Build();
+            var player=new WasapiPlayerBuilder().WithDevice(output).WithSharedMode().WithLowLatency().Build();
+            long observedBytes=0;recorder.DataAvailable+=(ReadOnlySpan<byte> data,AudioClientBufferFlags flags,long pos,long qpc)=>Interlocked.Add(ref observedBytes,data.Length);
+            try {
+                recorder.StartRecording();player.Init(new PresetSmokeSilence(formatClient.MixFormat));player.Play();
+                SetBusy(true);await StartMonitorAsync();SetBusy(false);
+                async Task CheckAudio(string step){
+                    long before=Interlocked.Read(ref observedBytes);await Task.Delay(700);
+                    Ensure(_engine!=null && _engine.FatalError==null,"Monitor not running after "+step);
+                    var s=_engine!.GetStats();Ensure(s.CapturedFrames>0 && s.RenderedFrames>0 && s.OutputPeak==0 && CurrentTone().Muted,"Invalid/missing/mutable test output");
+                    Ensure(Interlocked.Read(ref observedBytes)>before,"Second capture stopped across preset switch");
+                    rows.Add($"{step}: {CurrentPresetText.Text}; {_monitorReport!.InputSampleRate}->{_monitorReport.SampleRate}->{_monitorReport.OutputSampleRate}; captured {s.CapturedFrames}; rendered {s.RenderedFrames}; output {s.OutputPeak}; empty {s.RenderStarvations}; underflow {s.UnderflowFrames}; dropped {s.DroppedFrames}; second capture bytes {Interlocked.Read(ref observedBytes)}");
+                }
+                await CheckAudio("start A");var first=_engine;
+                await NavigatePresetAsync(1);Ensure(_engine!=first && CurrentTone()==b,"AMP/IR/profile switch did not restart and apply B");
+                await CheckAudio("A to B restart");var second=_engine;
+                await NavigatePresetAsync(1);Ensure(_engine==second && CurrentTone()==c,"Controls-only preset restarted or missed values");
+                await CheckAudio("B to C live controls");
+                await NavigatePresetAsync(1);Ensure(_engine!=null && _engine!=second && CurrentTone()==c && _activePresetName=="03 C","Bad NAM failed to restore running C");
+                await CheckAudio("invalid NAM rollback to C");
+                await BeginPresetChange((PresetOption)PresetBox.Items[0]);Ensure(CurrentTone()==a,"Return to A failed");
+                await CheckAudio("return A");
+            } finally {player.Stop();recorder.StopRecording();player.Dispose();recorder.Dispose();}
+            rows.Add("PASS muted UI preset restart/live controls/invalid NAM rollback with second shared capture/render; no audio saved.");
+        } finally {
+            await StopMonitor(false);
+            _state.Presets=oldPresets;ReloadPresets();ApplyTone(oldTone);_activePresetName=oldName;_loadedPresetTone=oldSnapshot;
+            InputBox.SelectedItem=oldInput;OutputBox.SelectedItem=oldOutput;ChannelBox.SelectedIndex=oldChannel;
+            BufferBox.SelectedIndex=oldPeriod;SafetyBufferBox.SelectedIndex=oldReserve;Persist();UpdatePresetDisplay();
+            string report=Environment.GetEnvironmentVariable("GUITARDSP_UI_PRESET_AUDIO_REPORT") ?? Path.Combine(_store.Root,"preset-audio-smoke.txt");
+            File.WriteAllLines(report,rows);
+        }
+    }
+    private sealed class PresetSmokeSilence(WaveFormat format):IWaveProvider
+    {
+        public WaveFormat WaveFormat=>format;
+        public int Read(Span<byte> buffer){buffer.Clear();return buffer.Length;}
+    }
+}

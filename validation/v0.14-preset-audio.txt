@@ -1,0 +1,6 @@
+start A: PRESET 01/04 · 01 A; 44100->48000->48000; captured 33516; rendered 35336; output 0; empty 0; underflow 0; dropped 0; second capture bytes 370440
+A to B restart: PRESET 02/04 · 02 B; 44100->48000->48000; captured 35280; rendered 37056; output 0; empty 0; underflow 0; dropped 0; second capture bytes 747936
+B to C live controls: PRESET 03/04 · 03 C; 44100->48000->48000; captured 67032; rendered 72096; output 0; empty 0; underflow 0; dropped 0; second capture bytes 1001952
+invalid NAM rollback to C: PRESET 03/04 · 03 C; 44100->48000->48000; captured 34839; rendered 36771; output 0; empty 0; underflow 0; dropped 0; second capture bytes 1375920
+return A: PRESET 01/04 · 01 A; 44100->48000->48000; captured 33516; rendered 35340; output 0; empty 0; underflow 0; dropped 0; second capture bytes 1721664
+PASS muted UI preset restart/live controls/invalid NAM rollback with second shared capture/render; no audio saved.

@@ -6,7 +6,8 @@ using System.Windows.Threading;
 namespace GuitarDsp.App;
 public partial class App : Application
 {
-    // Deterministic UI smoke check: no monitoring and no captured audio.
+    // Default smoke check starts no audio; hardware preset check is explicit,
+    // isolated and muted. Neither path saves captured audio.
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -22,9 +23,10 @@ public partial class App : Application
         }
         window.Show();
         if (smoke) {
-            window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => {
+            window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(async () => {
                 try {
                     window.VerifyUiForSmoke();
+                    if(Environment.GetEnvironmentVariable("GUITARDSP_UI_PRESET_AUDIO")=="1")await window.VerifyPresetAudioForSmokeAsync();
                     if(Environment.GetEnvironmentVariable("GUITARDSP_UI_SCROLL")=="end")window.ScrollBoardToEndForSmoke();
                     window.UpdateLayout();
                     var content = (FrameworkElement)window.Content;

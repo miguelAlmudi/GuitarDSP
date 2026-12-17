@@ -87,7 +87,7 @@ public partial class MainWindow
     {
         _dropKeyHeld=_dropMouseHeld=_dropLatched=false;
         if(DropHoldButton?.IsMouseCaptured==true)DropHoldButton.ReleaseMouseCapture();
-        if(notify && _loaded){_engine?.SetControls(MonitorControls());UpdateDropLabels();}
+        if(notify && _loaded && !_applyingTone){_engine?.SetControls(MonitorControls());UpdateDropLabels();}
     }
     private void VerifyDropUiForSmoke()
     {

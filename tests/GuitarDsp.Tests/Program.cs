@@ -18,6 +18,7 @@ void Near(float actual, double expected, double tolerance = 2e-5) => Check(Math.
 void Test(string name, Action body, bool hardware = false, bool performance = false, bool pack = false) {
     if (args.Contains("--pack-profile")) return;
     if (args.Contains("--duplex-only") && !name.StartsWith("Buffer Duplex",StringComparison.Ordinal)) return;
+    if (args.Contains("--presets-only") && !name.StartsWith("Preset ",StringComparison.Ordinal)) return;
     if (args.Contains("--pedals-only") && !name.StartsWith("Pedal ",StringComparison.Ordinal)) return;
     if (args.Contains("--pack-only") && !pack) return;
     if (args.Contains("--perf-only") && !performance) return;
@@ -779,6 +780,7 @@ DropChecks.Run((name,body)=>Test("Pedal "+name,body),scratch);
 DuplexChecks.Run((name,body)=>Test("Buffer Duplex "+name,body));
 PitchRackChecks.Run((name,body)=>Test("Pedal "+name,body));
 TuningResponseChecks.Run((name,body)=>Test("Pedal "+name,body),scratch);
+PresetNavigationChecks.Run((name,body)=>Test(name,body),scratch);
 if(args.Contains("--drop-perf")) DropChecks.Performance((name,body)=>Test("Pedal "+name,body,performance:true),root);
 if(args.Contains("--pedal-perf")) PedalChecks.Performance((name,body)=>Test("Pedal "+name,body,performance:true),root);
 Console.WriteLine($"RESULT: {passed} passed, {failed} failed. Fixtures: {scratch}");

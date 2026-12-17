@@ -109,6 +109,7 @@ public partial class MainWindow
     private void PitchKeyDown(object sender,KeyEventArgs e)
     {
         if(e.Key==Key.Escape && CloseBoardOverlay()){e.Handled=true;return;}
+        if(HandlePresetKey(e.Key,e.IsRepeat,IsPresetEditor(e.OriginalSource as DependencyObject),Keyboard.Modifiers,IsActive)){e.Handled=true;return;}
         if(HandlePitchKey(e.Key,true,e.IsRepeat,IsPitchEditor(e.OriginalSource as DependencyObject),Keyboard.Modifiers,IsActive) ||
             HandleWahKey(e.Key,true,e.IsRepeat,IsPitchEditor(e.OriginalSource as DependencyObject),Keyboard.Modifiers,IsActive) ||
             HandleDropKey(e.Key,true,e.IsRepeat,IsPitchEditor(e.OriginalSource as DependencyObject),Keyboard.Modifiers,IsActive))e.Handled=true;
@@ -130,7 +131,7 @@ public partial class MainWindow
     {
         _pitchKeyHeld=_pitchMouseHeld=_pitchLatched=false;
         if(PitchHoldButton?.IsMouseCaptured==true)PitchHoldButton.ReleaseMouseCapture();
-        if(notify && _loaded){_engine?.SetControls(MonitorControls());UpdatePedalLabels();}
+        if(notify && _loaded && !_applyingTone){_engine?.SetControls(MonitorControls());UpdatePedalLabels();}
     }
     private void VerifyPedalUiForSmoke()
     {

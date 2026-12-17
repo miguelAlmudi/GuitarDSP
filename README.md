@@ -1,4 +1,6 @@
-# GuitarDSP 0.13.1 — Windows x64
+# GuitarDSP 0.14 — Windows x64
+
+A **0.14** permite carregar presets com **← / →** ou pelos botões **◀ / ▶** no topo. O painel inteiro acompanha o timbre; o cabeçalho mostra o preset ativo e indica ajustes não salvos. A navegação segue a ordem do menu e é circular. Funciona também com o monitor ligado: controles compatíveis são aplicados juntos; outro AMP/IR ou perfil de afinação recarrega e retoma o monitor automaticamente, **com pausa de carregamento**. Atalhos locais preservam a edição de campos/listas/knobs. Guia em [PRESETS.md](PRESETS.md).
 
 A **0.13.1** acrescenta **Resposta: Rápida · EXP** na Afinação Digital. Ela mantém a análise longa e reconstrói uma região posterior, reduzindo o buffering de referência de 48,3 para **27,0 ms a 48 kHz**. Nos ataques sintéticos testados, o pico respondeu 21–26 ms antes; isso não mede a latência física. O modo **Qualidade**, igual ao da 0.13, continua padrão para preservar presets antigos. Pare o monitor, escolha a resposta e inicie novamente. Rápida pode alterar mais o timbre/ataques, embora tenha preservado as notas e o acorde grave dos testes. Veja [TUNING-DROP.md](TUNING-DROP.md) e [VALIDATION.md](VALIDATION.md).
 

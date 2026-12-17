@@ -33,6 +33,7 @@ public sealed class AppState
     public int Version { get; set; } = 1;
     public Tone LastTone { get; set; } = new();
     public AudioSettings? LastAudio { get; set; }
+    public string? LastPresetName { get; set; }
     public List<Preset> Presets { get; set; } = [];
     public TunerPreferences? Tuner { get; set; }
     public PedalKeySettings? PedalKeys { get; set; }
