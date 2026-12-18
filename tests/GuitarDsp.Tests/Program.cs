@@ -181,7 +181,7 @@ Test("Tone pack presets preserve personal state, collisions and deletion across 
     string directory=Path.Combine(root,"assets","factory");
     var pack=FactoryPack.ReadPresets(directory)!;Check(pack.Presets.Count==25,"Preset count");
     var allPresets=FactoryPack.ReadPresetCollections(directory).SelectMany(p=>p.Presets).ToArray();
-    Check(allPresets.Length==35,"Expanded preset count");
+    Check(allPresets.Length==51,"Expanded preset count");
     // The MinGW native filesystem has a legacy path-length limit. Use a short isolated
     // library like the real AppData library, not the deeply nested source checkout.
     string temporaryParent=Path.Combine(Path.GetTempPath(),"GuitarDspPackTests");
@@ -191,18 +191,19 @@ Test("Tone pack presets preserve personal state, collisions and deletion across 
     var personal=new Preset(pack.Presets[0].Name,new(GainDb:3));
     var state=new AppState{LastTone=new(GainDb:6,MasterDb:-26),LastAudio=new("i","o",1,256,20),Presets=[personal]};
     Tone tone=state.LastTone;AudioSettings audio=state.LastAudio;
-    Check(store.SeedFactoryPresets(state,directory)==34,"Collision should be preserved");
+    Check(store.SeedFactoryPresets(state,directory)==50,"Collision should be preserved");
     Check(state.Presets[0]==personal && state.LastTone==tone && state.LastAudio==audio,"Personal configuration overwritten");
-    Check(store.SeedFactoryPresets(state,directory)==0 && state.Presets.Count==35,"Duplicate seeding");
+    Check(store.SeedFactoryPresets(state,directory)==0 && state.Presets.Count==51,"Duplicate seeding");
     foreach(var preset in allPresets) {
-        LocalStore.ValidateTone(preset.Tone);Check(preset.Tone.MasterDb<=-18 && preset.Tone.Gate?.Enabled!=true,"Safe neutral defaults");
+        LocalStore.ValidateTone(preset.Tone);Check(preset.Tone.MasterDb<=-18,"Starting master too high");
+        if(preset.Name.StartsWith("PACK ",StringComparison.Ordinal))Check(preset.Tone.Gate?.Enabled!=true,"Original neutral presets changed");
         using var chain=new DspChain(store.Resolve(preset.Tone.Model!,false),store.Resolve(preset.Tone.Ir!,true),48000,preset.Tone.Controls);
         var input=Enumerable.Repeat(.02f,128).ToArray();var l=new float[128];var r=new float[128];
         for(int n=0;n<5;n++)chain.Process(input,l,r,128,preset.Tone.Controls);
         Check(l.Concat(r).All(float.IsFinite),"Preset produced invalid samples");
     }
     state.Presets.RemoveAt(1);store.Save(state);var restored=store.Load();
-    Check(store.SeedFactoryPresets(restored,directory)==0 && restored.Presets.Count==34,"Deleted preset reappeared");
+    Check(store.SeedFactoryPresets(restored,directory)==0 && restored.Presets.Count==50,"Deleted preset reappeared");
     } finally {
         string allowed=Path.GetFullPath(temporaryParent)+Path.DirectorySeparatorChar;
         string target=Path.GetFullPath(temporaryLibrary);
@@ -781,6 +782,7 @@ DuplexChecks.Run((name,body)=>Test("Buffer Duplex "+name,body));
 PitchRackChecks.Run((name,body)=>Test("Pedal "+name,body));
 TuningResponseChecks.Run((name,body)=>Test("Pedal "+name,body),scratch);
 PresetNavigationChecks.Run((name,body)=>Test(name,body),scratch);
+PresetFilterChecks.Run((name,body)=>Test(name,body),root,scratch);
 if(args.Contains("--drop-perf")) DropChecks.Performance((name,body)=>Test("Pedal "+name,body,performance:true),root);
 if(args.Contains("--pedal-perf")) PedalChecks.Performance((name,body)=>Test("Pedal "+name,body,performance:true),root);
 Console.WriteLine($"RESULT: {passed} passed, {failed} failed. Fixtures: {scratch}");

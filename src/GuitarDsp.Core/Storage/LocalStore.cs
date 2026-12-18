@@ -24,9 +24,16 @@ public sealed record Tone(string? Model = null, string? Ir = null, float GainDb 
     [System.Text.Json.Serialization.JsonIgnore]
     public DspControls Controls => new(GainDb, MasterDb, AmpBypass, CabBypass, Muted, Effects, Amp, Gate, Pedals);
 }
-public sealed record Preset(string Name, Tone Tone)
+public sealed record Preset(string Name, Tone Tone,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] ToneUse? Usage=null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Notes=null)
 {
     public override string ToString() => Name;
+    public void ValidateMetadata()
+    {
+        if(Usage is {} use)ToneUseGuide.Validate(use);
+        if(Notes?.Length>4000)throw new InvalidDataException("Notas do preset excedem o limite.");
+    }
 }
 public sealed class AppState
 {
@@ -34,6 +41,7 @@ public sealed class AppState
     public Tone LastTone { get; set; } = new();
     public AudioSettings? LastAudio { get; set; }
     public string? LastPresetName { get; set; }
+    public PresetFilterSettings? PresetFilters { get; set; }
     public List<Preset> Presets { get; set; } = [];
     public TunerPreferences? Tuner { get; set; }
     public PedalKeySettings? PedalKeys { get; set; }
@@ -86,6 +94,7 @@ public sealed class LocalStore
     }
     public ToneUse PresetUse(Tone tone) => tone.AmpBypass ? ToneUse.Unspecified
         : tone.Model == null ? ToneUseGuide.Versatile : LibraryUse(tone.Model);
+    public ToneUse ClassifyPreset(Preset preset)=>preset.Usage ?? PresetUse(preset.Tone);
 
     public LibraryItem Import(string source, bool cab)
     {
@@ -148,6 +157,7 @@ public sealed class LocalStore
             .Where(c => !state.InstalledPacks.Contains(c.Id, StringComparer.Ordinal)).ToArray();
         // Validate the entire collection before changing personal state; never replace a name collision.
         foreach (var preset in pending.SelectMany(c => c.Presets)) {
+            preset.ValidateMetadata();
             ValidateTone(preset.Tone);
             if (preset.Tone.Model != null) Resolve(preset.Tone.Model, false);
             if (preset.Tone.Ir != null) Resolve(preset.Tone.Ir, true);
@@ -173,7 +183,8 @@ public sealed class LocalStore
             state.InstalledPacks ??= [];
             state.Tuner?.Validate();
             state.PedalKeys?.Validate();
-            foreach (var p in state.Presets) ValidateTone(p.Tone);
+            state.PresetFilters?.Validate();
+            foreach (var p in state.Presets) { p.ValidateMetadata();ValidateTone(p.Tone); }
             return state;
         } catch (Exception ex) when (ex is JsonException or InvalidDataException) {
             File.Copy(path, path + ".corrupt-" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff"), true);
@@ -194,8 +205,9 @@ public sealed class LocalStore
     {
         state.Tuner?.Validate();
         state.PedalKeys?.Validate();
+        state.PresetFilters?.Validate();
         ValidateTone(state.LastTone);
-        foreach (var p in state.Presets) ValidateTone(p.Tone);
+        foreach (var p in state.Presets) { p.ValidateMetadata();ValidateTone(p.Tone); }
         var path = Path.Combine(Root, "state.json"); var tmp = path + ".tmp";
         File.WriteAllText(tmp, JsonSerializer.Serialize(state, Json));
         if (File.Exists(path)) File.Copy(path, path + ".bak", true);

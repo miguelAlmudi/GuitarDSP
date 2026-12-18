@@ -1,0 +1,902 @@
+{
+  "Id": "guitardsp-band-starters-v0.15-20261218",
+  "Presets": [
+    {
+      "Name": "BAND 01 | Metallica - Clean",
+      "Usage": "Clean",
+      "Notes": "INSPIRADO / experimental: ajuste inicial próprio, não é preset oficial nem captura do artista. Clean brilhante com chorus discreto para arpejos. O pacote usa Twin como substituto; não inclui JC-120. Ajuste Gain à sua entrada e Master ao volume de uso. Afinação digital desligada.",
+      "Tone": {
+        "Model": "6146d1758ddab94c529dba77f1feda8b804051f0e19117086a58db6b73b2e46b-Fender Twin clean - Tim R.nam",
+        "Ir": "c1d0a337732ae6407b30055305e3ae579a9231b0a515b27795fb206946ef19fb-Jester Emerald 4x12 - Patch 1.wav",
+        "GainDb": 18,
+        "MasterDb": -18,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Amp": {
+          "EqEnabled": true,
+          "BassDb": 0,
+          "MidDb": -1,
+          "TrebleDb": 2,
+          "PresenceDb": 1,
+          "DepthDb": 0,
+          "VolumeDb": 12,
+          "Bright": 0,
+          "Sag": 0
+        },
+        "Effects": {
+          "ChorusEnabled": true,
+          "ChorusRateHz": 0.7,
+          "ChorusDepthMs": 4,
+          "ChorusMix": 0.22,
+          "DelayEnabled": false,
+          "DelayTimeMs": 360,
+          "DelayFeedback": 0.26,
+          "DelayMix": 0.18,
+          "ReverbEnabled": true,
+          "ReverbDecaySeconds": 1.8,
+          "ReverbMix": 0.12
+        },
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -60,
+          "ReleaseMs": 160
+        },
+        "Pedals": {
+          "Compressor": {
+            "Enabled": true,
+            "ThresholdDb": -25,
+            "Ratio": 2,
+            "MakeupDb": 0
+          },
+          "Tuning": {
+            "Enabled": false,
+            "SourceId": "standard",
+            "TargetId": "d-standard"
+          }
+        }
+      }
+    },
+    {
+      "Name": "BAND 02 | Metallica - Distorcao Ritmo",
+      "Usage": "Distortion",
+      "Notes": "INSPIRADO / experimental: ajuste inicial próprio, não é preset oficial nem captura do artista. Palm mutes secos, médios recuados e ataque firme. Modelo disponível é Mark IV de origem LT não detalhada, não Mark IIC+ nem captura de Hetfield. Ajuste Gain à sua entrada e Master ao volume de uso. Afinação digital desligada.",
+      "Tone": {
+        "Model": "f4c06c5f01f1af7a6243c4fc2a1480bbed9036295735b99e9d20842b7dd23431-Mesa Mark IV origem LT - Roman A.nam",
+        "Ir": "a81271eab39d32dd44aa4bb888d1f2eae07891012dd6002b8eedac65ed74a17b-Jester Brutal 4x12 - Blend 6.wav",
+        "GainDb": 8,
+        "MasterDb": -36,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Amp": {
+          "EqEnabled": true,
+          "BassDb": 1.5,
+          "MidDb": -3,
+          "TrebleDb": 2,
+          "PresenceDb": 1.5,
+          "DepthDb": 1,
+          "VolumeDb": 0,
+          "Bright": 0,
+          "Sag": 0
+        },
+        "Effects": {
+          "ChorusEnabled": false,
+          "ChorusRateHz": 0.7,
+          "ChorusDepthMs": 4,
+          "ChorusMix": 0.22,
+          "DelayEnabled": false,
+          "DelayTimeMs": 360,
+          "DelayFeedback": 0.26,
+          "DelayMix": 0.18,
+          "ReverbEnabled": false,
+          "ReverbDecaySeconds": 1.8,
+          "ReverbMix": 0.12
+        },
+        "Gate": {
+          "Enabled": true,
+          "ThresholdDb": -60,
+          "ReleaseMs": 160
+        },
+        "Pedals": {
+          "Compressor": {
+            "Enabled": false,
+            "ThresholdDb": -25,
+            "Ratio": 2,
+            "MakeupDb": 0
+          },
+          "Tuning": {
+            "Enabled": false,
+            "SourceId": "standard",
+            "TargetId": "d-standard"
+          }
+        }
+      }
+    },
+    {
+      "Name": "BAND 03 | Metallica - Solo Wah",
+      "Usage": "Distortion",
+      "Notes": "INSPIRADO / experimental: ajuste inicial próprio, não é preset oficial nem captura do artista. Solo com médios presentes e delay. Wah armado: use sua tecla local de wah; ele não fica varrendo sozinho. Ajuste Gain à sua entrada e Master ao volume de uso. Afinação digital desligada.",
+      "Tone": {
+        "Model": "f4c06c5f01f1af7a6243c4fc2a1480bbed9036295735b99e9d20842b7dd23431-Mesa Mark IV origem LT - Roman A.nam",
+        "Ir": "a81271eab39d32dd44aa4bb888d1f2eae07891012dd6002b8eedac65ed74a17b-Jester Brutal 4x12 - Blend 6.wav",
+        "GainDb": 10,
+        "MasterDb": -33,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Amp": {
+          "EqEnabled": true,
+          "BassDb": 0.5,
+          "MidDb": 1.5,
+          "TrebleDb": 1.5,
+          "PresenceDb": 1,
+          "DepthDb": 0,
+          "VolumeDb": 0,
+          "Bright": 0,
+          "Sag": 0
+        },
+        "Effects": {
+          "ChorusEnabled": false,
+          "ChorusRateHz": 0.7,
+          "ChorusDepthMs": 4,
+          "ChorusMix": 0.22,
+          "DelayEnabled": true,
+          "DelayTimeMs": 380,
+          "DelayFeedback": 0.26,
+          "DelayMix": 0.2,
+          "ReverbEnabled": true,
+          "ReverbDecaySeconds": 1.8,
+          "ReverbMix": 0.14
+        },
+        "Gate": {
+          "Enabled": true,
+          "ThresholdDb": -64,
+          "ReleaseMs": 280
+        },
+        "Pedals": {
+          "Wah": {
+            "Enabled": true,
+            "HeelHz": 300,
+            "ToeHz": 2300,
+            "Resonance": 3.5,
+            "RiseMs": 180,
+            "FallMs": 250,
+            "Mix": 1
+          },
+          "Tuning": {
+            "Enabled": false
+          }
+        }
+      }
+    },
+    {
+      "Name": "BAND 04 | Pantera - Clean",
+      "Usage": "Clean",
+      "Notes": "INSPIRADO / experimental: ajuste inicial próprio, não é preset oficial nem captura do artista. Arpejos limpos modulados e ambiente curto. Twin é uma base disponível, não reprodução do equipamento de Dimebag. Ajuste Gain à sua entrada e Master ao volume de uso. Afinação digital desligada.",
+      "Tone": {
+        "Model": "7dc174fec96300eeab21158bd66d40236074ad94fbd9a2449fa9b90c183c3c49-Fender Twin vibrato clean - Tim R.nam",
+        "Ir": "26724625ecfd357991daa5deec96a965a8f75678757315f0f63b2e329a40971e-Jester Emerald 4x12 - Patch 3.wav",
+        "GainDb": 18,
+        "MasterDb": -18,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Amp": {
+          "EqEnabled": true,
+          "BassDb": 1,
+          "MidDb": -1.5,
+          "TrebleDb": 1.5,
+          "PresenceDb": 0.5,
+          "DepthDb": 0,
+          "VolumeDb": 12,
+          "Bright": 0,
+          "Sag": 0
+        },
+        "Effects": {
+          "ChorusEnabled": true,
+          "ChorusRateHz": 0.55,
+          "ChorusDepthMs": 6,
+          "ChorusMix": 0.3,
+          "DelayEnabled": false,
+          "DelayTimeMs": 360,
+          "DelayFeedback": 0.26,
+          "DelayMix": 0.18,
+          "ReverbEnabled": true,
+          "ReverbDecaySeconds": 1.8,
+          "ReverbMix": 0.15
+        },
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -60,
+          "ReleaseMs": 160
+        },
+        "Pedals": {
+          "Compressor": {
+            "Enabled": true,
+            "ThresholdDb": -25,
+            "Ratio": 2,
+            "MakeupDb": 0
+          },
+          "Tuning": {
+            "Enabled": false,
+            "SourceId": "standard",
+            "TargetId": "d-standard"
+          }
+        }
+      }
+    },
+    {
+      "Name": "BAND 05 | Pantera - Distorcao Ritmo",
+      "Usage": "Distortion",
+      "Notes": "INSPIRADO / experimental: ajuste inicial próprio, não é preset oficial nem captura do artista. Ataque agressivo e médios escavados para groove. Usa Peavey 5150 como alternativa: o pacote não contém Randall. Ajuste Gain à sua entrada e Master ao volume de uso. Afinação digital desligada.",
+      "Tone": {
+        "Model": "eb5074a3288d214bc446d526c1e636271aec587b0c64009538be037b62e7ab9e-5150 high gain - Helga B.nam",
+        "Ir": "a81271eab39d32dd44aa4bb888d1f2eae07891012dd6002b8eedac65ed74a17b-Jester Brutal 4x12 - Blend 6.wav",
+        "GainDb": 6,
+        "MasterDb": -22.5,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Amp": {
+          "EqEnabled": true,
+          "BassDb": 2,
+          "MidDb": -5,
+          "TrebleDb": 2,
+          "PresenceDb": 2,
+          "DepthDb": 1,
+          "VolumeDb": 0,
+          "Bright": 0,
+          "Sag": 0
+        },
+        "Effects": {
+          "ChorusEnabled": false,
+          "ChorusRateHz": 0.7,
+          "ChorusDepthMs": 4,
+          "ChorusMix": 0.22,
+          "DelayEnabled": false,
+          "DelayTimeMs": 360,
+          "DelayFeedback": 0.26,
+          "DelayMix": 0.18,
+          "ReverbEnabled": false,
+          "ReverbDecaySeconds": 1.8,
+          "ReverbMix": 0.12
+        },
+        "Gate": {
+          "Enabled": true,
+          "ThresholdDb": -60,
+          "ReleaseMs": 160
+        },
+        "Pedals": {
+          "Compressor": {
+            "Enabled": false,
+            "ThresholdDb": -25,
+            "Ratio": 2,
+            "MakeupDb": 0
+          },
+          "Tuning": {
+            "Enabled": false,
+            "SourceId": "standard",
+            "TargetId": "d-standard"
+          }
+        }
+      }
+    },
+    {
+      "Name": "BAND 06 | Pantera - Solo",
+      "Usage": "Distortion",
+      "Notes": "INSPIRADO / experimental: ajuste inicial próprio, não é preset oficial nem captura do artista. Mais médios que o ritmo para sustain e articulação, com eco curto. Não aplica a microafinação das gravações da banda. Ajuste Gain à sua entrada e Master ao volume de uso. Afinação digital desligada.",
+      "Tone": {
+        "Model": "eb5074a3288d214bc446d526c1e636271aec587b0c64009538be037b62e7ab9e-5150 high gain - Helga B.nam",
+        "Ir": "bf01dc0f16c7b8ab9d558462f43160764b9423005c010b199778888608ce3bfa-Jester Brutal - dark bright blend.wav",
+        "GainDb": 8,
+        "MasterDb": -20.5,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Amp": {
+          "EqEnabled": true,
+          "BassDb": 1,
+          "MidDb": -1,
+          "TrebleDb": 1.5,
+          "PresenceDb": 1,
+          "DepthDb": 0,
+          "VolumeDb": 0,
+          "Bright": 0,
+          "Sag": 0
+        },
+        "Effects": {
+          "ChorusEnabled": false,
+          "ChorusRateHz": 0.7,
+          "ChorusDepthMs": 4,
+          "ChorusMix": 0.22,
+          "DelayEnabled": true,
+          "DelayTimeMs": 310,
+          "DelayFeedback": 0.26,
+          "DelayMix": 0.17,
+          "ReverbEnabled": true,
+          "ReverbDecaySeconds": 1.6,
+          "ReverbMix": 0.1
+        },
+        "Gate": {
+          "Enabled": true,
+          "ThresholdDb": -64,
+          "ReleaseMs": 280
+        },
+        "Pedals": {
+          "Compressor": {
+            "Enabled": false,
+            "ThresholdDb": -25,
+            "Ratio": 2,
+            "MakeupDb": 0
+          },
+          "Tuning": {
+            "Enabled": false,
+            "SourceId": "standard",
+            "TargetId": "d-standard"
+          }
+        }
+      }
+    },
+    {
+      "Name": "BAND 07 | Green Day - Crunch",
+      "Usage": "Overdrive",
+      "Notes": "INSPIRADO / experimental: ajuste inicial próprio, não é preset oficial nem captura do artista. Crunch britânico de médios fortes para power chords. JCM2000 é alternativa do pacote, não Marshall com Dookie Mod. Ajuste Gain à sua entrada e Master ao volume de uso. Afinação digital desligada.",
+      "Tone": {
+        "Model": "d687c5829ae246a36d573d705bd296e8c26be48385f2948edf2db67f2ba67e87-Marshall JCM2000 crunch - Tim R.nam",
+        "Ir": "25f13238690babbb96d21082057c56fb2d7ac15e7df2fa99c459cb5ecb668cbe-Jester Brutal 4x12 - Patch 1.wav",
+        "GainDb": 2,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Amp": {
+          "EqEnabled": true,
+          "BassDb": -1,
+          "MidDb": 3,
+          "TrebleDb": 1,
+          "PresenceDb": 0.5,
+          "DepthDb": 0,
+          "VolumeDb": 0,
+          "Bright": 0,
+          "Sag": 0
+        },
+        "Effects": {
+          "ChorusEnabled": false,
+          "ChorusRateHz": 0.7,
+          "ChorusDepthMs": 4,
+          "ChorusMix": 0.22,
+          "DelayEnabled": false,
+          "DelayTimeMs": 360,
+          "DelayFeedback": 0.26,
+          "DelayMix": 0.18,
+          "ReverbEnabled": true,
+          "ReverbDecaySeconds": 1,
+          "ReverbMix": 0.06
+        },
+        "Gate": {
+          "Enabled": true,
+          "ThresholdDb": -60,
+          "ReleaseMs": 160
+        },
+        "Pedals": {
+          "Compressor": {
+            "Enabled": false,
+            "ThresholdDb": -25,
+            "Ratio": 2,
+            "MakeupDb": 0
+          },
+          "Tuning": {
+            "Enabled": false,
+            "SourceId": "standard",
+            "TargetId": "d-standard"
+          }
+        }
+      }
+    },
+    {
+      "Name": "BAND 08 | Green Day - Distorcao",
+      "Usage": "Distortion",
+      "Notes": "INSPIRADO / experimental: ajuste inicial próprio, não é preset oficial nem captura do artista. Variação de maior saturação para punk rock. Evita excesso de graves para não embolar palhetadas. Ajuste Gain à sua entrada e Master ao volume de uso. Afinação digital desligada.",
+      "Tone": {
+        "Model": "47afafd463206cda2b0c13417ed2f7efcd9d18c2f827b577090d6f71730963ce-Marshall JVM OD2 red - Phillipe P.nam",
+        "Ir": "a81271eab39d32dd44aa4bb888d1f2eae07891012dd6002b8eedac65ed74a17b-Jester Brutal 4x12 - Blend 6.wav",
+        "GainDb": 3,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Amp": {
+          "EqEnabled": true,
+          "BassDb": -0.5,
+          "MidDb": 2.5,
+          "TrebleDb": 1.5,
+          "PresenceDb": 1,
+          "DepthDb": 0,
+          "VolumeDb": 0,
+          "Bright": 0,
+          "Sag": 0
+        },
+        "Effects": {
+          "ChorusEnabled": false,
+          "ChorusRateHz": 0.7,
+          "ChorusDepthMs": 4,
+          "ChorusMix": 0.22,
+          "DelayEnabled": false,
+          "DelayTimeMs": 360,
+          "DelayFeedback": 0.26,
+          "DelayMix": 0.18,
+          "ReverbEnabled": false,
+          "ReverbDecaySeconds": 1.8,
+          "ReverbMix": 0.12
+        },
+        "Gate": {
+          "Enabled": true,
+          "ThresholdDb": -60,
+          "ReleaseMs": 160
+        },
+        "Pedals": {
+          "Compressor": {
+            "Enabled": false,
+            "ThresholdDb": -25,
+            "Ratio": 2,
+            "MakeupDb": 0
+          },
+          "Tuning": {
+            "Enabled": false,
+            "SourceId": "standard",
+            "TargetId": "d-standard"
+          }
+        }
+      }
+    },
+    {
+      "Name": "BAND 09 | Offspring - Crunch",
+      "Usage": "Overdrive",
+      "Notes": "INSPIRADO / experimental: ajuste inicial próprio, não é preset oficial nem captura do artista. Crunch aberto para acordes e oitavas. Construção editorial usando Marshall do pacote, sem preset oficial da banda. Ajuste Gain à sua entrada e Master ao volume de uso. Afinação digital desligada.",
+      "Tone": {
+        "Model": "d687c5829ae246a36d573d705bd296e8c26be48385f2948edf2db67f2ba67e87-Marshall JCM2000 crunch - Tim R.nam",
+        "Ir": "25f13238690babbb96d21082057c56fb2d7ac15e7df2fa99c459cb5ecb668cbe-Jester Brutal 4x12 - Patch 1.wav",
+        "GainDb": 3,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Amp": {
+          "EqEnabled": true,
+          "BassDb": -0.5,
+          "MidDb": 1.5,
+          "TrebleDb": 1.5,
+          "PresenceDb": 1,
+          "DepthDb": 0,
+          "VolumeDb": 0,
+          "Bright": 0,
+          "Sag": 0
+        },
+        "Effects": {
+          "ChorusEnabled": false,
+          "ChorusRateHz": 0.7,
+          "ChorusDepthMs": 4,
+          "ChorusMix": 0.22,
+          "DelayEnabled": false,
+          "DelayTimeMs": 360,
+          "DelayFeedback": 0.26,
+          "DelayMix": 0.18,
+          "ReverbEnabled": false,
+          "ReverbDecaySeconds": 1.8,
+          "ReverbMix": 0.12
+        },
+        "Gate": {
+          "Enabled": true,
+          "ThresholdDb": -60,
+          "ReleaseMs": 160
+        },
+        "Pedals": {
+          "Compressor": {
+            "Enabled": false,
+            "ThresholdDb": -25,
+            "Ratio": 2,
+            "MakeupDb": 0
+          },
+          "Tuning": {
+            "Enabled": false,
+            "SourceId": "standard",
+            "TargetId": "d-standard"
+          }
+        }
+      }
+    },
+    {
+      "Name": "BAND 10 | Offspring - Distorcao",
+      "Usage": "Distortion",
+      "Notes": "INSPIRADO / experimental: ajuste inicial próprio, não é preset oficial nem captura do artista. Ritmo de punk melódico, ataque definido e médios presentes. JVM é alternativa disponível. Ajuste Gain à sua entrada e Master ao volume de uso. Afinação digital desligada.",
+      "Tone": {
+        "Model": "47afafd463206cda2b0c13417ed2f7efcd9d18c2f827b577090d6f71730963ce-Marshall JVM OD2 red - Phillipe P.nam",
+        "Ir": "a81271eab39d32dd44aa4bb888d1f2eae07891012dd6002b8eedac65ed74a17b-Jester Brutal 4x12 - Blend 6.wav",
+        "GainDb": 5,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Amp": {
+          "EqEnabled": true,
+          "BassDb": 0.5,
+          "MidDb": 1,
+          "TrebleDb": 1.5,
+          "PresenceDb": 1,
+          "DepthDb": 0,
+          "VolumeDb": 0,
+          "Bright": 0,
+          "Sag": 0
+        },
+        "Effects": {
+          "ChorusEnabled": false,
+          "ChorusRateHz": 0.7,
+          "ChorusDepthMs": 4,
+          "ChorusMix": 0.22,
+          "DelayEnabled": false,
+          "DelayTimeMs": 360,
+          "DelayFeedback": 0.26,
+          "DelayMix": 0.18,
+          "ReverbEnabled": true,
+          "ReverbDecaySeconds": 1,
+          "ReverbMix": 0.05
+        },
+        "Gate": {
+          "Enabled": true,
+          "ThresholdDb": -60,
+          "ReleaseMs": 160
+        },
+        "Pedals": {
+          "Compressor": {
+            "Enabled": false,
+            "ThresholdDb": -25,
+            "Ratio": 2,
+            "MakeupDb": 0
+          },
+          "Tuning": {
+            "Enabled": false,
+            "SourceId": "standard",
+            "TargetId": "d-standard"
+          }
+        }
+      }
+    },
+    {
+      "Name": "BAND 11 | Nirvana - Clean Chorus",
+      "Usage": "Clean",
+      "Notes": "INSPIRADO / experimental: ajuste inicial próprio, não é preset oficial nem captura do artista. Clean com modulação mais evidente para arpejos. Chorus próprio do app; não é emulação Small Clone. Ajuste Gain à sua entrada e Master ao volume de uso. Afinação digital desligada.",
+      "Tone": {
+        "Model": "6146d1758ddab94c529dba77f1feda8b804051f0e19117086a58db6b73b2e46b-Fender Twin clean - Tim R.nam",
+        "Ir": "26724625ecfd357991daa5deec96a965a8f75678757315f0f63b2e329a40971e-Jester Emerald 4x12 - Patch 3.wav",
+        "GainDb": 18,
+        "MasterDb": -20,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Amp": {
+          "EqEnabled": true,
+          "BassDb": 0.5,
+          "MidDb": 0,
+          "TrebleDb": -0.5,
+          "PresenceDb": 0,
+          "DepthDb": 0,
+          "VolumeDb": 12,
+          "Bright": 0,
+          "Sag": 0
+        },
+        "Effects": {
+          "ChorusEnabled": true,
+          "ChorusRateHz": 0.5,
+          "ChorusDepthMs": 7,
+          "ChorusMix": 0.33,
+          "DelayEnabled": false,
+          "DelayTimeMs": 360,
+          "DelayFeedback": 0.26,
+          "DelayMix": 0.18,
+          "ReverbEnabled": false,
+          "ReverbDecaySeconds": 1.8,
+          "ReverbMix": 0.12
+        },
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -60,
+          "ReleaseMs": 160
+        },
+        "Pedals": {
+          "Compressor": {
+            "Enabled": true,
+            "ThresholdDb": -25,
+            "Ratio": 2,
+            "MakeupDb": 0
+          },
+          "Tuning": {
+            "Enabled": false,
+            "SourceId": "standard",
+            "TargetId": "d-standard"
+          }
+        }
+      }
+    },
+    {
+      "Name": "BAND 12 | Nirvana - Distorcao",
+      "Usage": "Distortion",
+      "Notes": "INSPIRADO / experimental: ajuste inicial próprio, não é preset oficial nem captura do artista. Distorção com médios e menos brilho extremo para grunge. Não simula um DS-1 ou equipamento original da banda. Ajuste Gain à sua entrada e Master ao volume de uso. Afinação digital desligada.",
+      "Tone": {
+        "Model": "47afafd463206cda2b0c13417ed2f7efcd9d18c2f827b577090d6f71730963ce-Marshall JVM OD2 red - Phillipe P.nam",
+        "Ir": "25f13238690babbb96d21082057c56fb2d7ac15e7df2fa99c459cb5ecb668cbe-Jester Brutal 4x12 - Patch 1.wav",
+        "GainDb": 7,
+        "MasterDb": -24,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Amp": {
+          "EqEnabled": true,
+          "BassDb": 1,
+          "MidDb": 2,
+          "TrebleDb": -1,
+          "PresenceDb": -0.5,
+          "DepthDb": 0,
+          "VolumeDb": 0,
+          "Bright": 0,
+          "Sag": 0
+        },
+        "Effects": {
+          "ChorusEnabled": false,
+          "ChorusRateHz": 0.7,
+          "ChorusDepthMs": 4,
+          "ChorusMix": 0.22,
+          "DelayEnabled": false,
+          "DelayTimeMs": 360,
+          "DelayFeedback": 0.26,
+          "DelayMix": 0.18,
+          "ReverbEnabled": false,
+          "ReverbDecaySeconds": 1.8,
+          "ReverbMix": 0.12
+        },
+        "Gate": {
+          "Enabled": true,
+          "ThresholdDb": -60,
+          "ReleaseMs": 160
+        },
+        "Pedals": {
+          "Compressor": {
+            "Enabled": false,
+            "ThresholdDb": -25,
+            "Ratio": 2,
+            "MakeupDb": 0
+          },
+          "Tuning": {
+            "Enabled": false,
+            "SourceId": "standard",
+            "TargetId": "d-standard"
+          }
+        }
+      }
+    },
+    {
+      "Name": "BAND 13 | AC DC - Crunch",
+      "Usage": "Overdrive",
+      "Notes": "INSPIRADO / experimental: ajuste inicial próprio, não é preset oficial nem captura do artista. Crunch mais aberto, pouca ambiência e dinâmica de palhetada. Ajuste o volume da guitarra para limpar. Ajuste Gain à sua entrada e Master ao volume de uso. Afinação digital desligada.",
+      "Tone": {
+        "Model": "d687c5829ae246a36d573d705bd296e8c26be48385f2948edf2db67f2ba67e87-Marshall JCM2000 crunch - Tim R.nam",
+        "Ir": "25f13238690babbb96d21082057c56fb2d7ac15e7df2fa99c459cb5ecb668cbe-Jester Brutal 4x12 - Patch 1.wav",
+        "GainDb": -2,
+        "MasterDb": -20,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Amp": {
+          "EqEnabled": true,
+          "BassDb": -1,
+          "MidDb": 2,
+          "TrebleDb": 1,
+          "PresenceDb": 0.5,
+          "DepthDb": 0,
+          "VolumeDb": 0,
+          "Bright": 0,
+          "Sag": 0
+        },
+        "Effects": {
+          "ChorusEnabled": false,
+          "ChorusRateHz": 0.7,
+          "ChorusDepthMs": 4,
+          "ChorusMix": 0.22,
+          "DelayEnabled": false,
+          "DelayTimeMs": 360,
+          "DelayFeedback": 0.26,
+          "DelayMix": 0.18,
+          "ReverbEnabled": true,
+          "ReverbDecaySeconds": 0.9,
+          "ReverbMix": 0.06
+        },
+        "Gate": {
+          "Enabled": true,
+          "ThresholdDb": -60,
+          "ReleaseMs": 160
+        },
+        "Pedals": {
+          "Compressor": {
+            "Enabled": false,
+            "ThresholdDb": -25,
+            "Ratio": 2,
+            "MakeupDb": 0
+          },
+          "Tuning": {
+            "Enabled": false,
+            "SourceId": "standard",
+            "TargetId": "d-standard"
+          }
+        }
+      }
+    },
+    {
+      "Name": "BAND 14 | Alice in Chains - Clean",
+      "Usage": "Clean",
+      "Notes": "INSPIRADO / experimental: ajuste inicial próprio, não é preset oficial nem captura do artista. Clean encorpado e escuro com ambiência. Friedman é uma base disponível, sem alegação de capturar o rig do artista. Ajuste Gain à sua entrada e Master ao volume de uso. Afinação digital desligada.",
+      "Tone": {
+        "Model": "505e06d6ad4545c17fa0031f6ac335eb9e737ff2816a5d9eb063c7e3bf096779-Friedman Dirty Shirley clean - Sascha S.nam",
+        "Ir": "26724625ecfd357991daa5deec96a965a8f75678757315f0f63b2e329a40971e-Jester Emerald 4x12 - Patch 3.wav",
+        "GainDb": 12,
+        "MasterDb": -29,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Amp": {
+          "EqEnabled": true,
+          "BassDb": 1,
+          "MidDb": 0.5,
+          "TrebleDb": -1,
+          "PresenceDb": 0,
+          "DepthDb": 0,
+          "VolumeDb": 6,
+          "Bright": 0,
+          "Sag": 0
+        },
+        "Effects": {
+          "ChorusEnabled": true,
+          "ChorusRateHz": 0.4,
+          "ChorusDepthMs": 4,
+          "ChorusMix": 0.14,
+          "DelayEnabled": false,
+          "DelayTimeMs": 360,
+          "DelayFeedback": 0.26,
+          "DelayMix": 0.18,
+          "ReverbEnabled": true,
+          "ReverbDecaySeconds": 2,
+          "ReverbMix": 0.13
+        },
+        "Gate": {
+          "Enabled": false,
+          "ThresholdDb": -60,
+          "ReleaseMs": 160
+        },
+        "Pedals": {
+          "Compressor": {
+            "Enabled": true,
+            "ThresholdDb": -25,
+            "Ratio": 2,
+            "MakeupDb": 0
+          },
+          "Tuning": {
+            "Enabled": false,
+            "SourceId": "standard",
+            "TargetId": "d-standard"
+          }
+        }
+      }
+    },
+    {
+      "Name": "BAND 15 | Alice in Chains - Distorcao",
+      "Usage": "Distortion",
+      "Notes": "INSPIRADO / experimental: ajuste inicial próprio, não é preset oficial nem captura do artista. Ritmo encorpado com médios fortes. Ajustes próprios inspirados em rock pesado, sem correspondência a um álbum específico. Ajuste Gain à sua entrada e Master ao volume de uso. Afinação digital desligada.",
+      "Tone": {
+        "Model": "57272783023a4a1394ebae25737a6bae12f34db1b4566f4979e276516f722f52-Friedman Dirty Shirley crunch - Sascha S.nam",
+        "Ir": "bf01dc0f16c7b8ab9d558462f43160764b9423005c010b199778888608ce3bfa-Jester Brutal - dark bright blend.wav",
+        "GainDb": 12,
+        "MasterDb": -34,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Amp": {
+          "EqEnabled": true,
+          "BassDb": 1.5,
+          "MidDb": 2,
+          "TrebleDb": -1,
+          "PresenceDb": 0.5,
+          "DepthDb": 1,
+          "VolumeDb": 0,
+          "Bright": 0,
+          "Sag": 0
+        },
+        "Effects": {
+          "ChorusEnabled": false,
+          "ChorusRateHz": 0.7,
+          "ChorusDepthMs": 4,
+          "ChorusMix": 0.22,
+          "DelayEnabled": false,
+          "DelayTimeMs": 360,
+          "DelayFeedback": 0.26,
+          "DelayMix": 0.18,
+          "ReverbEnabled": true,
+          "ReverbDecaySeconds": 1.8,
+          "ReverbMix": 0.07
+        },
+        "Gate": {
+          "Enabled": true,
+          "ThresholdDb": -60,
+          "ReleaseMs": 160
+        },
+        "Pedals": {
+          "Compressor": {
+            "Enabled": false,
+            "ThresholdDb": -25,
+            "Ratio": 2,
+            "MakeupDb": 0
+          },
+          "Tuning": {
+            "Enabled": false,
+            "SourceId": "standard",
+            "TargetId": "d-standard"
+          }
+        }
+      }
+    },
+    {
+      "Name": "BAND 16 | Linkin Park - Distorcao",
+      "Usage": "Distortion",
+      "Notes": "INSPIRADO / experimental: ajuste inicial próprio, não é preset oficial nem captura do artista. Ritmo moderno seco e fechado. ENGL via Axe-Fx II é alternativa do pacote, não captura Diezel ou da banda. Ajuste Gain à sua entrada e Master ao volume de uso. Afinação digital desligada.",
+      "Tone": {
+        "Model": "d12b4e68e48194fc8c58abfe6ad690c4faaf8dbc46437a386443ee7ccebfad38-ENGL Savage via Axe-Fx II - Tom C.nam",
+        "Ir": "a81271eab39d32dd44aa4bb888d1f2eae07891012dd6002b8eedac65ed74a17b-Jester Brutal 4x12 - Blend 6.wav",
+        "GainDb": 8,
+        "MasterDb": -18,
+        "AmpBypass": false,
+        "CabBypass": false,
+        "Muted": false,
+        "Amp": {
+          "EqEnabled": true,
+          "BassDb": 1.5,
+          "MidDb": -1.5,
+          "TrebleDb": 1,
+          "PresenceDb": 1.5,
+          "DepthDb": 0.5,
+          "VolumeDb": 0,
+          "Bright": 0,
+          "Sag": 0
+        },
+        "Effects": {
+          "ChorusEnabled": false,
+          "ChorusRateHz": 0.7,
+          "ChorusDepthMs": 4,
+          "ChorusMix": 0.22,
+          "DelayEnabled": false,
+          "DelayTimeMs": 360,
+          "DelayFeedback": 0.26,
+          "DelayMix": 0.18,
+          "ReverbEnabled": false,
+          "ReverbDecaySeconds": 1.8,
+          "ReverbMix": 0.12
+        },
+        "Gate": {
+          "Enabled": true,
+          "ThresholdDb": -60,
+          "ReleaseMs": 160
+        },
+        "Pedals": {
+          "Compressor": {
+            "Enabled": false,
+            "ThresholdDb": -25,
+            "Ratio": 2,
+            "MakeupDb": 0
+          },
+          "Tuning": {
+            "Enabled": false,
+            "SourceId": "standard",
+            "TargetId": "d-standard"
+          }
+        }
+      }
+    }
+  ]
+}

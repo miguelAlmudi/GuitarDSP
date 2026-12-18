@@ -1,8 +1,15 @@
-GuitarDSP TonePack Vol.2 / biblioteca 0.11
+GuitarDSP / biblioteca 0.15
 
-35 modelos NAM, 34 IRs WAV e 35 presets (25 da coleção anterior e 10 adicionais).
-O aplicativo 0.11 já inclui estes arquivos e as etiquetas de uso nos três menus.
+35 modelos NAM, 34 IRs WAV e 51 presets (25 Vol.1, 10 Vol.2 e 16 BAND).
+O aplicativo 0.15 já inclui estes arquivos, categorias e filtros de presets.
 Não é necessário importar este ZIP separado ao usar o aplicativo atualizado.
+
+Os 16 BAND são receitas originais inspiradas em bandas, não presets oficiais ou
+capturas de artistas. Ajustes próprios MIT; não há áudio das gravações. Consulte
+BAND-PRESETS.md no aplicativo/código para referências, substituições e limites.
+Afinação digital e pitches começam desligados nessas receitas. Categorias,
+notas e filtros requerem a versão 0.15; o pack é instalado uma vez, sem substituir
+presets pessoais com mesmo nome e sem restaurar os que você apagou.
 
 Clean, Overdrive/Crunch, Distorção e Fuzz são sugestões de uso, não uma garantia
 de saturação independente da guitarra/Gain. Em IRs, são sugestões de combinação:

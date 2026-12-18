@@ -1,5 +1,7 @@
 # Componentes e licenças
 
+Na 0.15, os 16 presets BAND são ajustes originais MIT descritos em BAND-PRESETS.md, com referências aos modelos/IRs já licenciados no pacote. Não incluem áudio das bandas, presets proprietários, novas capturas nem novos algoritmos DSP. Os nomes dos artistas identificam a inspiração; não há vínculo, endosso ou alegação de reproduzir seus equipamentos. As licenças e os bytes dos 35 NAMs e 34 IRs permanecem iguais.
+
 Na 0.13.1, a opção de reconstrução posterior para Afinação Rápida é uma alteração própria MIT em `native/pitch_bridge.cpp`. GuitarDsp.Pitch.dll passa para ABI 2; Signalsmith Linear e suas licenças/revisão permanecem iguais. Não foram incorporadas novas dependências, modelos ou IRs.
 
 Na 0.13, GuitarDsp.Pitch.dll contém o rack de transposição próprio do GuitarDSP (MIT) e utiliza somente a FFT **Signalsmith Linear 0.6.6**, MIT, Signalsmith Audio. Revisão fixada: 7bb1c8f36794d6980080ce817c91f8da8fe56a66, https://github.com/Signalsmith-Audio/linear/tree/0.6.6. Fontes em vendor/Signalsmith-Linear; licença integral em licenses/Signalsmith-Linear-MIT.txt. O backend usa a FFT interna, sem Accelerate/IPP/PFFFT. Signalsmith Stretch e SoundTouch foram avaliados separadamente e **não estão incorporados**. A DLL NAM ABI 2 e os arquivos dos modelos/IRs permanecem intactos.

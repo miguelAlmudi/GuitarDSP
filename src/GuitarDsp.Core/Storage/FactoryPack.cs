@@ -41,6 +41,7 @@ public static class FactoryPack
             collection.Presets.Any(p => p == null || p.Tone == null || string.IsNullOrWhiteSpace(p.Name)) ||
             collection.Presets.Select(p => p.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != collection.Presets.Count)
             throw new InvalidDataException("Presets do pack inválidos.");
+        foreach(var preset in collection.Presets)preset.ValidateMetadata();
         return collection;
     }
     public static IReadOnlyList<FactoryPresetCollection> ReadPresetCollections(string directory)

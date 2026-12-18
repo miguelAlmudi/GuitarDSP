@@ -1,4 +1,18 @@
-# Presets por tecla — GuitarDSP 0.14
+# Presets, filtros e teclas — GuitarDSP 0.15
+
+## Filtrar por tipo
+
+No topo, marque **Limpo**, **Overdrive / Crunch**, **Distorção**, **Multi / versátil**, **Fuzz** e/ou **Sem tipo**. Os tipos marcados são combinados: Limpo + Distorção mostra esses dois grupos. **Multi** é um grupo separado para presets classificados em mais de um tipo, não um contador de efeitos. Um clean com chorus/reverb continua Limpo. Marque Multi para incluir, por exemplo, modelos descritos como clean/crunch.
+
+**Todos** mostra a biblioteca inteira; **Nenhum** permite começar uma seleção do zero. Sem resultados, o menu e as setas não carregam nada. Os filtros ficam salvos e são aplicados às setas e aos botões ◀/▶. Filtrar não altera o som atual: se o preset tocando não estiver na seleção, o cabeçalho informa **FORA DO FILTRO**. A próxima seta carrega o primeiro/último resultado visível, sem pular um item.
+
+## Definir a categoria ao salvar
+
+Ao lado do nome há um seletor: **Auto · pelo AMP**, Limpo, Overdrive/Crunch, Distorção, Multi/versátil, Fuzz ou Sem tipo. Escolha e clique **Salvar**. Auto usa a indicação editorial do modelo conhecido; um arquivo desconhecido permanece Sem tipo, mesmo que o nome contenha Clean/Metal ou uma banda. A categoria manual prevalece sobre a sugestão do AMP e não muda o áudio.
+
+Mudar a categoria sem salvar marca o preset como EDITADO. Salvar um tipo oculto pelo filtro mantém o timbre ativo e mostra FORA DO FILTRO; não apaga o preset nem desmarca suas escolhas. As notas originais de uma receita são preservadas ao salvar por cima dela. Categorias descrevem intenção/uso: não são detecção automática da distorção da guitarra.
+
+Os [16 presets de bandas](BAND-PRESETS.md) são instalados uma vez, junto dos 35 anteriores. Seus nomes, ajustes e exclusões pessoais são preservados.
 
 Use **←** para carregar o preset anterior e **→** para carregar o próximo. Também há botões **◀ / ▶** no topo, sempre visíveis ao rolar o painel. O app carrega o timbre inteiro: AMP, IR, níveis, EQ, gate, efeitos e afinação digital; os knobs e botões acompanham os valores salvos.
 

@@ -1,4 +1,8 @@
-# GuitarDSP 0.14 — Windows x64
+# GuitarDSP 0.15 — Windows x64
+
+A **0.15** acrescenta checkboxes para exibir **Limpo, Overdrive/Crunch, Distorção, Multi/versátil, Fuzz e Sem tipo**. Os filtros ficam salvos e também limitam a navegação por setas. Filtrar não muda o timbre em uso; um preset oculto fica identificado como fora do filtro. Ao salvar, você pode definir a categoria ou manter Auto, baseada no modelo conhecido.
+
+Inclui **16 receitas inspiradas em Metallica, Pantera, Green Day, Offspring, Nirvana, AC DC, Alice in Chains e Linkin Park**, com clean/crunch/ritmo/solo conforme a coleção. São pontos de partida próprios, não presets oficiais ou capturas dos artistas. A biblioteca passa a **51 presets**, com os mesmos 35 NAMs e 34 IRs. Instalação única preserva presets pessoais e exclusões. Guias: [BAND-PRESETS.md](BAND-PRESETS.md) e [PRESETS.md](PRESETS.md).
 
 A **0.14** permite carregar presets com **← / →** ou pelos botões **◀ / ▶** no topo. O painel inteiro acompanha o timbre; o cabeçalho mostra o preset ativo e indica ajustes não salvos. A navegação segue a ordem do menu e é circular. Funciona também com o monitor ligado: controles compatíveis são aplicados juntos; outro AMP/IR ou perfil de afinação recarrega e retoma o monitor automaticamente, **com pausa de carregamento**. Atalhos locais preservam a edição de campos/listas/knobs. Guia em [PRESETS.md](PRESETS.md).
 

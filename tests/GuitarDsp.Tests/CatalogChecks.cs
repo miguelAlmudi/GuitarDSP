@@ -46,10 +46,13 @@ internal static class CatalogChecks
         });
         test("Vol.1 upgrades install only new presets, respect personal collisions and preserve deletions",()=>{
             string directory=Path.Combine(root,"assets","factory");var collections=FactoryPack.ReadPresetCollections(directory);
-            Check(collections.Count==2 && collections[0].Presets.Count==25 && collections[1].Presets.Count==10,"Collection versions");
+            var old=collections.Single(c=>c.Id=="guitardsp-tonepack-vol1-20261212");
+            var second=collections.Single(c=>c.Id=="guitardsp-tonepack-vol2-v0.11");
+            var bands=collections.Single(c=>c.Id=="guitardsp-band-starters-v0.15-20261218");
+            Check(collections.Count==3 && old.Presets.Count==25 && second.Presets.Count==10 && bands.Presets.Count==16,"Collection versions");
             var store=new LocalStore(Path.Combine(scratch,"catalog-upgrade"));store.SeedFactory(directory);
-            var personal=new Preset(collections[1].Presets[0].Name,new(GainDb:4));
-            var state=new AppState{LastTone=new(GainDb:7),LastAudio=new("input","output",1,256,20),Presets=[personal],InstalledPacks=[collections[0].Id]};
+            var personal=new Preset(second.Presets[0].Name,new(GainDb:4));
+            var state=new AppState{LastTone=new(GainDb:7),LastAudio=new("input","output",1,256,20),Presets=[personal],InstalledPacks=[old.Id,bands.Id]};
             var before=state.LastTone;var audio=state.LastAudio;
             Check(store.SeedFactoryPresets(state,directory)==9,"Old deleted presets resurrected or personal preset overwritten");
             Check(state.Presets.Count==10 && state.Presets[0]==personal && state.LastTone==before && state.LastAudio==audio,"Personal state changed");

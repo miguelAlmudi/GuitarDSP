@@ -42,7 +42,7 @@ public partial class MainWindow : Window
             _store.SeedCab(Path.Combine(AppContext.BaseDirectory, "assets", "GuitarDSP-Cab-Demo.wav"));
             _store.SeedFactory(Path.Combine(AppContext.BaseDirectory, "assets", "factory"));
             _state = _store.Load();
-            InitializePedals();
+            InitializePedals();InitializePresetFilters();
             _store.SeedFactoryPresets(_state, Path.Combine(AppContext.BaseDirectory, "assets", "factory"));
             var tuner = _state.Tuner ?? new TunerPreferences();
             TuningBox.ItemsSource = TuningCatalog.All;
@@ -93,12 +93,14 @@ public partial class MainWindow : Window
     private void ReloadPresets()
     {
         string? selected=(PresetBox.SelectedItem as PresetOption)?.Name ?? _activePresetName;
-        PresetBox.ItemsSource = null; PresetBox.ItemsSource = _state.Presets.OrderBy(p => p.Name)
-            .Select(p => new PresetOption(p, _store.PresetUse(p.Tone))).ToArray();
+        _allPresetOptions=_state.Presets.OrderBy(p=>p.Name).Select(p=>new PresetOption(p,_store.ClassifyPreset(p))).ToArray();
+        var filter=CurrentPresetFilters();
+        PresetBox.ItemsSource=_allPresetOptions.Where(p=>filter.Matches(p.SuggestedUse)).ToArray();
         PresetBox.SelectedItem=PresetBox.Items.Cast<PresetOption>().FirstOrDefault(p=>p.Name==selected);
-        if(PresetBox.SelectedIndex<0)PresetBox.SelectedIndex=PresetBox.Items.Count>0?0:-1;
+        PresetFilterCount.Text=$"{PresetBox.Items.Count}/{_state.Presets.Count} presets";
         UpdatePresetDisplay();
     }
+
     private Tone CurrentTone() => new(
         NullIfEmpty((ModelBox.SelectedItem as LibraryItem)?.FileName), NullIfEmpty((IrBox.SelectedItem as LibraryItem)?.FileName),
         (float)GainSlider.Value, (float)MasterSlider.Value, AmpBypass.IsChecked == true, CabBypass.IsChecked == true, MuteBox.IsChecked == true,
@@ -196,7 +198,7 @@ public partial class MainWindow : Window
         _busy = busy; bool editing = !busy && _engine == null;
         AudioPanel.IsEnabled = RefreshButton.IsEnabled = ModelBox.IsEnabled = IrBox.IsEnabled =
             ImportModelButton.IsEnabled = ImportIrButton.IsEnabled = editing;
-        PresetBox.IsEnabled=PresetName.IsEnabled=!busy;
+        PresetBox.IsEnabled=PresetName.IsEnabled=PresetCategoryBox.IsEnabled=PresetFilterPanel.IsEnabled=!busy;
         UpdatePresetDisplay();
         StartButton.IsEnabled = !busy && !_closing;
         TunerToggleButton.IsEnabled = TunerPanel.IsEnabled = !busy && !_closing;
@@ -298,10 +300,10 @@ public partial class MainWindow : Window
         string name = PresetName.Text.Trim();
         if (name.Length == 0) throw new InvalidOperationException("Digite um nome para o preset.");
         var existing = _state.Presets.FindIndex(x => x.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
-        var preset = new Preset(name, CurrentTone());
+        var preset = new Preset(name, CurrentTone(),CurrentPresetCategory(),existing>=0?_state.Presets[existing].Notes:null);
         if (existing >= 0) _state.Presets[existing] = preset; else _state.Presets.Add(preset);
-        _activePresetName=name;_loadedPresetTone=CurrentTone();
-        Persist(); ReloadPresets(); PresetBox.SelectedItem = PresetBox.Items.Cast<PresetOption>().Single(p => p.Preset == preset); UpdatePresetDisplay(); StatusText.Text = $"Preset salvo: {name}";
+        _activePresetName=name;_loadedPresetTone=CurrentTone();_loadedPresetCategoryIndex=PresetCategoryBox.SelectedIndex;
+        Persist(); ReloadPresets(); PresetBox.SelectedItem = PresetBox.Items.Cast<PresetOption>().FirstOrDefault(p => p.Preset == preset); UpdatePresetDisplay(); StatusText.Text = $"Preset salvo: {name}";
     });
     private async void LoadPreset(object sender, RoutedEventArgs e)
     {
@@ -316,6 +318,7 @@ public partial class MainWindow : Window
     });
     private void Persist()
     {
+        _state.PresetFilters=CurrentPresetFilters();
         _state.LastPresetName=_activePresetName;
         _state.Tuner = CurrentTunerPreferences();
         _state.PedalKeys = CurrentPedalKeys();
@@ -395,7 +398,8 @@ public partial class MainWindow : Window
     internal void VerifyUiForSmoke()
     {
         if (!_loaded) throw new InvalidOperationException("A biblioteca não foi carregada.");
-        if (ModelBox.Items.Count != 36 || IrBox.Items.Count != 36 || _state.Presets.Count(p=>p.Name.StartsWith("PACK ",StringComparison.Ordinal)) != 35)
+        if (ModelBox.Items.Count != 36 || IrBox.Items.Count != 36 || _state.Presets.Count(p=>p.Name.StartsWith("PACK ",StringComparison.Ordinal)) != 35 ||
+            _state.Presets.Count(p=>p.Name.StartsWith("BAND ",StringComparison.Ordinal))!=16)
             throw new InvalidOperationException("TonePack não apareceu completo nos menus e presets.");
         if (ModelBox.DisplayMemberPath != "DisplayName" || IrBox.DisplayMemberPath != "DisplayName" || PresetBox.DisplayMemberPath != "DisplayName" ||
             ModelBox.Items.Cast<LibraryItem>().Any(p => p.SuggestedUse == ToneUse.Unspecified) ||
@@ -457,6 +461,7 @@ public partial class MainWindow : Window
         VerifyWahUiForSmoke();
         VerifyDropUiForSmoke();
         VerifyPresetNavigationForSmoke();
+        VerifyPresetFiltersForSmoke();
         VerifyTunerUiForSmoke();
         SetTunerActive(false);
         GateEnabled.IsChecked = true; GateThreshold.Value = -55; GateRelease.Value = 150;

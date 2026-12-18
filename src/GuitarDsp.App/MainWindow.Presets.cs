@@ -18,11 +18,11 @@ public partial class MainWindow
     private void RestorePresetSelection()
     {
         var current=PresetNavigation.Normalize(CurrentTone());
-        var options=PresetBox.Items.Cast<PresetOption>().ToArray();
+        var options=_allPresetOptions;
         var option=options.FirstOrDefault(p=>p.Name==_state.LastPresetName && PresetNavigation.Normalize(p.Preset.Tone)==current)
             ?? options.FirstOrDefault(p=>PresetNavigation.Normalize(p.Preset.Tone)==current);
-        _activePresetName=option?.Name;_loadedPresetTone=option==null?null:CurrentTone();
-        if(option!=null)PresetBox.SelectedItem=option;
+        _activePresetName=option?.Name;_loadedPresetTone=option==null?null:CurrentTone();SetPresetCategory(option?.Preset.Usage);
+        PresetBox.SelectedItem=option!=null && PresetBox.Items.Contains(option)?option:null;
         UpdatePresetDisplay();
     }
     private void UpdatePresetDisplay()
@@ -30,12 +30,13 @@ public partial class MainWindow
         if(CurrentPresetText==null)return;
         int index=-1;
         for(int n=0;n<PresetBox.Items.Count;n++)if(((PresetOption)PresetBox.Items[n]).Name==_activePresetName){index=n;break;}
-        bool modified=_loadedPresetTone!=null && _loadedPresetTone!=CurrentTone();
-        CurrentPresetText.Text=index<0?"TIMBRE PERSONALIZADO · ← anterior / próximo →":
+        bool modified=_loadedPresetTone!=null && (_loadedPresetTone!=CurrentTone() || PresetCategoryBox.SelectedIndex!=_loadedPresetCategoryIndex);
+        bool hidden=index<0 && _allPresetOptions.Any(p=>p.Name==_activePresetName);
+        CurrentPresetText.Text=hidden?"PRESET FORA DO FILTRO · "+_activePresetName+(modified?" · EDITADO":""):index<0?"TIMBRE PERSONALIZADO · ← anterior / próximo →":
             $"PRESET {index+1:00}/{PresetBox.Items.Count:00} · {_activePresetName}"+(modified?" · EDITADO":"");
         CurrentPresetText.ToolTip=CurrentPresetText.Text+"\n← / →: carregar anterior/próximo, na ordem do menu. Funciona só nesta janela, fora de campos, listas e knobs. Mudanças não salvas não substituem o preset.";
         PreviousPresetButton.IsEnabled=NextPresetButton.IsEnabled=!_busy && !_closing && PresetBox.Items.Count>0;
-        LoadPresetButton.IsEnabled=!_busy && !_closing && PresetBox.Items.Count>0;
+        LoadPresetButton.IsEnabled=!_busy && !_closing && PresetBox.SelectedItem!=null;
     }
     private Task BeginPresetChange(PresetOption option)
     {
@@ -46,17 +47,18 @@ public partial class MainWindow
     {
         var previous=CurrentTone();string? previousName=_activePresetName;var previousSnapshot=_loadedPresetTone;
         int previousIndex=PresetBox.SelectedIndex;string previousEditor=PresetName.Text;
+        int previousCategory=PresetCategoryBox.SelectedIndex,previousLoadedCategory=_loadedPresetCategoryIndex;
         bool running=_engine!=null,restart=running && PresetNavigation.RequiresRestart(previous,option.Preset.Tone),stopped=false,applied=false;
         SetBusy(true);
         try {
             // Missing files/invalid controls must leave the current monitor intact.
-            LocalStore.ValidateTone(option.Preset.Tone);
+            option.Preset.ValidateMetadata();LocalStore.ValidateTone(option.Preset.Tone);
             if(option.Preset.Tone.Model!=null)_store.Resolve(option.Preset.Tone.Model,false);
             if(option.Preset.Tone.Ir!=null)_store.Resolve(option.Preset.Tone.Ir,true);
             StatusText.Text=$"Carregando preset: {option.Name}";
             if(restart){stopped=true;await StopMonitor(false);SetBusy(true);if(_closing)return;}
             applied=true;ApplyTone(option.Preset.Tone);
-            _activePresetName=option.Name;_loadedPresetTone=CurrentTone();
+            _activePresetName=option.Name;_loadedPresetTone=CurrentTone();SetPresetCategory(option.Preset.Usage);
             PresetBox.SelectedItem=option;PresetName.Text=option.Name;
             if(restart)await StartMonitorAsync();
             else if(running)_engine?.SetControls(MonitorControls());
@@ -72,6 +74,7 @@ public partial class MainWindow
                     if(stopped){await StopMonitor(false);SetBusy(true);if(_closing)return;}
                     ApplyTone(previous);_activePresetName=previousName;_loadedPresetTone=previousSnapshot;
                     PresetBox.SelectedIndex=previousIndex;PresetName.Text=previousEditor;
+                    PresetCategoryBox.SelectedIndex=previousCategory;_loadedPresetCategoryIndex=previousLoadedCategory;
                     if(stopped && running)await StartMonitorAsync();
                     else if(running)_engine?.SetControls(MonitorControls());
                     Persist();recovery=" O timbre anterior foi restaurado.";
@@ -111,6 +114,7 @@ public partial class MainWindow
     {
         var oldTone=CurrentTone();string? oldName=_activePresetName;var oldSnapshot=_loadedPresetTone;
         int oldIndex=PresetBox.SelectedIndex;string oldEditor=PresetName.Text;
+        int oldCategory=PresetCategoryBox.SelectedIndex,oldLoadedCategory=_loadedPresetCategoryIndex;
         void Ensure(bool value,string message){if(!value)throw new InvalidOperationException(message);}
         try {
             SetTunerActive(false);DiagnosticsPanel.Visibility=Visibility.Collapsed;
@@ -136,7 +140,7 @@ public partial class MainWindow
             RestorePresetSelection();Ensure(_activePresetName==null,"Timbre editado foi confundido com preset intacto.");
         } finally {
             ApplyTone(oldTone);_activePresetName=oldName;_loadedPresetTone=oldSnapshot;
-            PresetBox.SelectedIndex=oldIndex;PresetName.Text=oldEditor;SetBusy(false);Persist();UpdatePresetDisplay();
+            PresetBox.SelectedIndex=oldIndex;PresetName.Text=oldEditor;PresetCategoryBox.SelectedIndex=oldCategory;_loadedPresetCategoryIndex=oldLoadedCategory;SetBusy(false);Persist();UpdatePresetDisplay();
         }
     }
 }

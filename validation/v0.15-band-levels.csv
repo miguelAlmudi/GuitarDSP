@@ -1,0 +1,17 @@
+preset,category,peak_linear,rms_dbfs,clipped,pitch_buffering_samples
+BAND 01 | Metallica - Clean,Clean,0.123090,-31.156,0,0
+BAND 02 | Metallica - Distorcao Ritmo,Distortion,0.102508,-27.916,0,0
+BAND 03 | Metallica - Solo Wah,Distortion,0.115875,-27.984,0,0
+BAND 04 | Pantera - Clean,Clean,0.162159,-29.382,0,0
+BAND 05 | Pantera - Distorcao Ritmo,Distortion,0.113552,-28.065,0,0
+BAND 06 | Pantera - Solo,Distortion,0.104107,-28.076,0,0
+BAND 07 | Green Day - Crunch,Overdrive,0.140719,-28.886,0,0
+BAND 08 | Green Day - Distorcao,Distortion,0.135385,-28.609,0,0
+BAND 09 | Offspring - Crunch,Overdrive,0.161004,-27.533,0,0
+BAND 10 | Offspring - Distorcao,Distortion,0.133468,-28.271,0,0
+BAND 11 | Nirvana - Clean Chorus,Clean,0.164425,-28.376,0,0
+BAND 12 | Nirvana - Distorcao,Distortion,0.135934,-27.546,0,0
+BAND 13 | AC DC - Crunch,Overdrive,0.159676,-28.280,0,0
+BAND 14 | Alice in Chains - Clean,Clean,0.147281,-28.112,0,0
+BAND 15 | Alice in Chains - Distorcao,Distortion,0.090192,-28.104,0,0
+BAND 16 | Linkin Park - Distorcao,Distortion,0.099189,-29.762,0,0
