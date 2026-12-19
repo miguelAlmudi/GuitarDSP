@@ -53,11 +53,13 @@ public partial class MainWindow
         DropLed.ToolTip=DropPressed?"Pitch drop acionado":"Pitch drop em repouso";
         DropStateText.Text=DropEnabled.IsChecked!=true?"BYPASS":DropPressed?DropTarget.Value.ToString("+0;-0;0")+" st":"PRONTO";
         DigitalSourceBox.IsEnabled=DigitalTargetBox.IsEnabled=!_busy;
-        DigitalResponseBox.IsEnabled=!_busy && _engine==null;
+        bool live=LiveResponseBox.IsChecked==true;
+        DigitalResponseBox.IsEnabled=!_busy && _engine==null && !live;
+        DigitalResponseBox.ToolTip=live?"Resposta ao vivo está selecionada no painel de áudio. A preferência do preset foi preservada.":"Perfil do preset; pare o monitor para mudar.";
         if(!_updatingDigitalTuning) {
             var t=CurrentDigitalTuning();
-            double delay=1000.0*PitchRack.ReportedBufferingSamples(_monitorReport?.SampleRate ?? 48000,true,t.Response==DigitalTuningResponse.Fast)/(_monitorReport?.SampleRate ?? 48000);
-            DigitalTuningHint.Text=(t.Enabled?"ATIVO":"BYPASS")+$" · {t.Semitones:+0;-0;0} st · {(t.Response==DigitalTuningResponse.Fast?"RÁPIDA · EXP":"QUALIDADE")} · {delay:0.0} ms de referência; BandLab dry.";
+            double delay=1000.0*PitchRack.ReportedBufferingSamples(_monitorReport?.SampleRate ?? 48000,true,t.Response==DigitalTuningResponse.Fast,live)/(_monitorReport?.SampleRate ?? 48000);
+            DigitalTuningHint.Text=(t.Enabled?"ATIVO":"BYPASS")+$" · {t.Semitones:+0;-0;0} st · {(live?"AO VIVO · EXP":t.Response==DigitalTuningResponse.Fast?"RÁPIDA · EXP":"QUALIDADE")} · {delay:0.0} ms de referência; BandLab dry.";
         }
     }
     private void DropKeyChanged(object sender,SelectionChangedEventArgs e)

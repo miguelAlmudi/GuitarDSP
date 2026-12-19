@@ -8,24 +8,24 @@ public sealed class FilterLab
     private readonly StateFilter _first=new(),_second=new();
     private float _envelope,_mix,_mod,_frequency=700,_pitch=110,_dc;
     private int _sample,_crossingAge,_stepIndex;
-    private bool _armed;
+    private bool _armed,_hasPitch;
     private double _phase,_carrier,_oscillator,_sub;
     private uint _random=0x7351c28f;
     private float _held;
     private FilterMode _mode;
     private static readonly float[] Steps=[.05f,.7f,.25f,1,.45f,.15f,.85f,.55f];
     public FilterLab(int sampleRate,FilterSettings settings) { _rate=sampleRate;_mode=settings.Mode; }
-    public void Process(float[] audio,int count,FilterSettings settings)
+    public void Process(float[] audio,int count,FilterSettings settings,bool liveResponse=false)
     {
         if(!settings.Enabled && _mix==0)return;
-        float attack=1-MathF.Exp(-1f/(.002f*_rate)),release=1-MathF.Exp(-1f/(.12f*_rate));
-        float slew=1-MathF.Exp(-1f/(.008f*_rate));
+        float attack=1-MathF.Exp(-1f/((liveResponse?.0005f:.002f)*_rate)),release=1-MathF.Exp(-1f/(.12f*_rate));
+        float slew=1-MathF.Exp(-1f/((liveResponse?.002f:.008f)*_rate));
         for(int n=0;n<count;n++) {
             float dry=audio[n],level=Math.Abs(dry);
             _envelope+=(level>_envelope?attack:release)*(level-_envelope);
             float targetMix=settings.Enabled && settings.Mode==_mode?settings.Mix:0;
             _mix=PitchPedal.Move(_mix,targetMix,1f/(.012f*_rate));
-            if(_mix==0 && _mode!=settings.Mode) { _mode=settings.Mode;_first.Clear();_second.Clear(); }
+            if(_mix==0 && _mode!=settings.Mode) { _mode=settings.Mode;_first.Clear();_second.Clear();_hasPitch=false; }
             _phase+=settings.SpeedHz/_rate;
             if(_phase>=1) { _phase-=1;_stepIndex=(_stepIndex+1)%Steps.Length;_random=unchecked(_random*1664525+1013904223);_held=(_random>>8)/16777215f; }
             float envelope=Math.Clamp(_envelope*settings.Sensitivity*8,0,1);
@@ -36,7 +36,8 @@ public sealed class FilterLab
             };
             _mod+=slew*(motion-_mod);
             float desired=(float)(settings.FrequencyHz*Math.Pow(2,_mod*settings.Depth*2.5));
-            _frequency+=slew*(desired-_frequency);
+            // One smoothed motion in live mode; the legacy path retains its second slew.
+            _frequency=liveResponse?desired:_frequency+slew*(desired-_frequency);
             if((_sample++&31)==0) {
                 float first=_mode==FilterMode.Vowel?settings.FrequencyHz/700*(350+600*_mod):_frequency;
                 float second=settings.FrequencyHz/700*(2500-1500*_mod);
@@ -51,8 +52,12 @@ public sealed class FilterLab
                 _dc+=.002f*(dry-_dc);float high=dry-_dc;
                 if(_crossingAge<_rate)_crossingAge++;
                 if(high<-.15f*_envelope)_armed=true;
+                if(liveResponse && _envelope<.0005f)_hasPitch=false;
                 if(_armed && high>.15f*_envelope && _envelope>.0005f) {
-                    if(_crossingAge>=_rate/1000 && _crossingAge<=_rate/45)_pitch+=.25f*((float)_rate/_crossingAge-_pitch);
+                    if(_crossingAge>=_rate/1000 && _crossingAge<=_rate/45){
+                        float estimate=(float)_rate/_crossingAge;
+                        _pitch=liveResponse && !_hasPitch?estimate:_pitch+(liveResponse?.65f:.25f)*(estimate-_pitch);_hasPitch=true;
+                    }
                     _crossingAge=0;_armed=false;
                 }
                 double dt=Math.Clamp(_pitch,45,1000)/_rate;

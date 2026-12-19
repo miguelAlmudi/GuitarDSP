@@ -68,7 +68,14 @@ public sealed partial class WasapiEngine : IAsyncDisposable
             using (device) {
                 try {
                     using var client = device.CreateAudioClient(); var f = client.MixFormat;
-                    result.Add(new(device.ID, device.FriendlyName, f.Channels, f.SampleRate));
+                    int min=0,def=0,max=0,step=0;
+                    try { var p=client.GetSharedModeEnginePeriod(f);min=(int)p.MinPeriodInFrames;def=(int)p.DefaultPeriodInFrames;max=(int)p.MaxPeriodInFrames;step=(int)p.FundamentalPeriodInFrames; }
+                    catch(Exception ex) when(ex is not OutOfMemoryException) { /* Optional capability query; fallback stays available. */ }
+                    string? ReadProperty(PropertyKey key) { try { return device.Properties[key].Value?.ToString(); } catch { return null; } }
+                    // Windows SDK functiondiscoverykeys_devpkey.h, PKEY_Device_ContainerId.
+                    var container=ReadProperty(new PropertyKey(new Guid("8c7ed206-3f8a-4827-b3ab-ae9e1faefc6c"),2));
+                    result.Add(new(device.ID, device.FriendlyName, f.Channels, f.SampleRate,
+                        ReadProperty(PropertyKeys.PKEY_DeviceInterface_FriendlyName),container,min,def,max,step));
                 } catch { /* Unavailable endpoints do not hide usable endpoints. */ }
             }
         }
@@ -79,7 +86,7 @@ public sealed partial class WasapiEngine : IAsyncDisposable
     {
         if (_thread != null) throw new InvalidOperationException("Create a new engine for each session.");
         if (settings.SafetyBufferMs is < 0 or > 80) throw new ArgumentOutOfRangeException(nameof(settings), "Reserva do app deve estar entre 0 e 80 ms.");
-        SetControls(controls);
+        SetControls(controls with{LiveResponse=settings.LiveResponse});
         _thread = new Thread(() => Run(settings, model, ir)) { IsBackground = true, Name = "GuitarDSP WASAPI + DSP" };
         _thread.SetApartmentState(ApartmentState.MTA); _thread.Start();
         return _ready.Task;

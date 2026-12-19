@@ -1,3 +1,51 @@
+# Validação 0.16 — Resposta ao vivo e dispositivos USB
+
+Data: **18 de dezembro de 2026**. Modo global **Ao vivo · experimental**, desligado inicialmente, persistido em LastAudio e fixo por sessão. A escolha Qualidade/Rápida dos presets fica preservada. Sem Ao vivo, os perfis anteriores continuam ativos. As filas, a proteção, o resampling e a DLL NAM não foram alterados; WASAPI permanece compartilhado. Não foi instalado driver nem configurado loopback.
+
+**Software:** 113 testes aprovados, 0 falhas; build Release final com 0 avisos/erros. Sete grupos novos cobrem migração/persistência sem alterar presets, pareamento único com rejeição de nomes/containers ambíguos ou genéricos, impulso neutro nos cinco rates suportados, espectros de notas/acordes com blocos 73/128, resposta real a ataques sintéticos, transições/repouso/alocações e resposta do Filter Lab. Logs: `v0.16-build.txt`, `v0.16-tests.txt`, `v0.16-live-response.txt`.
+
+**Pitch:** análise 4096, síntese 512/hop 256, âncora 7/8, uma instância compartilhada para afinação/Up/Drop no modo Ao vivo. Referência incluindo quantum de automação: **783 amostras / 16,31 ms a 48 kHz**. Os perfis anteriores permanecem 1295/26,98 ms (Up/Drop e afinação Rápida) e 2319/48,31 ms (Qualidade). A referência foi verificada por impulso neutro em 8/44,1/48/96/192 kHz, mas não substitui uma medição de transientes ou latência física.
+
+Ataques gaussianos, sigma 240 amostras em 48 kHz, pico RMS em janela de 256 amostras; afinação estabilizada, comparação com o perfil Rápida anterior:
+
+| Sinal / transposição | Rápida anterior | Ao vivo |
+|---|---:|---:|
+| 82,41 Hz / −4 st | 26,75 ms | 20,44 ms |
+| 82,41 Hz / −2 st | 26,71 ms | 21,19 ms |
+| 82,41 Hz / +12 st | 28,33 ms | 16,96 ms |
+| 440 Hz / −4 st | 28,02 ms | 17,42 ms |
+| 440 Hz / −2 st | 27,46 ms | 16,77 ms |
+| 440 Hz / +12 st | 27,35 ms | 16,94 ms |
+
+Vinte casos espectrais: 44,1/48 kHz × −12/−4/−2/+7/+12 st × nota E2/acorde E2–A2–C#3. Maior erro entre os picos procurados: **7,14 cents**. Mesmo resultado por partição 73/128. Isso verifica componentes das notas escolhidas, não transparência perceptual, intermodulação de todo acorde ou ausência de artefatos. A síntese mais recente pode alterar timbre e nível: no estímulo de três senos de amplitude 0,03 cada, o maior pico de saída foi 0,205. Compare com Master baixo. Não há formantes preservados, reconhecimento automático de acordes ou retuning individual de cordas.
+
+**Filter Lab:** ataque 0,5 ms e uma suavização de movimento de 2 ms, com o modo antigo preservado quando Ao vivo está desligado. Teste de degrau de amplitude de seno de 400 Hz, corte-base 300 Hz, mix 100%, critério RMS de 10 ms até permanecer dentro de 10% do nível final: **47,81 → 15,08 ms**. É tempo de acomodação do filtro, não atraso de transporte. Oito modos em Q máximo permaneceram finitos; processamento estável sem alocação gerenciada no trecho testado. MonoSynth inicia na primeira estimativa válida e acompanha mais rapidamente; continua monofônico/experimental, sem teste perceptual com guitarra real.
+
+**Custo de execução offline:** 18 cenários, Peavey JSX Ultra + Jester Brutal Blend 6, 3 s de estímulo por caso, blocos 128 a 48 kHz, após aquecimento com sinal. Dados completos em `v0.16-effects-profile.csv` e código reproduzível em `LiveResponseProfile.cs`. Médias por bloco nesta amostragem:
+
+| Cenário | Rápida anterior | Ao vivo |
+|---|---:|---:|
+| Up isolado | 0,701 ms | 0,805 ms |
+| Afinação isolada | 0,920 ms | 0,878 ms |
+| Todos, mix completo | 0,856 ms | 0,849 ms |
+| Todos, mixes parciais / quatro vozes | 1,208 ms | 1,157 ms |
+
+Não é uma redução universal de CPU: o Up passa a usar análise longa no modo Ao vivo. Picos chegaram a 2,693 ms no caso Ao vivo com quatro vozes, acima de um bloco de 2,667 ms; por isso a proteção das filas foi mantida. São tempos de execução sujeitos ao agendamento/carga do PC, não latência física nem comparação controlada de hardware. A execução final registrou 0 bytes gerenciados no trecho medido dos 18 casos. O ensaio inicial com aquecimento só em silêncio detectou 128 bytes em um caso e foi interrompido; seu log foi preservado em `v0.16-effects-profile-initial.txt`. O ensaio final separa a contagem dentro das chamadas e a total, após aquecimento também com sinal; não se atribui uma causa não comprovada aos 128 bytes iniciais.
+
+**Drivers USB e ensaio compartilhado real:** consulta read-only em `v0.16-usb-devices.txt`. USBAudio2.0 (entrada/saída 2 ch) e 3- USB Audio Device (entrada 1 ch/saída 2 ch) retornaram 48 kHz, mínimo/padrão/máximo de **480 frames / 10 ms**, passo 480. Os nomes genéricos não identificam sozinhos a marca. Seis sessões de 10 s (60 s de streaming medido): USBAudio2.0 → USBAudio2.0 e USBAudio2.0 → 3- USB Audio Device, com solicitações 0/128/−1. Todas aceitaram período 480 e capacidade 1056 frames, sem fallback. O caso 128 usa consulta periódica sem wakeups dos eventos para verificar esse caminho também.
+
+Peavey JSX Ultra + IR, 13 módulos habilitados, afinação/Up/Drop com mixes 50%, demais efeitos e afinador ativos, gate bypass, reserva adicional 0 ms. Outra captura/reprodução compartilhadas permaneceram abertas simultaneamente. Saída de teste muda; nenhum áudio capturado foi salvo. **0 faltas, 0 descartes, 0 esvaziamentos de saída nas seis sessões**; uma descontinuidade indicada pelo driver em cada sessão. GC delta 0/0/0 durante o streaming observado. Pior bloco DSP 7,325 ms e pior intervalo de serviço 6,546 ms, absorvidos pelas filas nesse ensaio. Logs `v0.16-usb-paired-reserve0.txt` e `v0.16-usb-mixed-reserve0.txt`.
+
+Esse teste não abriu o BandLab real nem mediu áudio físico, cortes percebidos, gravação wet em outro aplicativo ou estabilidade prolongada. Não há garantia de que reserva 0 ms permaneça estável em toda carga. O padrão continua 10 ms; a preferência já salva do usuário não foi alterada. USB não elimina o buffering do pitch.
+
+**Interface WPF:** aprovada em 1920×1040, 960×1040 e 560×728. Mantidos 50 knobs, reflow/rolagem, overlays, filtros, navegação/presets e teclas/LEDs. A nova opção foi persistida separadamente, sem alterar o tom ou a preferência do preset; verificados os mostradores, bloqueio durante preparação, contexto de teclado e seleção opcional da saída correspondente. Perfis de teste isolados, sem escrever os presets pessoais; não foi iniciado áudio nesses testes visuais. Logs `v0.16-ui-*.txt`.
+
+**Conteúdo/licenças:** mesmos 35 NAMs, 34 IRs e 51 presets, incluindo o pack Vol.3 anterior. Sem nova dependência ou compatibilidade proprietária. Pitch ABI 3, SHA256 `92dacd3ea456fe970a3fadbbd0e7ebc68588c089ecd17b1f83353ef58bb9271d2`. NAM ABI 2 intacta: `d46229152e951e8458a5f61df1338adc6628074be8048cba2e07c87947213a38`. Guia de execução/comparação: [USB-LIVE.md](USB-LIVE.md).
+
+O aplicativo publicado passou novamente pelo smoke WPF em 960×1040 (`v0.16-package-smoke.txt`). Seus 81 arquivos de fábrica foram comparados por hash com a árvore fonte; ambas as DLLs nativas publicadas têm os hashes acima.
+
+---
+
 # Validação 0.15 — Filtros, categorias e receitas de bandas
 
 Data: **18 de dezembro de 2026**. Acrescenta filtros persistidos de Limpo, Overdrive/Crunch, Distorção, Multi/versátil, Fuzz e Sem tipo. Os grupos são separados; Multi significa mais de uma categoria de timbre, não a quantidade de pedais. As escolhas são combinadas por OR e aplicadas ao menu e à navegação ←/→. Filtrar não chama o motor nem aplica um preset; um timbre ativo oculto fica identificado como FORA DO FILTRO. Lista vazia desabilita carregar/anterior/próximo, sem trocar o áudio. A categoria opcional salva no preset prevalece sobre a indicação pelo AMP; Auto continua com a curadoria/hash anteriores, sem adivinhar tipos pelo nome.

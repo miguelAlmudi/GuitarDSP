@@ -1,0 +1,33 @@
+  Muted streams: Microfone (USBAudio2.0) -> Alto-falantes (3- USB Audio Device)
+  Request 0: input IAudioClient3 compartilhado, period 480, buffer 1056; output IAudioClient3 compartilhado, period 480, buffer 1056
+  Fallback: IN none; OUT none
+  Rates: 48000 -> DSP 48000 -> 48000; duration 10s; events True
+  Stats: underflow 0, dropped 0, discontinuities 1; secondary capture bytes 3847680; timer polls 17
+  Recent DSP 1,390 ms; enabled modules 13; pitch buffering reference 783 samples (not physical latency)
+  New pedals active: True; pitch mode all; other FX True; CAB final (fixed)
+  Model Peavey JSX Ultra - Helga B.nam; channel 1; reserve 0 ms; DSP load 53,3%; worst block 7,204 ms; clock correction 394 ppm; captured 483360; rendered 482496
+  Wet queue 512 / target 512; combined application inventory target 672,0 input frames
+  Queue targets IN 160; OUT initial/current 1056/1056; current padding 1056; output empty 0; capture waits 1884; protection increases 0
+  Scheduling I/O MMCSS Pro Audio / HIGH; DSP MMCSS Audio / HIGH; entrega de áudio separada do DSP; worst service 5,199 ms; render packet 1,867 ms; first empty -1,000 ms; GC delta 0/0/0
+  Request 128: input IAudioClient3 compartilhado, period 480, buffer 1056; output IAudioClient3 compartilhado, period 480, buffer 1056
+  Fallback: IN none; OUT none
+  Rates: 48000 -> DSP 48000 -> 48000; duration 10s; events False
+  Stats: underflow 0, dropped 0, discontinuities 1; secondary capture bytes 3847680; timer polls 915
+  Recent DSP 1,472 ms; enabled modules 13; pitch buffering reference 783 samples (not physical latency)
+  New pedals active: True; pitch mode all; other FX True; CAB final (fixed)
+  Model Peavey JSX Ultra - Helga B.nam; channel 1; reserve 0 ms; DSP load 54,5%; worst block 7,325 ms; clock correction -6 ppm; captured 482880; rendered 482496
+  Wet queue 288 / target 512; combined application inventory target 672,0 input frames
+  Queue targets IN 160; OUT initial/current 1056/1056; current padding 1056; output empty 0; capture waits 465; protection increases 0
+  Scheduling I/O MMCSS Pro Audio / HIGH; DSP MMCSS Audio / HIGH; entrega de áudio separada do DSP; worst service 6,249 ms; render packet 0,249 ms; first empty -1,000 ms; GC delta 0/0/0
+  Request -1: input IAudioClient3 compartilhado, period 480, buffer 1056; output IAudioClient3 compartilhado, period 480, buffer 1056
+  Fallback: IN none; OUT none
+  Rates: 48000 -> DSP 48000 -> 48000; duration 10s; events True
+  Stats: underflow 0, dropped 0, discontinuities 1; secondary capture bytes 3847680; timer polls 23
+  Recent DSP 1,519 ms; enabled modules 13; pitch buffering reference 783 samples (not physical latency)
+  New pedals active: True; pitch mode all; other FX True; CAB final (fixed)
+  Model Peavey JSX Ultra - Helga B.nam; channel 1; reserve 0 ms; DSP load 55,5%; worst block 6,735 ms; clock correction 173 ppm; captured 482880; rendered 482016
+  Wet queue 416 / target 512; combined application inventory target 672,0 input frames
+  Queue targets IN 160; OUT initial/current 1056/1056; current padding 1056; output empty 0; capture waits 1952; protection increases 0
+  Scheduling I/O MMCSS Pro Audio / HIGH; DSP MMCSS Audio / HIGH; entrega de áudio separada do DSP; worst service 5,471 ms; render packet 0,063 ms; first empty -1,000 ms; GC delta 0/0/0
+PASS Muted WASAPI duplex + second shared capture/render, restart x3
+RESULT: 1 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\9ed9c838601a4afaaf7331dc355a5a2e

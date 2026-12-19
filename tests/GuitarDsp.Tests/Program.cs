@@ -12,6 +12,7 @@ root = Path.GetFullPath(root);
 var scratch = Path.Combine(root, "artifacts", "test-data", Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(scratch);
 if(args.Contains("--pitch-eval")){NativePitchEvaluation.Run(root);return 0;}
+if(args.Contains("--live-profile")){LiveResponseProfile.Run(root);return 0;}
 int passed = 0, failed = 0;
 void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
 void Near(float actual, double expected, double tolerance = 2e-5) => Check(Math.Abs(actual - expected) <= tolerance, $"{actual} != {expected}");
@@ -20,6 +21,7 @@ void Test(string name, Action body, bool hardware = false, bool performance = fa
     if (args.Contains("--duplex-only") && !name.StartsWith("Buffer Duplex",StringComparison.Ordinal)) return;
     if (args.Contains("--presets-only") && !name.StartsWith("Preset ",StringComparison.Ordinal)) return;
     if (args.Contains("--pedals-only") && !name.StartsWith("Pedal ",StringComparison.Ordinal)) return;
+    if (args.Contains("--live-only") && !name.StartsWith("Live ",StringComparison.Ordinal)) return;
     if (args.Contains("--pack-only") && !pack) return;
     if (args.Contains("--perf-only") && !performance) return;
     if (args.Contains("--audio-only") && !hardware) return;
@@ -677,7 +679,7 @@ CatalogChecks.Run((name,body)=>Test("Catalog "+name,body,pack:true),root,scratch
 if (args.Contains("--devices")) Test("WASAPI endpoint enumeration (no streams started)", () => {
     foreach (var flow in new[] { DataFlow.Capture, DataFlow.Render }) {
         var devices = WasapiEngine.Devices(flow); Console.WriteLine($"  {flow}: {devices.Count} endpoints");
-        foreach (var d in devices) Console.WriteLine("  " + d);
+        foreach (var d in devices) Console.WriteLine("  " + d+"; interface="+d.InterfaceName+"; "+DeviceRouting.PeriodDescription(d)+"; container="+d.ContainerId);
     }
 }, hardware:true);
 if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared capture/render, restart x3", () => {
@@ -695,10 +697,11 @@ if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared ca
             float pitchMix=Environment.GetEnvironmentVariable("GUITARDSP_TEST_PARTIAL_MIX")=="1"?.5f:1;
             string pitchMode=Environment.GetEnvironmentVariable("GUITARDSP_TEST_PITCH_MODE") ?? "all";
             bool otherEffects=Environment.GetEnvironmentVariable("GUITARDSP_TEST_OTHER_FX")!="0";
+            bool liveResponse=Environment.GetEnvironmentVariable("GUITARDSP_TEST_LIVE_RESPONSE")=="1";
             bool up=withPedals && pitchMode is "all" or "up",drop=withPedals && pitchMode is "all" or "drop",tuning=withPedals && pitchMode is "all" or "tuning";
             int testReserve=int.TryParse(Environment.GetEnvironmentVariable("GUITARDSP_TEST_RESERVE"),out var reserve)?reserve:20;
             int testChannel=int.TryParse(Environment.GetEnvironmentVariable("GUITARDSP_TEST_CHANNEL"),out var channel)?channel:0;
-            var report = engine.StartAsync(new(input.Id, output.Id, testChannel, request,testReserve),
+            var report = engine.StartAsync(new(input.Id, output.Id, testChannel, request,testReserve,liveResponse),
                 heavyModel==null?Path.Combine(root, "vendor", "NeuralAmpModelerCore", "example_models", "lstm.nam"):Path.Combine(root,"assets","factory","Models",heavyModel),
                 heavyModel==null?Path.Combine(root, "assets", "GuitarDSP-Cab-Demo.wav"):Path.Combine(root,"assets","factory","IRs","Jester Brutal 4x12 - Blend 6.wav"), new(Muted: true,GainDb:heavyModel==null?0:33,
                     Gate: new(heavyModel==null && otherEffects), Effects: new(ChorusEnabled: otherEffects, DelayEnabled: otherEffects, ReverbEnabled: otherEffects),
@@ -728,7 +731,7 @@ if (args.Contains("--audio-smoke")) Test("Muted WASAPI duplex + second shared ca
                 Console.WriteLine($"  Fallback: IN {report.Input.FallbackReason ?? "none"}; OUT {report.Output.FallbackReason ?? "none"}");
                 Console.WriteLine($"  Rates: {report.InputSampleRate} -> DSP {report.SampleRate} -> {report.OutputSampleRate}; duration {seconds}s; events {request!=128}");
                 Console.WriteLine($"  Stats: underflow {stats.UnderflowFrames}, dropped {stats.DroppedFrames}, discontinuities {stats.Discontinuities}; secondary capture bytes {observedBytes}; timer polls {stats.TimerPolls}");
-                if(withPedals) Check(stats.RecentDspMs>0 && stats.PitchWindowSamples==((up || drop || tuning)?PitchRack.ReportedBufferingSamples(report.SampleRate,tuning):0) && stats.ActiveEffects==(otherEffects?(heavyModel==null?11:10):2)+(up?1:0)+(drop?1:0)+(tuning?1:0),"New telemetry invalid");
+                if(withPedals) Check(stats.RecentDspMs>0 && stats.PitchWindowSamples==((up || drop || tuning)?PitchRack.ReportedBufferingSamples(report.SampleRate,tuning,liveResponse:liveResponse):0) && stats.ActiveEffects==(otherEffects?(heavyModel==null?11:10):2)+(up?1:0)+(drop?1:0)+(tuning?1:0),"New telemetry invalid");
                 Console.WriteLine($"  Recent DSP {stats.RecentDspMs:F3} ms; enabled modules {stats.ActiveEffects}; pitch buffering reference {stats.PitchWindowSamples} samples (not physical latency)");
                 Console.WriteLine($"  New pedals active: {withPedals}; pitch mode {pitchMode}; other FX {otherEffects}; CAB final (fixed)");
                 Console.WriteLine($"  Model {heavyModel??"LSTM fixture"}; channel {testChannel+1}; reserve {report.SafetyBufferMs} ms; DSP load {stats.DspLoadPercent:F1}%; worst block {stats.WorstDspMs:F3} ms; clock correction {stats.DriftPpm:F0} ppm; captured {stats.CapturedFrames}; rendered {stats.RenderedFrames}");
@@ -781,6 +784,7 @@ DropChecks.Run((name,body)=>Test("Pedal "+name,body),scratch);
 DuplexChecks.Run((name,body)=>Test("Buffer Duplex "+name,body));
 PitchRackChecks.Run((name,body)=>Test("Pedal "+name,body));
 TuningResponseChecks.Run((name,body)=>Test("Pedal "+name,body),scratch);
+LiveResponseChecks.Run((name,body)=>Test(name,body),scratch);
 PresetNavigationChecks.Run((name,body)=>Test(name,body),scratch);
 PresetFilterChecks.Run((name,body)=>Test(name,body),root,scratch);
 if(args.Contains("--drop-perf")) DropChecks.Performance((name,body)=>Test("Pedal "+name,body,performance:true),root);

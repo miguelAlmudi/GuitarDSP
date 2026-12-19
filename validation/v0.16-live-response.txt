@@ -1,0 +1,36 @@
+PASS Live dry tuner decimates capture rates and requires fresh data on re-enable
+PASS Live response is opt-in, persists in audio settings and leaves tones intact
+PASS Live USB pairing refuses ambiguous and conflicting device identities
+PASS Live native buffering matches delayed impulse at all supported rates
+  Live 44100 Hz, -12 st, single: 0,75 cents; peak 0,038
+  Live 44100 Hz, -12 st, chord: 7,14 cents; peak 0,172
+  Live 44100 Hz, -4 st, single: 0,43 cents; peak 0,037
+  Live 44100 Hz, -4 st, chord: 0,36 cents; peak 0,205
+  Live 44100 Hz, -2 st, single: 0,23 cents; peak 0,033
+  Live 44100 Hz, -2 st, chord: 2,83 cents; peak 0,198
+  Live 44100 Hz, 7 st, single: 0,30 cents; peak 0,034
+  Live 44100 Hz, 7 st, chord: 0,30 cents; peak 0,190
+  Live 44100 Hz, 12 st, single: 0,08 cents; peak 0,036
+  Live 44100 Hz, 12 st, chord: 0,08 cents; peak 0,176
+  Live 48000 Hz, -12 st, single: 0,61 cents; peak 0,035
+  Live 48000 Hz, -12 st, chord: 6,00 cents; peak 0,165
+  Live 48000 Hz, -4 st, single: 0,58 cents; peak 0,034
+  Live 48000 Hz, -4 st, chord: 0,57 cents; peak 0,179
+  Live 48000 Hz, -2 st, single: 0,32 cents; peak 0,033
+  Live 48000 Hz, -2 st, chord: 2,08 cents; peak 0,183
+  Live 48000 Hz, 7 st, single: 0,33 cents; peak 0,034
+  Live 48000 Hz, 7 st, chord: 0,33 cents; peak 0,199
+  Live 48000 Hz, 12 st, single: 0,03 cents; peak 0,035
+  Live 48000 Hz, 12 st, chord: 0,16 cents; peak 0,187
+PASS Live response retains low notes and chords with arbitrary input partitions
+  Live attack 82,41 Hz, -4 st: previous fast 26,75 ms; live 20,44 ms (software RMS peak)
+  Live attack 82,41 Hz, -2 st: previous fast 26,71 ms; live 21,19 ms (software RMS peak)
+  Live attack 82,41 Hz, 12 st: previous fast 28,33 ms; live 16,96 ms (software RMS peak)
+  Live attack 440,00 Hz, -4 st: previous fast 28,02 ms; live 17,42 ms (software RMS peak)
+  Live attack 440,00 Hz, -2 st: previous fast 27,46 ms; live 16,77 ms (software RMS peak)
+  Live attack 440,00 Hz, 12 st: previous fast 27,35 ms; live 16,94 ms (software RMS peak)
+PASS Live response reduces actual synthetic attack delay against previous fast tuning
+PASS Live shared rack and actual chain stay finite, allocation-free and session-fixed
+  Filter Lab amplitude-step settling: previous 47,81 ms; live 15,08 ms (synthetic output RMS)
+PASS Live Filter Lab reacts earlier to level changes without adding audio buffering
+RESULT: 8 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\48f60a2271744f67897ad7603b85892f

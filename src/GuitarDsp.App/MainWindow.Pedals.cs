@@ -90,7 +90,7 @@ public partial class MainWindow
     private static bool IsPitchEditor(DependencyObject? source)
     {
         while(source!=null){
-            if(source is FrameworkElement {Name:"PresetFilterPanel"})return true;
+            if(source is FrameworkElement {Name:"PresetFilterPanel" or "AudioPanel"})return true;
             if(source is TextBox or PasswordBox or ComboBox)return true;
             source=source is Visual?VisualTreeHelper.GetParent(source):LogicalTreeHelper.GetParent(source);
         }

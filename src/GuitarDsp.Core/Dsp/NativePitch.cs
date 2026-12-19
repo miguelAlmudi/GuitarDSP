@@ -8,9 +8,11 @@ public sealed class NativePitch : SafeHandleZeroOrMinusOneIsInvalid
     private NativePitch():base(true){}
     public int LatencySamples=>Api.gp_latency(this);
     public static NativePitch Open(int window,int synthesis,bool fastResponse=false)
+        => OpenProfile(window,synthesis,fastResponse?1:0);
+    public static NativePitch OpenProfile(int window,int synthesis,int response)
     {
-        if(Api.gp_abi_version()!=2)throw new InvalidOperationException("DLL de pitch incompatível. Extraia o aplicativo completo.");
-        var error=new byte[1024];var pointer=Api.gp_open_profile(window,synthesis,fastResponse?1:0,error,error.Length);
+        if(Api.gp_abi_version()!=3)throw new InvalidOperationException("DLL de pitch incompatível. Extraia o aplicativo completo.");
+        var error=new byte[1024];var pointer=Api.gp_open_profile(window,synthesis,response,error,error.Length);
         if(pointer==IntPtr.Zero)throw new InvalidDataException(System.Text.Encoding.UTF8.GetString(error).TrimEnd('\0'));
         var result=new NativePitch();result.SetHandle(pointer);return result;
     }

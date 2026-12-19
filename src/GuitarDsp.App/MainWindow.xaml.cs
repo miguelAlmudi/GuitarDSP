@@ -73,6 +73,8 @@ public partial class MainWindow : Window
             BufferBox.SelectedItem = BufferBox.Items.Cast<ComboBoxItem>().FirstOrDefault(x => int.Parse((string)x.Tag, CultureInfo.InvariantCulture) == _state.LastAudio.RequestedFrames) ?? BufferBox.Items[0];
         if (!_loaded && _state.LastAudio != null)
             SafetyBufferBox.SelectedItem = SafetyBufferBox.Items.Cast<ComboBoxItem>().FirstOrDefault(x => int.Parse((string)x.Tag, CultureInfo.InvariantCulture) == _state.LastAudio.SafetyBufferMs) ?? SafetyBufferBox.Items[1];
+        if(!_loaded)LiveResponseBox.IsChecked=_state.LastAudio?.LiveResponse==true;
+        UpdateDeviceHints();
         if (InputBox.Items.Count == 0 || OutputBox.Items.Count == 0)
             StatusText.Text = "Nenhum dispositivo disponível. Conecte sua interface e clique em Atualizar.";
     }
@@ -82,6 +84,7 @@ public partial class MainWindow : Window
         int channels = (InputBox.SelectedItem as DeviceChoice)?.Channels ?? 0;
         ChannelBox.ItemsSource = Enumerable.Range(1, channels).Select(x => x.ToString()).ToArray();
         ChannelBox.SelectedIndex = channels > 0 ? 0 : -1;
+        UpdateDeviceHints();
     }
     private void RefreshDevices(object sender, RoutedEventArgs e) => Perform(ReloadDevices);
     private void ReloadLibrary()
@@ -113,7 +116,7 @@ public partial class MainWindow : Window
     private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
     private AudioSettings? CurrentAudio() => InputBox.SelectedItem is DeviceChoice i && OutputBox.SelectedItem is DeviceChoice o && ChannelBox.SelectedIndex >= 0
         ? new(i.Id, o.Id, ChannelBox.SelectedIndex, int.Parse((string)((ComboBoxItem)BufferBox.SelectedItem).Tag, CultureInfo.InvariantCulture),
-            int.Parse((string)((ComboBoxItem)SafetyBufferBox.SelectedItem).Tag, CultureInfo.InvariantCulture)) : null;
+            int.Parse((string)((ComboBoxItem)SafetyBufferBox.SelectedItem).Tag, CultureInfo.InvariantCulture),LiveResponseBox.IsChecked==true) : null;
     private void ApplyTone(Tone tone)
     {
         LocalStore.ValidateTone(tone);
@@ -161,7 +164,7 @@ public partial class MainWindow : Window
     {
         var settings = CurrentAudio() ?? throw new InvalidOperationException("Selecione entrada, saída e canal.");
         var tone = CurrentTone(); Persist();
-        Log($"START input={(InputBox.SelectedItem as DeviceChoice)}; output={(OutputBox.SelectedItem as DeviceChoice)}; requested={settings.RequestedFrames}; reserve={settings.SafetyBufferMs}ms; model={tone.Model}; ir={tone.Ir}");
+        Log($"START input={(InputBox.SelectedItem as DeviceChoice)}; output={(OutputBox.SelectedItem as DeviceChoice)}; requested={settings.RequestedFrames}; reserve={settings.SafetyBufferMs}ms; liveResponse={settings.LiveResponse}; model={tone.Model}; ir={tone.Ir}");
         StatusText.Text = "Preparando o motor e o driver…";
         _lastDiagnosticLog = DateTime.UtcNow;
         _engine = new WasapiEngine();
@@ -330,7 +333,7 @@ public partial class MainWindow : Window
     private void ShowError(Exception ex) { StatusText.Text = "Erro: " + ex.Message; Log("ERROR " + ex); }
     private TunerPreferences CurrentTunerPreferences() => new((TuningBox.SelectedItem as TuningPreset)?.Id ?? "standard",
         TunerA4Box.SelectedItem is int hz ? hz : 440, TunerMuteBox.IsChecked == true);
-    private DspControls MonitorControls() => TunerMonitorControls(CurrentTone().Controls with { PitchActive = PitchPressed, WahActive = WahPressed, DropActive = DropPressed }, _tunerActive, TunerMuteBox.IsChecked == true);
+    private DspControls MonitorControls() => TunerMonitorControls(CurrentTone().Controls with { PitchActive = PitchPressed, WahActive = WahPressed, DropActive = DropPressed,LiveResponse=LiveResponseBox.IsChecked==true }, _tunerActive, TunerMuteBox.IsChecked == true);
     internal static DspControls TunerMonitorControls(DspControls controls, bool active, bool silent) => controls with { Muted = controls.Muted || active && silent };
     private void ToggleTuner(object sender, RoutedEventArgs e) => SetTunerActive(!_tunerActive);
     private void SetTunerActive(bool enabled)
@@ -407,6 +410,7 @@ public partial class MainWindow : Window
             PresetBox.Items.Cast<PresetOption>().Any(p => p.SuggestedUse == ToneUse.Unspecified))
             throw new InvalidOperationException("Etiquetas de uso ausentes nos menus.");
         var original = CurrentTone();
+        VerifyAudioOptionsForSmoke();
         if (CurrentAudio()?.SafetyBufferMs != 10) throw new InvalidOperationException("Reserva padrão inesperada.");
         SafetyBufferBox.SelectedIndex = 2; Persist();
         if (_store.Load().LastAudio?.SafetyBufferMs != 20) throw new InvalidOperationException("Reserva do app não foi persistida.");

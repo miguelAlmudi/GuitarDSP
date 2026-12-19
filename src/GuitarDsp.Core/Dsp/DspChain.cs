@@ -8,6 +8,7 @@ public sealed class DspChain : IDisposable
     public const int TuningWindowSize=4096;
     private readonly NativeModel? _amp, _cab, _cabSecond;
     private readonly PitchRack _pitchRack;
+    private readonly bool _liveResponse;
     private DigitalTuningSettings? _tuningSettings;
     private int _tuningSemitones;
     private readonly WahPedal _wah;
@@ -38,6 +39,7 @@ public sealed class DspChain : IDisposable
         controls.Gate?.Validate();
         controls.Pedals?.Validate();
         var pedals = controls.Pedals ?? PedalSettings.Default;
+        _liveResponse=controls.LiveResponse;
         _compressor = new(sampleRate); _filter = new(sampleRate, pedals.Filter ?? FilterSettings.Default);
         _modulation = new(sampleRate);
         _wah = new(sampleRate,pedals.Wah);
@@ -50,7 +52,7 @@ public sealed class DspChain : IDisposable
         _fadeStep = 1f / (.02f * sampleRate);
         _gain = MathF.Pow(10, controls.GainDb / 20); _master = MathF.Pow(10, controls.MasterDb / 20);
         try {
-            _pitchRack=new(sampleRate,pedals.Tuning?.Response==DigitalTuningResponse.Fast);
+            _pitchRack=new(sampleRate,pedals.Tuning?.Response==DigitalTuningResponse.Fast,_liveResponse);
             if (modelPath != null) _amp = NativeModel.Open(modelPath, sampleRate, BlockSize, false);
             if (irPath != null) {
                 _cab = NativeModel.Open(irPath, sampleRate, BlockSize, true);
@@ -73,7 +75,7 @@ public sealed class DspChain : IDisposable
         _compressor.Process(_pedal, count, pedals.Compressor ?? CompressorSettings.Default);
         _pitchRack.Process(_pedal,_shifted,count,pedals.Pitch ?? PitchSettings.Default,pedals.Drop ?? PitchSettings.DropDefault,tuning.Enabled,_tuningSemitones,controls.PitchActive,controls.DropActive);
         _wah.Process(_shifted,count,pedals.Wah ?? WahSettings.Default,controls.WahActive);
-        _filter.Process(_shifted, count, pedals.Filter ?? FilterSettings.Default);
+        _filter.Process(_shifted, count, pedals.Filter ?? FilterSettings.Default,_liveResponse);
         var targetGain = MathF.Pow(10, Math.Clamp(controls.GainDb, -24, 36) / 20);
         var targetMaster = MathF.Pow(10, Math.Clamp(controls.MasterDb, -60, 6) / 20);
         for (int n = 0; n < count; n++) {

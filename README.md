@@ -1,4 +1,6 @@
-# GuitarDSP 0.15 — Windows x64
+# GuitarDSP 0.16 — Windows x64
+
+A **0.16** acrescenta **Resposta dos efeitos → Ao vivo · experimental**, escolhida com o monitor parado. Pitch Up/Drop/Afinação compartilham síntese mais recente: referência de 16,31 ms a 48 kHz, contra 26,98/48,31 ms dos perfis anteriores. O Filter Lab também responde mais rápido ao ataque. O modo pode alterar textura, picos e definição; fica desligado inicialmente e não regrava o perfil dos presets. O painel consulta o período suportado pelo driver e oferece um atalho opcional para a saída da mesma interface. Q12 e Tank-G USB continuam utilizáveis em modo compartilhado com o BandLab. Não foi instalado driver ou alterado o planejamento das filas. Guia: [USB-LIVE.md](USB-LIVE.md); medições de software e limites: [VALIDATION.md](VALIDATION.md). **Latência física total não medida.**
 
 A **0.15** acrescenta checkboxes para exibir **Limpo, Overdrive/Crunch, Distorção, Multi/versátil, Fuzz e Sem tipo**. Os filtros ficam salvos e também limitam a navegação por setas. Filtrar não muda o timbre em uso; um preset oculto fica identificado como fora do filtro. Ao salvar, você pode definir a categoria ou manter Auto, baseada no modelo conhecido.
 
@@ -10,7 +12,7 @@ A **0.13.1** acrescenta **Resposta: Rápida · EXP** na Afinação Digital. Ela 
 
 A **0.13** separa captura/entrega do cálculo DSP, redistribui a reserva para áudio wet preparado e usa um rack compartilhado de afinação/Up/Drop. A síntese central curta reduz o buffering de referência a **27,0 ms no Up/Drop** e **48,3 ms com afinação a 48 kHz**; os três juntos compartilham 48,3 ms, em vez de somar três janelas. O teste sintético de ataque e a metodologia estão em [AUDIO-PERFORMANCE.md](AUDIO-PERFORMANCE.md). **Isso não é latência física medida.** O WASAPI continua compartilhado para coexistir com outro capturador/reprodutor, como o BandLab.
 
-O aplicativo agora requer as DLLs **GuitarDsp.Native.dll e GuitarDsp.Pitch.dll**, ambas incluídas no ZIP. Extraia em uma pasta nova; seus presets locais são preservados. A biblioteca continua com 35 NAMs, 34 IRs e 35 presets, sem mudanças nos arquivos do pack.
+O aplicativo requer as DLLs **GuitarDsp.Native.dll e GuitarDsp.Pitch.dll**, ambas incluídas no ZIP. Extraia em uma pasta nova; seus presets locais são preservados. A biblioteca continua com 35 NAMs, 34 IRs e 51 presets, sem mudanças nos arquivos do pack. Não misture a DLL de pitch desta versão (ABI 3) com executáveis antigos.
 
 A versão **0.12** acrescenta **Pitch Drop** com tecla própria (D por padrão), LED, segurar/alternar, intervalo de −24 a 0 semitons e tempos de descida/retorno. A **Afinação Digital** transpõe o sinal wet continuamente: escolha a afinação física e uma saída compatível, como E → C padrão ou Drop D → Drop C. Uma entrada mono não separa as cordas: E padrão → Drop D/C não é uma conversão suportada. A entrada dry do BandLab continua independente, conforme a configuração da sua interface.
 

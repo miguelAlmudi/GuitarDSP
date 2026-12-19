@@ -1,0 +1,10 @@
+up,quality,0.705080,1.104400,1.798500,0.129906,1295,0
+up,fast,0.711786,1.113800,1.627200,0.129906,1295,0
+up,live,0.797898,1.291000,1.945700,0.116950,783,0
+tuning,quality,0.818255,1.322700,1.974400,0.100373,2319,0
+tuning,fast,0.849101,1.367600,2.293800,0.111285,1295,0
+tuning,live,0.837969,1.361000,1.909000,0.132933,783,0
+filter-envelope,quality,0.614959,0.939100,1.816400,0.083289,0,128
+Unhandled exception. System.Exception: Hot processing allocated managed memory
+   at LiveResponseProfile.Run(String root) in C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\tests\GuitarDsp.Tests\LiveResponseProfile.cs:line 34
+   at Program.<Main>$(String[] args) in C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\tests\GuitarDsp.Tests\Program.cs:line 15

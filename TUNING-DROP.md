@@ -1,4 +1,6 @@
-# Pitch Drop, afinação digital e mostrador — 0.13.1
+# Pitch Drop, afinação digital e mostrador — 0.16
+
+Na 0.16, **Áudio compartilhado → Resposta dos efeitos → Ao vivo · experimental** substitui temporariamente os perfis abaixo por uma síntese mais recente compartilhada entre Up/Drop/Afinação. Referência: 16,31 ms a 48 kHz; não é latência física total medida. A opção fica nas preferências de áudio e preserva a escolha Qualidade/Rápida do preset. Pare o monitor para ligar/desligar. Pode alterar textura, picos e ataques. Detalhes e instruções USB: [USB-LIVE.md](USB-LIVE.md). Sem essa opção, os perfis descritos abaixo continuam funcionando como antes.
 
 ## Pitch Drop
 

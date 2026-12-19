@@ -1,5 +1,7 @@
 # Componentes e licenças
 
+Na 0.16, a opção Ao vivo, o acompanhamento mais rápido do Filter Lab e a consulta/seleção de dispositivos são alterações próprias MIT. GuitarDsp.Pitch.dll usa ABI 3; a FFT Signalsmith Linear e sua revisão/licença permanecem iguais. NAM, 35 modelos, 34 IRs e 51 presets mantêm os arquivos/licenças anteriores; não há nova dependência, driver, código Teyun/Tank-G ou processamento proprietário incorporado.
+
 Na 0.15, os 16 presets BAND são ajustes originais MIT descritos em BAND-PRESETS.md, com referências aos modelos/IRs já licenciados no pacote. Não incluem áudio das bandas, presets proprietários, novas capturas nem novos algoritmos DSP. Os nomes dos artistas identificam a inspiração; não há vínculo, endosso ou alegação de reproduzir seus equipamentos. As licenças e os bytes dos 35 NAMs e 34 IRs permanecem iguais.
 
 Na 0.13.1, a opção de reconstrução posterior para Afinação Rápida é uma alteração própria MIT em `native/pitch_bridge.cpp`. GuitarDsp.Pitch.dll passa para ABI 2; Signalsmith Linear e suas licenças/revisão permanecem iguais. Não foram incorporadas novas dependências, modelos ou IRs.

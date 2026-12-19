@@ -27,7 +27,9 @@ public partial class MainWindow
             if(stats.RenderStarvations>0)QueueDelayText.Text+=$" · ALERTA: saída esvaziou {stats.RenderStarvations} vez(es). Reduza os efeitos ou revise período/reserva.";
         } else {
             var response=CurrentDigitalTuning().Response;
-            PitchDelayText.Text="Buffer pitch a 48 kHz: Up/Drop 27,0 ms · Afinação "+(response==DigitalTuningResponse.Fast?"rápida 27,0":"qualidade 48,3")+" ms (referência)";
+            PitchDelayText.Text=LiveResponseBox.IsChecked==true
+                ?$"Pitch ao vivo: Up/Drop/Afinação {1000.0*PitchRack.ReportedBufferingSamples(48000,true,liveResponse:true)/48000:0.0} ms a 48 kHz · EXP (referência)"
+                :"Buffer pitch a 48 kHz: Up/Drop 27,0 ms · Afinação "+(response==DigitalTuningResponse.Fast?"rápida 27,0":"qualidade 48,3")+" ms (referência)";
             QueueDelayText.Text="Filas e processamento aparecem ao iniciar. AMP/CAB mantêm histórico mesmo em bypass; reverberação e ecos têm seus próprios tempos.";
         }
     }

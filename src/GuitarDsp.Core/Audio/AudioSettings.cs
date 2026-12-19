@@ -1,11 +1,12 @@
 namespace GuitarDsp.Core.Audio;
 
-public sealed record AudioSettings(string InputId, string OutputId, int InputChannel, int RequestedFrames, int SafetyBufferMs = 10);
+public sealed record AudioSettings(string InputId, string OutputId, int InputChannel, int RequestedFrames, int SafetyBufferMs = 10, bool LiveResponse = false);
 public sealed record DspControls(float GainDb = 0, float MasterDb = -18, bool AmpBypass = false, bool CabBypass = false, bool Muted = false,
     GuitarDsp.Core.Dsp.EffectSettings? Effects = null, GuitarDsp.Core.Dsp.AmpSettings? Amp = null,
     GuitarDsp.Core.Dsp.NoiseGateSettings? Gate = null, GuitarDsp.Core.Dsp.PedalSettings? Pedals = null, bool PitchActive = false, bool WahActive = false,
-    bool DropActive = false);
-public sealed record DeviceChoice(string Id, string Name, int Channels, int SampleRate)
+    bool DropActive = false, bool LiveResponse = false);
+public sealed record DeviceChoice(string Id, string Name, int Channels, int SampleRate, string? InterfaceName = null, string? ContainerId = null,
+    int MinPeriodFrames = 0, int DefaultPeriodFrames = 0, int MaxPeriodFrames = 0, int PeriodStepFrames = 0)
 {
     public override string ToString() => $"{Name} · {SampleRate / 1000.0:0.#} kHz / {Channels} ch";
 }

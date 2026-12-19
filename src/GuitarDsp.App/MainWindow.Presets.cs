@@ -97,6 +97,7 @@ public partial class MainWindow
     private static bool IsPresetEditor(DependencyObject? source)
     {
         while(source!=null){
+            if(source is FrameworkElement {Name:"AudioPanel"})return true;
             if(source is TextBoxBase or PasswordBox or Selector or RangeBase)return true;
             source=source is Visual?VisualTreeHelper.GetParent(source):LogicalTreeHelper.GetParent(source);
         }

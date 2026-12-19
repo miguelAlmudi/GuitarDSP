@@ -1,0 +1,13 @@
+  Capture: 3 endpoints
+  Microfone (3- USB Audio Device) · 48 kHz / 1 ch; interface=3- USB Audio Device; mín 480 frames (10 ms); padrão 480; máx 480; passo 480; container=a794576c-c5df-11f1-bb4c-806e6f6e6963
+  Microfone (Steam Streaming Microphone) · 44,1 kHz / 1 ch; interface=Steam Streaming Microphone; mín 441 frames (10 ms); padrão 441; máx 441; passo 441; container=00000000-0000-0000-ffff-ffffffffffff
+  Microfone (USBAudio2.0) · 48 kHz / 2 ch; interface=USBAudio2.0; mín 480 frames (10 ms); padrão 480; máx 480; passo 480; container=0944de10-cbb8-56dc-a22c-d54dfbf069f1
+  Render: 6 endpoints
+  3 - T27C310 (AMD High Definition Audio Device) · 48 kHz / 2 ch; interface=AMD High Definition Audio Device; mín 480 frames (10 ms); padrão 480; máx 480; passo 480; container=5949edb0-20d4-5a79-a543-d6e49d9b8f27
+  Alto-falantes (Realtek High Definition Audio) · 48 kHz / 2 ch; interface=Realtek High Definition Audio; mín 480 frames (10 ms); padrão 480; máx 480; passo 480; container=00000000-0000-0000-ffff-ffffffffffff
+  Alto-falantes (USBAudio2.0) · 48 kHz / 2 ch; interface=USBAudio2.0; mín 480 frames (10 ms); padrão 480; máx 480; passo 480; container=0944de10-cbb8-56dc-a22c-d54dfbf069f1
+  Alto-falantes (Steam Streaming Speakers) · 48 kHz / 2 ch; interface=Steam Streaming Speakers; mín 480 frames (10 ms); padrão 480; máx 480; passo 480; container=00000000-0000-0000-ffff-ffffffffffff
+  Alto-falantes (3- USB Audio Device) · 48 kHz / 2 ch; interface=3- USB Audio Device; mín 480 frames (10 ms); padrão 480; máx 480; passo 480; container=a794576c-c5df-11f1-bb4c-806e6f6e6963
+  Alto-falantes (Steam Streaming Microphone) · 48 kHz / 2 ch; interface=Steam Streaming Microphone; mín 480 frames (10 ms); padrão 480; máx 480; passo 480; container=00000000-0000-0000-ffff-ffffffffffff
+PASS WASAPI endpoint enumeration (no streams started)
+RESULT: 1 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\e9c17c30d8dd47f69e83fb9808a0b9ad

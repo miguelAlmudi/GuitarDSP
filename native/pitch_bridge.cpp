@@ -23,9 +23,9 @@ struct PitchProcessor {
  std::vector<int> nearestPeak,peaks;
  std::vector<std::complex<float>> time,spectrum,original;
  std::vector<Voice> voices;
- PitchProcessor(int n,int s,bool rapid=false):fast(rapid),size(n),synthesis(s),hop(s/2),fft(n),input(n),window(n),weight(s),lastPhase(n/2+1),inputFrequency(n/2+1),inputMagnitude(n/2+1),inputCentre(n/2+1),nearestPeak(n/2+1),time(n),spectrum(n),original(n){
+ PitchProcessor(int n,int s,int response=0):fast(response!=0),size(n),synthesis(s),hop(s/2),fft(n),input(n),window(n),weight(s),lastPhase(n/2+1),inputFrequency(n/2+1),inputMagnitude(n/2+1),inputCentre(n/2+1),nearestPeak(n/2+1),time(n),spectrum(n),original(n){
   peaks.reserve(n/2+1);voices.reserve(4);for(int v=0;v<4;v++)voices.emplace_back(n,s);
-  anchor=rapid?std::min(3*n/4,n-s/2):n/2;offset=anchor-s/2;
+  anchor=std::min(response==2?7*n/8:response==1?3*n/4:n/2,n-s/2);offset=anchor-s/2;
   for(int i=0;i<n;i++)window[i]=float(.5-.5*std::cos(2*pi*i/n));
   // Quality reconstructs the centre; rapid reconstructs a later, bounded region
   // of the same long analysis. Its phase anchor must follow that region, too.
@@ -81,9 +81,9 @@ struct PitchProcessor {
   }
  }
 };
-API int gp_abi_version() noexcept{return 2;}
+API int gp_abi_version() noexcept{return 3;}
 API PitchProcessor* gp_open_profile(int window,int synthesis,int response,char*error,int length) noexcept{
- try{if(window<512 || window>32768 || (window&(window-1)) || synthesis<128 || synthesis>=window || (synthesis&(synthesis-1)) || response<0 || response>1)throw std::runtime_error("Invalid pitch windows or response");return new PitchProcessor(window,synthesis,response==1);}
+ try{if(window<512 || window>32768 || (window&(window-1)) || synthesis<128 || synthesis>=window || (synthesis&(synthesis-1)) || response<0 || response>2)throw std::runtime_error("Invalid pitch windows or response");return new PitchProcessor(window,synthesis,response);}
  catch(const std::exception&e){if(error && length>0){auto n=std::min(std::strlen(e.what()),size_t(length-1));std::memcpy(error,e.what(),n);error[n]=0;}}catch(...){}return nullptr;
 }
 API PitchProcessor* gp_open(int window,int synthesis,char*error,int length) noexcept{return gp_open_profile(window,synthesis,0,error,length);}

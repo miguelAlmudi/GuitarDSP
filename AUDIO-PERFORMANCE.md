@@ -1,4 +1,8 @@
-# Áudio e pitch otimizados — GuitarDSP 0.13.1
+# Áudio e pitch otimizados — GuitarDSP 0.16
+
+## Resposta ao vivo (0.16)
+
+Opção global experimental no painel de áudio, desligada inicialmente e fixa por sessão. Pitch/Drop/Afinação compartilham uma única análise longa e síntese com âncora em 7/8; referência de 783 amostras/16,31 ms a 48 kHz. Filter Lab usa uma única suavização de movimento de 2 ms e ataque de 0,5 ms; MonoSynth acompanha estimativas válidas mais rapidamente. Os perfis anteriores continuam disponíveis sem a opção. Filas, proteção, resampling e NAM permanecem inalterados. Consulta de períodos IAudioClient3 antes de iniciar e seleção opcional da saída da mesma interface. Pitch ABI 3; NAM ABI 2, mesmo hash. Resultados sintéticos, testes de execução e ensaios compartilhados desta revisão em [VALIDATION.md](VALIDATION.md); guia e limitações em [USB-LIVE.md](USB-LIVE.md). As seções abaixo registram o comportamento das versões anteriores quando Ao vivo está desligado.
 
 ## Resposta rápida da afinação (0.13.1)
 
