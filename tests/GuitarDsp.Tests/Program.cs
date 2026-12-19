@@ -22,6 +22,7 @@ void Test(string name, Action body, bool hardware = false, bool performance = fa
     if (args.Contains("--presets-only") && !name.StartsWith("Preset ",StringComparison.Ordinal)) return;
     if (args.Contains("--pedals-only") && !name.StartsWith("Pedal ",StringComparison.Ordinal)) return;
     if (args.Contains("--live-only") && !name.StartsWith("Live ",StringComparison.Ordinal)) return;
+    if (args.Contains("--browser-only") && !name.StartsWith("Browser ",StringComparison.Ordinal)) return;
     if (args.Contains("--pack-only") && !pack) return;
     if (args.Contains("--perf-only") && !performance) return;
     if (args.Contains("--audio-only") && !hardware) return;
@@ -154,7 +155,7 @@ Test("Malformed WAV and oversized IR rejected during import", () => {
 Test("Factory pack: hashes, native compatibility, stereo IRs and idempotent menus", () => {
     var directory = Path.Combine(root, "assets", "factory");
     var assets = FactoryPack.Read(directory);
-    Check(assets.Count(a => a.Kind == "model") == 35 && assets.Count(a => a.Kind == "ir") == 34, "Expected 35 NAMs and 34 IRs");
+    Check(assets.Count(a => a.Kind == "model") == 45 && assets.Count(a => a.Kind == "ir") == 40, "Expected 45 NAMs and 40 IRs");
     Check(assets.Select(a=>a.Sha256).Distinct(StringComparer.OrdinalIgnoreCase).Count()==assets.Count,"Duplicate content in pack");
     foreach (var asset in assets) {
         var path = FactoryPack.Resolve(directory, asset);
@@ -176,14 +177,14 @@ Test("Factory pack: hashes, native compatibility, stereo IRs and idempotent menu
     store.Save(previous);
     store.SeedFactory(directory); var files = store.List(false).Concat(store.List(true)).ToArray();
     store.SeedFactory(directory);
-    Check(store.List(false).Count == 35 && store.List(true).Count == 34 && files.All(x => x.Details != null), "Menu items and credits");
+    Check(store.List(false).Count == 45 && store.List(true).Count == 40 && files.All(x => x.Details != null), "Menu items and credits");
     Check(store.Load().LastTone == previous.LastTone && store.Load().Presets.Count == 1, "Do not replace user settings");
 },pack:true);
 Test("Tone pack presets preserve personal state, collisions and deletion across restarts",()=>{
     string directory=Path.Combine(root,"assets","factory");
     var pack=FactoryPack.ReadPresets(directory)!;Check(pack.Presets.Count==25,"Preset count");
     var allPresets=FactoryPack.ReadPresetCollections(directory).SelectMany(p=>p.Presets).ToArray();
-    Check(allPresets.Length==51,"Expanded preset count");
+    Check(allPresets.Length==61,"Expanded preset count");
     // The MinGW native filesystem has a legacy path-length limit. Use a short isolated
     // library like the real AppData library, not the deeply nested source checkout.
     string temporaryParent=Path.Combine(Path.GetTempPath(),"GuitarDspPackTests");
@@ -193,9 +194,9 @@ Test("Tone pack presets preserve personal state, collisions and deletion across 
     var personal=new Preset(pack.Presets[0].Name,new(GainDb:3));
     var state=new AppState{LastTone=new(GainDb:6,MasterDb:-26),LastAudio=new("i","o",1,256,20),Presets=[personal]};
     Tone tone=state.LastTone;AudioSettings audio=state.LastAudio;
-    Check(store.SeedFactoryPresets(state,directory)==50,"Collision should be preserved");
+    Check(store.SeedFactoryPresets(state,directory)==60,"Collision should be preserved");
     Check(state.Presets[0]==personal && state.LastTone==tone && state.LastAudio==audio,"Personal configuration overwritten");
-    Check(store.SeedFactoryPresets(state,directory)==0 && state.Presets.Count==51,"Duplicate seeding");
+    Check(store.SeedFactoryPresets(state,directory)==0 && state.Presets.Count==61,"Duplicate seeding");
     foreach(var preset in allPresets) {
         LocalStore.ValidateTone(preset.Tone);Check(preset.Tone.MasterDb<=-18,"Starting master too high");
         if(preset.Name.StartsWith("PACK ",StringComparison.Ordinal))Check(preset.Tone.Gate?.Enabled!=true,"Original neutral presets changed");
@@ -205,7 +206,7 @@ Test("Tone pack presets preserve personal state, collisions and deletion across 
         Check(l.Concat(r).All(float.IsFinite),"Preset produced invalid samples");
     }
     state.Presets.RemoveAt(1);store.Save(state);var restored=store.Load();
-    Check(store.SeedFactoryPresets(restored,directory)==0 && restored.Presets.Count==50,"Deleted preset reappeared");
+    Check(store.SeedFactoryPresets(restored,directory)==0 && restored.Presets.Count==60,"Deleted preset reappeared");
     } finally {
         string allowed=Path.GetFullPath(temporaryParent)+Path.DirectorySeparatorChar;
         string target=Path.GetFullPath(temporaryLibrary);
@@ -671,8 +672,8 @@ if(args.Contains("--pack-profile")) {
             Console.WriteLine($"  {asset.Name}: {mean:F3} ms / 128 frames; {load:F1}% do orçamento DSP; peak {peak:F4}");
         }
     } finally {NativeModel.EndAudioThread(mode);}
-    File.WriteAllLines(Path.Combine(root,"validation","v0.11-model-cost.csv"),rows);
-    Console.WriteLine("PROFILE: all 35 models finite; synthetic offline workload, not measured audio latency.");return 0;
+    File.WriteAllLines(Path.Combine(root,"validation","v0.17-model-cost.csv"),rows);
+    Console.WriteLine($"PROFILE: all {assets.Count(a=>a.Kind=="model")} models finite; synthetic offline workload, not measured audio latency.");return 0;
 }
 BufferChecks.Register((name,body)=>Test(name,body),root);
 CatalogChecks.Run((name,body)=>Test("Catalog "+name,body,pack:true),root,scratch);
@@ -787,6 +788,7 @@ TuningResponseChecks.Run((name,body)=>Test("Pedal "+name,body),scratch);
 LiveResponseChecks.Run((name,body)=>Test(name,body),scratch);
 PresetNavigationChecks.Run((name,body)=>Test(name,body),scratch);
 PresetFilterChecks.Run((name,body)=>Test(name,body),root,scratch);
+ToneBrowserChecks.Run((name,body)=>Test(name,body),root,scratch);
 if(args.Contains("--drop-perf")) DropChecks.Performance((name,body)=>Test("Pedal "+name,body,performance:true),root);
 if(args.Contains("--pedal-perf")) PedalChecks.Performance((name,body)=>Test("Pedal "+name,body,performance:true),root);
 Console.WriteLine($"RESULT: {passed} passed, {failed} failed. Fixtures: {scratch}");

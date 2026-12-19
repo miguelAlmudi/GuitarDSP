@@ -1,0 +1,46 @@
+Model,Origin,MeanMs,P95Ms,MaxMs,DspBudgetPercent,Peak
+"Fender Twin clean - Tim R",community,0.56747,0.79310,0.98630,21.28013,0.00595
+"Vox AC15 Top Boost - Phillipe P",community,0.58011,0.81430,1.05870,21.75400,0.02123
+"Marshall JCM2000 crunch - Tim R",community,0.57008,0.84790,1.18110,21.37815,0.07204
+"5150 high gain - Helga B",community,0.56116,0.75660,0.99130,21.04346,0.01970
+"Marshall JCM900 crunch - Tim R",community,0.55538,0.77630,1.05630,20.82664,0.01349
+"Marshall JVM OD2 red - Phillipe P",community,0.55890,0.77280,1.02720,20.95894,0.04650
+"Marshall JVM clean - Phillipe P",community,0.56233,0.78690,1.12410,21.08752,0.03510
+"Orange Rockerverb via Axe-Fx II - Tom C",digital-modeler,0.55688,0.82750,1.01620,20.88297,0.04263
+"ENGL Savage via Axe-Fx II - Tom C",digital-modeler,0.56306,0.79560,1.06270,21.11460,0.02828
+"ENGL e530 840 DS1 - Tom C",community,0.55542,0.74750,1.00890,20.82819,0.03063
+"Mesa Mark IV origem LT - Roman A",unspecified-source,0.55977,0.76470,1.01950,20.99132,0.17506
+"Friedman Dirty Shirley clean - Sascha S",community,0.56251,0.82320,1.13540,21.09395,0.04817
+"Friedman Dirty Shirley crunch - Sascha S",community,0.55644,0.76090,1.04720,20.86668,0.08285
+"Laney GH100S mid gain - Phillipe P",community,0.78511,1.01420,1.36890,29.44179,0.10400
+"Sovtek MIG50 - Mikhail K",community,0.55787,0.76350,1.16780,20.92001,0.02062
+"Magnatone Super59 driven - Tim R",community,0.56305,0.76190,1.05230,21.11431,0.01998
+"Ceriatone King Kong 60s - George B",community,0.56133,0.74410,1.11200,21.04974,0.02246
+"Splawn Pro Mod gear3 - Tim R",community,0.58087,0.91320,1.01210,21.78257,0.07257
+"Driftwood Nightmare low gain - Tudor N",community,0.55277,0.76890,0.98270,20.72905,0.07138
+"Bugera 333 lead - Phillipe P",community,0.55779,0.73730,0.99750,20.91694,0.04697
+"EXP American Clean",experimental,0.24527,0.42370,0.64880,9.19764,0.02531
+"EXP British Crunch",experimental,0.25403,0.41500,0.63460,9.52629,0.09513
+"EXP Brasil Solid Drive",experimental,0.25535,0.47760,0.76080,9.57570,0.12456
+"EXP Modern Tight",experimental,0.25547,0.46800,0.65020,9.58024,0.13450
+"EXP Desert Fuzz",experimental,0.24459,0.40980,0.72170,9.17222,0.08363
+"Fender Twin vibrato clean - Tim R",community,0.54938,0.72190,0.95910,20.60175,0.00469
+"Marshall JCM2000 clean - Tim R",community,0.55429,0.77480,1.17510,20.78575,0.02954
+"Bugera 333 clean - Phillipe P",community,0.55739,0.80420,0.97220,20.90215,0.05746
+"5152 clean-ish - Tim R",community,0.54966,0.73180,1.01250,20.61216,0.00729
+"Friedman DSM low drive - Sascha S",community,0.55095,0.76290,1.02910,20.66080,0.06182
+"Laney GH100S low crunch - Phillipe P",community,0.77832,1.02840,1.18390,29.18692,0.06511
+"Peavey JSX crunch - Helga B",community,0.59255,0.94500,1.22040,22.22048,0.04608
+"6534+ high gain - Helga B",community,0.55202,0.75440,0.98020,20.70091,0.11844
+"5152 lead - Tim R",community,0.55867,0.76830,1.16210,20.95013,0.08789
+"Peavey JSX Ultra - Helga B",community,0.55642,0.75100,1.12250,20.86582,0.03377
+"Peavey 6505+ red MXR - Helga B",community,0.57254,0.86140,1.01030,21.47023,0.13573
+"Peavey XXX KT77 OD808 - Helga B",community,0.55517,0.75430,0.98630,20.81889,0.08934
+"Marshall JVM OD1 M77 - Phillipe P",community,0.55812,0.79750,0.94770,20.92950,0.05939
+"Marshall JCM2000 lead G8 - Tim R",community,0.56515,0.80770,1.07990,21.19315,0.09375
+"Laney GH100S high gain - Phillipe P",community,0.77200,0.99780,1.18890,28.94999,0.05678
+"Bugera 6262 lead M77 - Phillipe P",community,0.55538,0.77870,0.95910,20.82665,0.05347
+"Splawn Pro Mod gear2 OD2 - Tim R",community,0.56118,0.82870,1.29020,21.04410,0.06356
+"Ceriatone King Kong 80s - George B",community,0.57589,0.88620,1.39250,21.59595,0.04096
+"Driftwood Nightmare high HM2 - Tudor N",community,0.65864,0.86600,1.40260,24.69901,0.07592
+"Peavey 5150 boosted - Helga B",community,0.55669,0.78190,1.35670,20.87596,0.02107

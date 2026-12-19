@@ -1,4 +1,6 @@
-# GuitarDSP 0.16 — Windows x64
+# GuitarDSP 0.17 — Windows x64
+
+A **0.17** troca os dropdowns de AMP, Caixa/IR e Presets por seletores maiores com **categorias, busca, ícones vetoriais e detalhes de origem/licença**. A janela se adapta à largura; confirme para aplicar ou cancele para manter a escolha anterior. Os filtros de presets e a navegação por setas continuam valendo. Acrescenta **10 NAMs de alto ganho, 6 Match IRs e 10 presets HG**: total de **45 NAMs, 40 IRs e 61 presets**. Match IR não atesta uma caixa física e não cria distorção. O motor de áudio e a opção Ao vivo da 0.16 foram preservados. Guia: [LIBRARY.md](LIBRARY.md); resultados: [VALIDATION.md](VALIDATION.md).
 
 A **0.16** acrescenta **Resposta dos efeitos → Ao vivo · experimental**, escolhida com o monitor parado. Pitch Up/Drop/Afinação compartilham síntese mais recente: referência de 16,31 ms a 48 kHz, contra 26,98/48,31 ms dos perfis anteriores. O Filter Lab também responde mais rápido ao ataque. O modo pode alterar textura, picos e definição; fica desligado inicialmente e não regrava o perfil dos presets. O painel consulta o período suportado pelo driver e oferece um atalho opcional para a saída da mesma interface. Q12 e Tank-G USB continuam utilizáveis em modo compartilhado com o BandLab. Não foi instalado driver ou alterado o planejamento das filas. Guia: [USB-LIVE.md](USB-LIVE.md); medições de software e limites: [VALIDATION.md](VALIDATION.md). **Latência física total não medida.**
 
@@ -12,7 +14,7 @@ A **0.13.1** acrescenta **Resposta: Rápida · EXP** na Afinação Digital. Ela 
 
 A **0.13** separa captura/entrega do cálculo DSP, redistribui a reserva para áudio wet preparado e usa um rack compartilhado de afinação/Up/Drop. A síntese central curta reduz o buffering de referência a **27,0 ms no Up/Drop** e **48,3 ms com afinação a 48 kHz**; os três juntos compartilham 48,3 ms, em vez de somar três janelas. O teste sintético de ataque e a metodologia estão em [AUDIO-PERFORMANCE.md](AUDIO-PERFORMANCE.md). **Isso não é latência física medida.** O WASAPI continua compartilhado para coexistir com outro capturador/reprodutor, como o BandLab.
 
-O aplicativo requer as DLLs **GuitarDsp.Native.dll e GuitarDsp.Pitch.dll**, ambas incluídas no ZIP. Extraia em uma pasta nova; seus presets locais são preservados. A biblioteca continua com 35 NAMs, 34 IRs e 51 presets, sem mudanças nos arquivos do pack. Não misture a DLL de pitch desta versão (ABI 3) com executáveis antigos.
+O aplicativo requer as DLLs **GuitarDsp.Native.dll e GuitarDsp.Pitch.dll**, ambas incluídas no ZIP. Extraia em uma pasta nova; seus presets locais são preservados. A biblioteca inclui 45 NAMs, 40 IRs e 61 presets, sem mudanças nos arquivos do pack. Não misture a DLL de pitch desta versão (ABI 3) com executáveis antigos.
 
 A versão **0.12** acrescenta **Pitch Drop** com tecla própria (D por padrão), LED, segurar/alternar, intervalo de −24 a 0 semitons e tempos de descida/retorno. A **Afinação Digital** transpõe o sinal wet continuamente: escolha a afinação física e uma saída compatível, como E → C padrão ou Drop D → Drop C. Uma entrada mono não separa as cordas: E padrão → Drop D/C não é uma conversão suportada. A entrada dry do BandLab continua independente, conforme a configuração da sua interface.
 
@@ -27,6 +29,8 @@ A versão **0.10.1** reduz a margem fixa da entrada e entrega a saída em pacote
 [Wah por tecla](WAH.md) · [Interface responsiva](LAYOUT.md) · [Pitch, Filter Lab e novos pedais](PEDALS.md) · [Áudio 44,1/48 kHz e noise gate](AUDIO-GATE.md) · [Afinador e afinações](TUNER.md) · [Potenciômetros e controles do AMP](AMP-CONTROLS.md) · [Timbres e efeitos incluídos](TONES.md) · [Resultados dos testes](VALIDATION.md)
 
 ![Interface do GuitarDSP](GuitarDSP-interface.png)
+
+![Seletor de presets com categorias](GuitarDSP-library.png)
 
 Monitor de guitarra independente: entrada física → detector dry do gate / conversão de taxa → Compressor → Afinação digital → Pitch up → Pitch drop → Wah → Filter Lab → Gain → AMP NAM/drive básico → EQ do app → Volume → atenuação do gate → Phaser → Tremolo → Chorus → Delay → Reverb → CAB IR → Master → saída física. O CAB fica sempre no final dos efeitos; a interface segue essa mesma ordem. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
 

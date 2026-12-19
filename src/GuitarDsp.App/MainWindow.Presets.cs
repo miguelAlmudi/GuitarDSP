@@ -28,6 +28,7 @@ public partial class MainWindow
     private void UpdatePresetDisplay()
     {
         if(CurrentPresetText==null)return;
+        RefreshPresetButton();if(PresetBrowseButton!=null)PresetBrowseButton.IsEnabled=!_busy && !_closing;
         int index=-1;
         for(int n=0;n<PresetBox.Items.Count;n++)if(((PresetOption)PresetBox.Items[n]).Name==_activePresetName){index=n;break;}
         bool modified=_loadedPresetTone!=null && (_loadedPresetTone!=CurrentTone() || PresetCategoryBox.SelectedIndex!=_loadedPresetCategoryIndex);

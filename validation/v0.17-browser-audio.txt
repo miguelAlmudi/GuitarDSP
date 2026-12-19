@@ -1,0 +1,7 @@
+start A: PRESET 01/04 · 01 A; 48000->48000->48000; live True; pitch samples 0; captured 36480; rendered 35349; output 0; empty 0; underflow 0; dropped 0; second capture bytes 568320
+A to B restart: PRESET 02/04 · 02 B; 48000->48000->48000; live True; pitch samples 783; captured 38880; rendered 37769; output 0; empty 0; underflow 0; dropped 0; second capture bytes 975360
+B to C live controls: PRESET 03/04 · 03 C; 48000->48000->48000; live True; pitch samples 783; captured 72480; rendered 71849; output 0; empty 0; underflow 0; dropped 0; second capture bytes 1244160
+browse categories and search while running: PRESET 03/04 · 03 C; 48000->48000->48000; live True; pitch samples 783; captured 172800; rendered 172169; output 0; empty 0; underflow 0; dropped 0; second capture bytes 2046720
+invalid NAM rollback to C: PRESET 03/04 · 03 C; 48000->48000->48000; live True; pitch samples 783; captured 36480; rendered 35818; output 0; empty 0; underflow 0; dropped 0; second capture bytes 2449920
+return A: PRESET 01/04 · 01 A; 48000->48000->48000; live True; pitch samples 0; captured 36480; rendered 35340; output 0; empty 0; underflow 0; dropped 0; second capture bytes 2822400
+PASS muted UI preset restart/live controls/invalid NAM rollback with second shared capture/render; no audio saved.

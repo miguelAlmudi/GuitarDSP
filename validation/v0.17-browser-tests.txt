@@ -1,0 +1,4 @@
+PASS Browser category and accent-insensitive word search preserve identity and source data
+PASS Browser high-gain upgrade adds licensed unique assets and ten presets without replacing personal state
+PASS Browser ten high-gain starters render finite non-silent unclipped audio
+RESULT: 3 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\840bc77ce1d54494a802bb75bdcded73

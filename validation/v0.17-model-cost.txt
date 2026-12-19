@@ -1,0 +1,46 @@
+  Fender Twin clean - Tim R: 0,567 ms / 128 frames; 21,3% do orçamento DSP; peak 0,0059
+  Vox AC15 Top Boost - Phillipe P: 0,580 ms / 128 frames; 21,8% do orçamento DSP; peak 0,0212
+  Marshall JCM2000 crunch - Tim R: 0,570 ms / 128 frames; 21,4% do orçamento DSP; peak 0,0720
+  5150 high gain - Helga B: 0,561 ms / 128 frames; 21,0% do orçamento DSP; peak 0,0197
+  Marshall JCM900 crunch - Tim R: 0,555 ms / 128 frames; 20,8% do orçamento DSP; peak 0,0135
+  Marshall JVM OD2 red - Phillipe P: 0,559 ms / 128 frames; 21,0% do orçamento DSP; peak 0,0465
+  Marshall JVM clean - Phillipe P: 0,562 ms / 128 frames; 21,1% do orçamento DSP; peak 0,0351
+  Orange Rockerverb via Axe-Fx II - Tom C: 0,557 ms / 128 frames; 20,9% do orçamento DSP; peak 0,0426
+  ENGL Savage via Axe-Fx II - Tom C: 0,563 ms / 128 frames; 21,1% do orçamento DSP; peak 0,0283
+  ENGL e530 840 DS1 - Tom C: 0,555 ms / 128 frames; 20,8% do orçamento DSP; peak 0,0306
+  Mesa Mark IV origem LT - Roman A: 0,560 ms / 128 frames; 21,0% do orçamento DSP; peak 0,1751
+  Friedman Dirty Shirley clean - Sascha S: 0,563 ms / 128 frames; 21,1% do orçamento DSP; peak 0,0482
+  Friedman Dirty Shirley crunch - Sascha S: 0,556 ms / 128 frames; 20,9% do orçamento DSP; peak 0,0828
+  Laney GH100S mid gain - Phillipe P: 0,785 ms / 128 frames; 29,4% do orçamento DSP; peak 0,1040
+  Sovtek MIG50 - Mikhail K: 0,558 ms / 128 frames; 20,9% do orçamento DSP; peak 0,0206
+  Magnatone Super59 driven - Tim R: 0,563 ms / 128 frames; 21,1% do orçamento DSP; peak 0,0200
+  Ceriatone King Kong 60s - George B: 0,561 ms / 128 frames; 21,0% do orçamento DSP; peak 0,0225
+  Splawn Pro Mod gear3 - Tim R: 0,581 ms / 128 frames; 21,8% do orçamento DSP; peak 0,0726
+  Driftwood Nightmare low gain - Tudor N: 0,553 ms / 128 frames; 20,7% do orçamento DSP; peak 0,0714
+  Bugera 333 lead - Phillipe P: 0,558 ms / 128 frames; 20,9% do orçamento DSP; peak 0,0470
+  EXP American Clean: 0,245 ms / 128 frames; 9,2% do orçamento DSP; peak 0,0253
+  EXP British Crunch: 0,254 ms / 128 frames; 9,5% do orçamento DSP; peak 0,0951
+  EXP Brasil Solid Drive: 0,255 ms / 128 frames; 9,6% do orçamento DSP; peak 0,1246
+  EXP Modern Tight: 0,255 ms / 128 frames; 9,6% do orçamento DSP; peak 0,1345
+  EXP Desert Fuzz: 0,245 ms / 128 frames; 9,2% do orçamento DSP; peak 0,0836
+  Fender Twin vibrato clean - Tim R: 0,549 ms / 128 frames; 20,6% do orçamento DSP; peak 0,0047
+  Marshall JCM2000 clean - Tim R: 0,554 ms / 128 frames; 20,8% do orçamento DSP; peak 0,0295
+  Bugera 333 clean - Phillipe P: 0,557 ms / 128 frames; 20,9% do orçamento DSP; peak 0,0575
+  5152 clean-ish - Tim R: 0,550 ms / 128 frames; 20,6% do orçamento DSP; peak 0,0073
+  Friedman DSM low drive - Sascha S: 0,551 ms / 128 frames; 20,7% do orçamento DSP; peak 0,0618
+  Laney GH100S low crunch - Phillipe P: 0,778 ms / 128 frames; 29,2% do orçamento DSP; peak 0,0651
+  Peavey JSX crunch - Helga B: 0,593 ms / 128 frames; 22,2% do orçamento DSP; peak 0,0461
+  6534+ high gain - Helga B: 0,552 ms / 128 frames; 20,7% do orçamento DSP; peak 0,1184
+  5152 lead - Tim R: 0,559 ms / 128 frames; 21,0% do orçamento DSP; peak 0,0879
+  Peavey JSX Ultra - Helga B: 0,556 ms / 128 frames; 20,9% do orçamento DSP; peak 0,0338
+  Peavey 6505+ red MXR - Helga B: 0,573 ms / 128 frames; 21,5% do orçamento DSP; peak 0,1357
+  Peavey XXX KT77 OD808 - Helga B: 0,555 ms / 128 frames; 20,8% do orçamento DSP; peak 0,0893
+  Marshall JVM OD1 M77 - Phillipe P: 0,558 ms / 128 frames; 20,9% do orçamento DSP; peak 0,0594
+  Marshall JCM2000 lead G8 - Tim R: 0,565 ms / 128 frames; 21,2% do orçamento DSP; peak 0,0937
+  Laney GH100S high gain - Phillipe P: 0,772 ms / 128 frames; 28,9% do orçamento DSP; peak 0,0568
+  Bugera 6262 lead M77 - Phillipe P: 0,555 ms / 128 frames; 20,8% do orçamento DSP; peak 0,0535
+  Splawn Pro Mod gear2 OD2 - Tim R: 0,561 ms / 128 frames; 21,0% do orçamento DSP; peak 0,0636
+  Ceriatone King Kong 80s - George B: 0,576 ms / 128 frames; 21,6% do orçamento DSP; peak 0,0410
+  Driftwood Nightmare high HM2 - Tudor N: 0,659 ms / 128 frames; 24,7% do orçamento DSP; peak 0,0759
+  Peavey 5150 boosted - Helga B: 0,557 ms / 128 frames; 20,9% do orçamento DSP; peak 0,0211
+PROFILE: all 45 models finite; synthetic offline workload, not measured audio latency.

@@ -92,6 +92,8 @@ public partial class MainWindow : Window
         ModelBox.ItemsSource = new[] { new LibraryItem("", "Drive básico · integrado", SuggestedUse: ToneUseGuide.Versatile) }.Concat(_store.List(false)).ToArray();
         IrBox.ItemsSource = new[] { new LibraryItem("", "Sem IR", IsCabinet: true) }.Concat(_store.List(true)).ToArray();
         ModelBox.SelectedIndex = 0; IrBox.SelectedIndex = 0;
+        _ampEntries=ModelBox.Items.Cast<LibraryItem>().Select(BrowserItem).ToArray();
+        _cabEntries=IrBox.Items.Cast<LibraryItem>().Select(BrowserItem).ToArray();RefreshLibraryButtons();
     }
     private void ReloadPresets()
     {
@@ -99,6 +101,7 @@ public partial class MainWindow : Window
         _allPresetOptions=_state.Presets.OrderBy(p=>p.Name).Select(p=>new PresetOption(p,_store.ClassifyPreset(p))).ToArray();
         var filter=CurrentPresetFilters();
         PresetBox.ItemsSource=_allPresetOptions.Where(p=>filter.Matches(p.SuggestedUse)).ToArray();
+        _presetEntries=PresetBox.Items.Cast<PresetOption>().Select(BrowserPreset).ToArray();
         PresetBox.SelectedItem=PresetBox.Items.Cast<PresetOption>().FirstOrDefault(p=>p.Name==selected);
         PresetFilterCount.Text=$"{PresetBox.Items.Count}/{_state.Presets.Count} presets";
         UpdatePresetDisplay();
@@ -201,6 +204,7 @@ public partial class MainWindow : Window
         _busy = busy; bool editing = !busy && _engine == null;
         AudioPanel.IsEnabled = RefreshButton.IsEnabled = ModelBox.IsEnabled = IrBox.IsEnabled =
             ImportModelButton.IsEnabled = ImportIrButton.IsEnabled = editing;
+        AmpBrowseButton.IsEnabled=CabBrowseButton.IsEnabled=editing;
         PresetBox.IsEnabled=PresetName.IsEnabled=PresetCategoryBox.IsEnabled=PresetFilterPanel.IsEnabled=!busy;
         UpdatePresetDisplay();
         StartButton.IsEnabled = !busy && !_closing;
@@ -242,7 +246,7 @@ public partial class MainWindow : Window
         if (!_loaded || _updatingDigitalTuning || _applyingTone) return;
         UpdateLabels(); _engine?.SetControls(MonitorControls()); _dirty = true; UpdatePresetDisplay();
     }
-    private void LibraryChanged(object sender, SelectionChangedEventArgs e) { if (_loaded && !_applyingTone) { UpdateLabels(); _dirty = true; UpdatePresetDisplay(); } }
+    private void LibraryChanged(object sender, SelectionChangedEventArgs e) { RefreshLibraryButtons();if (_loaded && !_applyingTone) { UpdateLabels(); _dirty = true; UpdatePresetDisplay(); } }
     private void ResetAmpTone(object sender, RoutedEventArgs e)
     {
         BassKnob.Value = MidKnob.Value = TrebleKnob.Value = PresenceKnob.Value = DepthKnob.Value = 0;
@@ -401,8 +405,8 @@ public partial class MainWindow : Window
     internal void VerifyUiForSmoke()
     {
         if (!_loaded) throw new InvalidOperationException("A biblioteca não foi carregada.");
-        if (ModelBox.Items.Count != 36 || IrBox.Items.Count != 36 || _state.Presets.Count(p=>p.Name.StartsWith("PACK ",StringComparison.Ordinal)) != 35 ||
-            _state.Presets.Count(p=>p.Name.StartsWith("BAND ",StringComparison.Ordinal))!=16)
+        if (ModelBox.Items.Count != 46 || IrBox.Items.Count != 42 || _state.Presets.Count(p=>p.Name.StartsWith("PACK ",StringComparison.Ordinal)) != 35 ||
+            _state.Presets.Count(p=>p.Name.StartsWith("BAND ",StringComparison.Ordinal))!=16 || _state.Presets.Count(p=>p.Name.StartsWith("HG ",StringComparison.Ordinal))!=10)
             throw new InvalidOperationException("TonePack não apareceu completo nos menus e presets.");
         if (ModelBox.DisplayMemberPath != "DisplayName" || IrBox.DisplayMemberPath != "DisplayName" || PresetBox.DisplayMemberPath != "DisplayName" ||
             ModelBox.Items.Cast<LibraryItem>().Any(p => p.SuggestedUse == ToneUse.Unspecified) ||
@@ -466,6 +470,7 @@ public partial class MainWindow : Window
         VerifyDropUiForSmoke();
         VerifyPresetNavigationForSmoke();
         VerifyPresetFiltersForSmoke();
+        VerifyLibraryBrowserForSmoke();
         VerifyTunerUiForSmoke();
         SetTunerActive(false);
         GateEnabled.IsChecked = true; GateThreshold.Value = -55; GateRelease.Value = 150;

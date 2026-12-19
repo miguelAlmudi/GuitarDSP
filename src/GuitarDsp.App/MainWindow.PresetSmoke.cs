@@ -16,17 +16,19 @@ public partial class MainWindow
     {
         if(string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GUITARDSP_DATA_DIR")) || _engine!=null)
             throw new InvalidOperationException("Preset audio check requires an isolated stopped session.");
-        string inputId=Environment.GetEnvironmentVariable("GUITARDSP_TEST_INPUT_ID") ?? throw new InvalidOperationException("Input ID required");
-        string outputId=Environment.GetEnvironmentVariable("GUITARDSP_TEST_OUTPUT_ID") ?? throw new InvalidOperationException("Output ID required");
+        string inputId=Environment.GetEnvironmentVariable("GUITARDSP_TEST_INPUT_ID") ?? WasapiEngine.Devices(DataFlow.Capture).First(d=>d.Name.Contains(Environment.GetEnvironmentVariable("GUITARDSP_TEST_INPUT") ?? "__required__",StringComparison.OrdinalIgnoreCase)).Id;
+        string outputId=Environment.GetEnvironmentVariable("GUITARDSP_TEST_OUTPUT_ID") ?? WasapiEngine.Devices(DataFlow.Render).First(d=>d.Name.Contains(Environment.GetEnvironmentVariable("GUITARDSP_TEST_OUTPUT") ?? "__required__",StringComparison.OrdinalIgnoreCase)).Id;
         var oldTone=CurrentTone();var oldPresets=_state.Presets;string? oldName=_activePresetName;var oldSnapshot=_loadedPresetTone;
         var oldInput=InputBox.SelectedItem;var oldOutput=OutputBox.SelectedItem;
         int oldChannel=ChannelBox.SelectedIndex,oldPeriod=BufferBox.SelectedIndex,oldReserve=SafetyBufferBox.SelectedIndex;
+        bool oldLive=LiveResponseBox.IsChecked==true;
         var rows=new List<string>();
         void Ensure(bool value,string message){if(!value)throw new InvalidOperationException(message);}
         try {
             InputBox.SelectedItem=InputBox.Items.Cast<DeviceChoice>().Single(d=>d.Id==inputId);
             OutputBox.SelectedItem=OutputBox.Items.Cast<DeviceChoice>().Single(d=>d.Id==outputId);
             ChannelBox.SelectedIndex=0;BufferBox.SelectedIndex=1;SafetyBufferBox.SelectedIndex=1;
+            LiveResponseBox.IsChecked=Environment.GetEnvironmentVariable("GUITARDSP_UI_LIVE_RESPONSE")=="1";
             var a=PresetNavigation.Normalize(oldPresets.First(p=>p.Name.StartsWith("PACK 01",StringComparison.Ordinal)).Tone) with{Muted=true};
             var b=PresetNavigation.Normalize(oldPresets.First(p=>p.Name.StartsWith("PACK 03",StringComparison.Ordinal)).Tone) with{Muted=true,
                 Pedals=new(Tuning:new(true,Response:DigitalTuningResponse.Fast))};
@@ -49,13 +51,17 @@ public partial class MainWindow
                     Ensure(_engine!=null && _engine.FatalError==null,"Monitor not running after "+step);
                     var s=_engine!.GetStats();Ensure(s.CapturedFrames>0 && s.RenderedFrames>0 && s.OutputPeak==0 && CurrentTone().Muted,"Invalid/missing/mutable test output");
                     Ensure(Interlocked.Read(ref observedBytes)>before,"Second capture stopped across preset switch");
-                    rows.Add($"{step}: {CurrentPresetText.Text}; {_monitorReport!.InputSampleRate}->{_monitorReport.SampleRate}->{_monitorReport.OutputSampleRate}; captured {s.CapturedFrames}; rendered {s.RenderedFrames}; output {s.OutputPeak}; empty {s.RenderStarvations}; underflow {s.UnderflowFrames}; dropped {s.DroppedFrames}; second capture bytes {Interlocked.Read(ref observedBytes)}");
+                    rows.Add($"{step}: {CurrentPresetText.Text}; {_monitorReport!.InputSampleRate}->{_monitorReport.SampleRate}->{_monitorReport.OutputSampleRate}; live {LiveResponseBox.IsChecked==true}; pitch samples {s.PitchWindowSamples}; captured {s.CapturedFrames}; rendered {s.RenderedFrames}; output {s.OutputPeak}; empty {s.RenderStarvations}; underflow {s.UnderflowFrames}; dropped {s.DroppedFrames}; second capture bytes {Interlocked.Read(ref observedBytes)}");
                 }
                 await CheckAudio("start A");var first=_engine;
                 await NavigatePresetAsync(1);Ensure(_engine!=first && CurrentTone()==b,"AMP/IR/profile switch did not restart and apply B");
                 await CheckAudio("A to B restart");var second=_engine;
                 await NavigatePresetAsync(1);Ensure(_engine==second && CurrentTone()==c,"Controls-only preset restarted or missed values");
                 await CheckAudio("B to C live controls");
+                var beforeBrowse=CurrentTone();var browser=new ToneBrowserWindow("Presets durante monitor",_presetEntries,_activePresetName,ToneItemKind.Preset){Owner=this,Width=700,Height=620};
+                try{browser.Show();await browser.ExerciseWhileStreamingForSmokeAsync();}finally{browser.Close();}
+                Ensure(_engine==second && CurrentTone()==beforeBrowse,"Browsing changed active audio");await CheckAudio("browse categories and search while running");
+                var browsingStats=_engine!.GetStats();Ensure(browsingStats.RenderStarvations==0 && browsingStats.UnderflowFrames==0 && browsingStats.DroppedFrames==0,"Browsing lost audio buffers");
                 await NavigatePresetAsync(1);Ensure(_engine!=null && _engine!=second && CurrentTone()==c && _activePresetName=="03 C","Bad NAM failed to restore running C");
                 await CheckAudio("invalid NAM rollback to C");
                 await BeginPresetChange((PresetOption)PresetBox.Items[0]);Ensure(CurrentTone()==a,"Return to A failed");
@@ -66,7 +72,7 @@ public partial class MainWindow
             await StopMonitor(false);
             _state.Presets=oldPresets;ReloadPresets();ApplyTone(oldTone);_activePresetName=oldName;_loadedPresetTone=oldSnapshot;
             InputBox.SelectedItem=oldInput;OutputBox.SelectedItem=oldOutput;ChannelBox.SelectedIndex=oldChannel;
-            BufferBox.SelectedIndex=oldPeriod;SafetyBufferBox.SelectedIndex=oldReserve;Persist();UpdatePresetDisplay();
+            BufferBox.SelectedIndex=oldPeriod;SafetyBufferBox.SelectedIndex=oldReserve;LiveResponseBox.IsChecked=oldLive;Persist();UpdatePresetDisplay();
             string report=Environment.GetEnvironmentVariable("GUITARDSP_UI_PRESET_AUDIO_REPORT") ?? Path.Combine(_store.Root,"preset-audio-smoke.txt");
             File.WriteAllLines(report,rows);
         }

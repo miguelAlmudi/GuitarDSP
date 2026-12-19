@@ -1,0 +1,145 @@
+{
+  "Id": "guitardsp-highgain-v0.17-20261219",
+  "Presets": [
+    {
+      "Name": "HG 01 | Peavey 6505+ red MXR - Helga B",
+      "Usage": "Distortion",
+      "Notes": "Ponto de partida de alto ganho, não oficial. IR de correspondência espectral; não atesta caixa física. Ajuste Gain e Master para sua guitarra.",
+      "Tone": {
+        "Model": "46849e5045cd9acdb0e400969a58910eed72e4b969aaa0ada583f2726fcfa41e-Peavey 6505+ red MXR - Helga B.nam",
+        "Ir": "48dbcfb7dc9efa4157dffcaa7a0f469ed8eb196674e32946d3d56b875b7c4553-MATCHIR - Fortin Natas.wav",
+        "GainDb": 0,
+        "MasterDb": -31.5,
+        "Amp": {
+          "VolumeDb": -3
+        }
+      }
+    },
+    {
+      "Name": "HG 02 | Peavey XXX KT77 OD808 - Helga B",
+      "Usage": "Distortion",
+      "Notes": "Ponto de partida de alto ganho, não oficial. IR de correspondência espectral; não atesta caixa física. Ajuste Gain e Master para sua guitarra.",
+      "Tone": {
+        "Model": "4b1b463d63b911893c0b7e26f792ee7cab8e875e3020e5eec10ab2963875189a-Peavey XXX KT77 OD808 - Helga B.nam",
+        "Ir": "cb7ce5b86ed4e9d2ddd6803e3bcc46c0e2f8514fac00d1278d26c9635a5b811a-MATCHIR - Randall Satan.wav",
+        "GainDb": 0,
+        "MasterDb": -28.5,
+        "Amp": {
+          "VolumeDb": -3
+        }
+      }
+    },
+    {
+      "Name": "HG 03 | Marshall JVM OD1 M77 - Phillipe P",
+      "Usage": "Distortion",
+      "Notes": "Ponto de partida de alto ganho, não oficial. IR de correspondência espectral; não atesta caixa física. Ajuste Gain e Master para sua guitarra.",
+      "Tone": {
+        "Model": "e376e2d3fe0ecb7df4585efaa41877e85f45b1892b98c5f39f70aeacbfe0fbdb-Marshall JVM OD1 M77 - Phillipe P.nam",
+        "Ir": "ee36061674dc271c7fd80472b10df26cc5c2262b861914842f05f1b7998e15dd-MATCHIR - Krank Krankenstein.wav",
+        "GainDb": 0,
+        "MasterDb": -18.5,
+        "Amp": {
+          "VolumeDb": -3
+        }
+      }
+    },
+    {
+      "Name": "HG 04 | Marshall JCM2000 lead G8 - Tim R",
+      "Usage": "Distortion",
+      "Notes": "Ponto de partida de alto ganho, não oficial. IR de correspondência espectral; não atesta caixa física. Ajuste Gain e Master para sua guitarra.",
+      "Tone": {
+        "Model": "8ee6307f5a651124cf6e13f69bba4df725f7174ea3323b1ae0602243e169b1b2-Marshall JCM2000 lead G8 - Tim R.nam",
+        "Ir": "c017fc9ef7cabde9244859c722d4e6f7df4a362a400ef6add7fd2b2652afd92b-MATCHIR - DV Mark Triple 6.wav",
+        "GainDb": 0,
+        "MasterDb": -34,
+        "Amp": {
+          "VolumeDb": -3
+        }
+      }
+    },
+    {
+      "Name": "HG 05 | Laney GH100S high gain - Phillipe P",
+      "Usage": "Distortion",
+      "Notes": "Ponto de partida de alto ganho, não oficial. IR de correspondência espectral; não atesta caixa física. Ajuste Gain e Master para sua guitarra.",
+      "Tone": {
+        "Model": "0189c6fd8a5c31ce84723f915e97d3192ff90f62aa9b4ef1c3306a3f6d2f7e65-Laney GH100S high gain - Phillipe P.nam",
+        "Ir": "7cb8e45081fc81545b7f6d8f5255ed315e03c73d15284ebd2bb7ab06459db369-MATCHIR - Splawn Nitro.wav",
+        "GainDb": 0,
+        "MasterDb": -29,
+        "Amp": {
+          "VolumeDb": -3
+        }
+      }
+    },
+    {
+      "Name": "HG 06 | Bugera 6262 lead M77 - Phillipe P",
+      "Usage": "Distortion",
+      "Notes": "Ponto de partida de alto ganho, não oficial. IR de correspondência espectral; não atesta caixa física. Ajuste Gain e Master para sua guitarra.",
+      "Tone": {
+        "Model": "fc2dbd8c1af9c3095c0270d367c5b1ca2733351e37e1d55236f30ab34f30e61e-Bugera 6262 lead M77 - Phillipe P.nam",
+        "Ir": "0948d9324dc52d45864ebff95d2ee057fdd7e6e912ceb4447ec97f759b8e56bc-MATCHIR - Randall thrasher.wav",
+        "GainDb": 0,
+        "MasterDb": -19,
+        "Amp": {
+          "VolumeDb": -3
+        }
+      }
+    },
+    {
+      "Name": "HG 07 | Splawn Pro Mod gear2 OD2 - Tim R",
+      "Usage": "Distortion",
+      "Notes": "Ponto de partida de alto ganho, não oficial. IR de correspondência espectral; não atesta caixa física. Ajuste Gain e Master para sua guitarra.",
+      "Tone": {
+        "Model": "f9ae113a658d8ced1950c88cface556779e02cc8a9fbee74d0aec37c40b46470-Splawn Pro Mod gear2 OD2 - Tim R.nam",
+        "Ir": "48dbcfb7dc9efa4157dffcaa7a0f469ed8eb196674e32946d3d56b875b7c4553-MATCHIR - Fortin Natas.wav",
+        "GainDb": 0,
+        "MasterDb": -34.5,
+        "Amp": {
+          "VolumeDb": -3
+        }
+      }
+    },
+    {
+      "Name": "HG 08 | Ceriatone King Kong 80s - George B",
+      "Usage": "Distortion",
+      "Notes": "Ponto de partida de alto ganho, não oficial. IR de correspondência espectral; não atesta caixa física. Ajuste Gain e Master para sua guitarra.",
+      "Tone": {
+        "Model": "cf3a646d4bc562f20bbba08febad9b265c9fe881a8dd5b7b016f4bb042eca298-Ceriatone King Kong 80s - George B.nam",
+        "Ir": "cb7ce5b86ed4e9d2ddd6803e3bcc46c0e2f8514fac00d1278d26c9635a5b811a-MATCHIR - Randall Satan.wav",
+        "GainDb": 0,
+        "MasterDb": -26.5,
+        "Amp": {
+          "VolumeDb": -3
+        }
+      }
+    },
+    {
+      "Name": "HG 09 | Driftwood Nightmare high HM2 - Tudor N",
+      "Usage": "Distortion",
+      "Notes": "Ponto de partida de alto ganho, não oficial. IR de correspondência espectral; não atesta caixa física. Ajuste Gain e Master para sua guitarra.",
+      "Tone": {
+        "Model": "b8eb1fdb7970fad58d6863cfa45a139b01af3f6ef710c0ef0e2ad0ae02df975a-Driftwood Nightmare high HM2 - Tudor N.nam",
+        "Ir": "ee36061674dc271c7fd80472b10df26cc5c2262b861914842f05f1b7998e15dd-MATCHIR - Krank Krankenstein.wav",
+        "GainDb": 0,
+        "MasterDb": -29,
+        "Amp": {
+          "VolumeDb": -3
+        }
+      }
+    },
+    {
+      "Name": "HG 10 | Peavey 5150 boosted - Helga B",
+      "Usage": "Distortion",
+      "Notes": "Ponto de partida de alto ganho, não oficial. IR de correspondência espectral; não atesta caixa física. Ajuste Gain e Master para sua guitarra.",
+      "Tone": {
+        "Model": "572fa9707c2b1cfea0178eaffc0cda65c36c40b0f1c5bd51d3cff2d245231260-Peavey 5150 boosted - Helga B.nam",
+        "Ir": "c017fc9ef7cabde9244859c722d4e6f7df4a362a400ef6add7fd2b2652afd92b-MATCHIR - DV Mark Triple 6.wav",
+        "GainDb": 0,
+        "MasterDb": -22,
+        "Amp": {
+          "VolumeDb": -3
+        }
+      }
+    }
+  ]
+}

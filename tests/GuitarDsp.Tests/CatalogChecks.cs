@@ -12,7 +12,7 @@ internal static class CatalogChecks
     {
         test("all assets have curated usage, correct IR wording and unchanged file references",()=>{
             string directory=Path.Combine(root,"assets","factory");var assets=FactoryPack.Read(directory);
-            Check(assets.Count==69 && assets.All(a=>a.SuggestedUse!=ToneUse.Unspecified && !string.IsNullOrWhiteSpace(a.UsageNotes)),"Missing curation");
+            Check(assets.Count==85 && assets.All(a=>a.SuggestedUse!=ToneUse.Unspecified && !string.IsNullOrWhiteSpace(a.UsageNotes)),"Missing curation");
             var store=new LocalStore(Path.Combine(scratch,"catalog-labels"));store.SeedFactory(directory);
             var amps=store.List(false);var irs=store.List(true);
             var clean=amps.Single(a=>a.Name=="Fender Twin clean - Tim R");
@@ -49,10 +49,10 @@ internal static class CatalogChecks
             var old=collections.Single(c=>c.Id=="guitardsp-tonepack-vol1-20261212");
             var second=collections.Single(c=>c.Id=="guitardsp-tonepack-vol2-v0.11");
             var bands=collections.Single(c=>c.Id=="guitardsp-band-starters-v0.15-20261218");
-            Check(collections.Count==3 && old.Presets.Count==25 && second.Presets.Count==10 && bands.Presets.Count==16,"Collection versions");
+            Check(collections.Count==4 && old.Presets.Count==25 && second.Presets.Count==10 && bands.Presets.Count==16,"Collection versions");
             var store=new LocalStore(Path.Combine(scratch,"catalog-upgrade"));store.SeedFactory(directory);
             var personal=new Preset(second.Presets[0].Name,new(GainDb:4));
-            var state=new AppState{LastTone=new(GainDb:7),LastAudio=new("input","output",1,256,20),Presets=[personal],InstalledPacks=[old.Id,bands.Id]};
+            var state=new AppState{LastTone=new(GainDb:7),LastAudio=new("input","output",1,256,20),Presets=[personal],InstalledPacks=[old.Id,bands.Id,"guitardsp-highgain-v0.17-20261219"]};
             var before=state.LastTone;var audio=state.LastAudio;
             Check(store.SeedFactoryPresets(state,directory)==9,"Old deleted presets resurrected or personal preset overwritten");
             Check(state.Presets.Count==10 && state.Presets[0]==personal && state.LastTone==before && state.LastAudio==audio,"Personal state changed");

@@ -1,0 +1,3 @@
+  GuitarDsp.Core -> C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.Core\bin\Release\net10.0-windows\win-x64\GuitarDsp.Core.dll
+  GuitarDsp.App -> C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\src\GuitarDsp.App\bin\Release\net10.0-windows\win-x64\GuitarDSP.dll
+  GuitarDsp.App -> C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-v0.17-win-x64\
