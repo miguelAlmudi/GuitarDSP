@@ -166,6 +166,7 @@ public partial class MainWindow : Window
     private async Task StartMonitorAsync()
     {
         var settings = CurrentAudio() ?? throw new InvalidOperationException("Selecione entrada, saída e canal.");
+        if(_looper!=null && _loopOutput?.DeviceId!=settings.OutputId){try{await EnsureLoopOutputAsync();}catch(Exception ex){_recorderWindow?.SetMessage(ex.Message);}}
         var tone = CurrentTone(); Persist();
         Log($"START input={(InputBox.SelectedItem as DeviceChoice)}; output={(OutputBox.SelectedItem as DeviceChoice)}; requested={settings.RequestedFrames}; reserve={settings.SafetyBufferMs}ms; liveResponse={settings.LiveResponse}; model={tone.Model}; ir={tone.Ir}");
         StatusText.Text = "Preparando o motor e o driver…";
@@ -176,6 +177,7 @@ public partial class MainWindow : Window
             tone.Ir == null ? null : _store.Resolve(tone.Ir, true), MonitorControls());
         if (_closing) return;
         _monitorReport=report;
+        AttachLooperToMonitor();
         StatusText.Text = $"● MONITOR ATIVO · {report.InputSampleRate} → DSP {report.SampleRate} → {report.OutputSampleRate} Hz · reserva {report.SafetyBufferMs} ms · {report.ModelNote}";
         ActualBufferText.Text = $"Período real: entrada {report.Input.PeriodFrames} frames ({1000.0*report.Input.PeriodFrames/report.InputSampleRate:0.##} ms) · saída {report.Output.PeriodFrames} frames ({1000.0*report.Output.PeriodFrames/report.OutputSampleRate:0.##} ms) · reserva adicional do app {report.SafetyBufferMs} ms.";
         DiagnosticsText.Text = $"Biblioteca: {_store.Root}\nLogs: {Path.Combine(_store.Root, "Logs")}\n\nENTRADA\n{Describe(report.Input, report.InputSampleRate)}\n\nSAÍDA\n{Describe(report.Output, report.OutputSampleRate)}\n\nDSP: {report.SampleRate} Hz; conversão FIR automática e correção suave de relógios independentes.\n" +
@@ -191,6 +193,7 @@ public partial class MainWindow : Window
         $"Suporte: {r.SupportedPeriods}" + (r.FallbackReason == null ? "" : "\nMotivo do fallback: " + r.FallbackReason);
     private async Task StopMonitor(bool showStatus = true)
     {
+        _engine?.SetLooper(null);_looper?.SetSourceAvailable(false);
         ResetPitchGesture();ResetWahGesture();ResetDropGesture();
         SetBusy(true); var engine = _engine; _engine = null; _monitorReport=null;
         if (engine != null) await engine.DisposeAsync();
@@ -471,6 +474,7 @@ public partial class MainWindow : Window
         VerifyPresetNavigationForSmoke();
         VerifyPresetFiltersForSmoke();
         VerifyLibraryBrowserForSmoke();
+        VerifyRecorderUiForSmoke();
         VerifyTunerUiForSmoke();
         SetTunerActive(false);
         GateEnabled.IsChecked = true; GateThreshold.Value = -55; GateRelease.Value = 150;
@@ -532,10 +536,12 @@ public partial class MainWindow : Window
         if (_canClose) return;
         e.Cancel = true;
         if (_closing) return;
+        if(UnsavedLoops && MessageBox.Show(this,"Há pistas do looper não salvas. Sair e descartar essas gravações?","Gravações não salvas",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
         _closing = true; _timer.Stop();
         await _presetChangeTask;
         if (_engine != null) Log("STOP fechamento da janela; " + StatsText.Text);
         await StopMonitor(false);
+        await DisposeRecorderAsync();
         if (_loaded) Perform(Persist);
         _canClose = true; _ = Dispatcher.BeginInvoke(new Action(Close));
     }

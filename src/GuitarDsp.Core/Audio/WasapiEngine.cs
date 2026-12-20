@@ -16,6 +16,8 @@ public sealed partial class WasapiEngine : IAsyncDisposable
     private readonly TaskCompletionSource<EngineReport> _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _finished = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private DspControls _controls = new();
+    private GuitarDsp.Core.Looping.FourTrackLooper? _looper;
+    public void SetLooper(GuitarDsp.Core.Looping.FourTrackLooper? looper)=>Volatile.Write(ref _looper,looper);
     private Thread? _thread;
     private float _inputPeak, _outputPeak;
     private long _underflows, _dropped, _discontinuities, _clipped;
@@ -170,6 +172,9 @@ public sealed partial class WasapiEngine : IAsyncDisposable
                         int count=Math.Min(packet,budget);long workStarted=Stopwatch.GetTimestamp();
                         if(audioStarted){count=worker.Wet.Read(left,right,count);if(count==0)break;worker.Notify();}
                         else {Array.Clear(left,0,count);Array.Clear(right,0,count);}
+                        // Optional nonblocking copy, before Windows mixes the separate loop output.
+                        // Loops never feed back into their own recording or the NAM/CAB chain.
+                        Volatile.Read(ref _looper)?.PushWet(left,right,count,outFormat.SampleRate);
                         if(outputStarted && output.Client.CurrentPadding==0 && !empty){
                             if(_renderStarvations==0)_firstRenderStarvationMs=Stopwatch.GetElapsedTime(started).TotalMilliseconds;
                             _renderStarvations++;empty=true;guard.ObserveStarvation();

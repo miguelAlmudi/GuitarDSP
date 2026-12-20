@@ -1,0 +1,1 @@
+Four stereo tracks, 48000 Hz/128 frames; mean 0.004245 ms; p95 0.004200 ms; max 0.035500 ms; managed bytes 0. Offline mixer only; not physical latency or total CPU.

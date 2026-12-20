@@ -1,0 +1,10 @@
+PASS Looper wet capture preserves stereo and does not record existing loop playback
+PASS Looper four channels mix with independent volume mute loop and one-shot playback
+PASS Looper synchronized recording waits for cycle and pads an early stop with silence
+PASS Looper recording limit and source interruption finalize safely without losing other tracks
+PASS Looper clear reuse does not reveal old audio and rate mismatch is not captured
+PASS Looper sample partition invariance headroom and allocation-free render and capture
+PASS Looper session roundtrip and WAV interoperability preserve data and settings
+PASS Looper small capture packets prime sync recording without starvation and allocate no hot memory
+PASS Looper malformed metadata and oversized session tracks reject before audio allocation
+RESULT: 9 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\53629530cf6649bf969799647b9793ab

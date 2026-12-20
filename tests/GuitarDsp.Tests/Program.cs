@@ -13,6 +13,7 @@ var scratch = Path.Combine(root, "artifacts", "test-data", Guid.NewGuid().ToStri
 Directory.CreateDirectory(scratch);
 if(args.Contains("--pitch-eval")){NativePitchEvaluation.Run(root);return 0;}
 if(args.Contains("--live-profile")){LiveResponseProfile.Run(root);return 0;}
+if(args.Contains("--looper-profile")){LooperChecks.Profile(root);return 0;}
 int passed = 0, failed = 0;
 void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
 void Near(float actual, double expected, double tolerance = 2e-5) => Check(Math.Abs(actual - expected) <= tolerance, $"{actual} != {expected}");
@@ -23,6 +24,7 @@ void Test(string name, Action body, bool hardware = false, bool performance = fa
     if (args.Contains("--pedals-only") && !name.StartsWith("Pedal ",StringComparison.Ordinal)) return;
     if (args.Contains("--live-only") && !name.StartsWith("Live ",StringComparison.Ordinal)) return;
     if (args.Contains("--browser-only") && !name.StartsWith("Browser ",StringComparison.Ordinal)) return;
+    if (args.Contains("--looper-only") && !name.StartsWith("Looper ",StringComparison.Ordinal)) return;
     if (args.Contains("--pack-only") && !pack) return;
     if (args.Contains("--perf-only") && !performance) return;
     if (args.Contains("--audio-only") && !hardware) return;
@@ -789,6 +791,7 @@ LiveResponseChecks.Run((name,body)=>Test(name,body),scratch);
 PresetNavigationChecks.Run((name,body)=>Test(name,body),scratch);
 PresetFilterChecks.Run((name,body)=>Test(name,body),root,scratch);
 ToneBrowserChecks.Run((name,body)=>Test(name,body),root,scratch);
+LooperChecks.Run((name,body)=>Test(name,body),scratch);
 if(args.Contains("--drop-perf")) DropChecks.Performance((name,body)=>Test("Pedal "+name,body,performance:true),root);
 if(args.Contains("--pedal-perf")) PedalChecks.Performance((name,body)=>Test("Pedal "+name,body,performance:true),root);
 Console.WriteLine($"RESULT: {passed} passed, {failed} failed. Fixtures: {scratch}");

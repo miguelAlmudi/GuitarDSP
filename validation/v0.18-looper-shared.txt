@@ -1,0 +1,10 @@
+start A: PRESET 01/04 · 01 A; 48000->48000->48000; live True; pitch samples 0; captured 36960; rendered 36108; output 0; empty 0; underflow 0; dropped 0; second capture bytes 472320
+LOOPER recorded wet silence: 32342 frames; missing 0; dropped 0
+A to B restart: PRESET 02/04 · 02 B; 48000->48000->48000; live True; pitch samples 783; captured 36480; rendered 35809; output 0; empty 0; underflow 0; dropped 0; second capture bytes 1186560
+LOOPER synchronized second track: 32342; missing 0; dropped 0
+B to C live controls: PRESET 03/04 · 03 C; 48000->48000->48000; live True; pitch samples 783; captured 166560; rendered 165892; output 0; empty 0; underflow 0; dropped 0; second capture bytes 2227200
+browse categories and search while running: PRESET 03/04 · 03 C; 48000->48000->48000; live True; pitch samples 783; captured 262560; rendered 262106; output 0; empty 0; underflow 0; dropped 0; second capture bytes 2995200
+invalid NAM rollback to C: PRESET 03/04 · 03 C; 48000->48000->48000; live True; pitch samples 783; captured 36480; rendered 35616; output 0; empty 0; underflow 0; dropped 0; second capture bytes 3386880
+return A: PRESET 01/04 · 01 A; 48000->48000->48000; live True; pitch samples 0; captured 37440; rendered 36772; output 0; empty 0; underflow 0; dropped 0; second capture bytes 3763200
+LOOPER renderer persisted across preset reloads and monitor stop: 494016 frames; error none
+PASS muted UI preset restart/live controls/invalid NAM rollback with second shared capture/render; no audio saved.

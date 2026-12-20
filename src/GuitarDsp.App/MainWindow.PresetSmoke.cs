@@ -3,6 +3,7 @@ using System.Windows;
 using GuitarDsp.Core.Audio;
 using GuitarDsp.Core.Dsp;
 using GuitarDsp.Core.Storage;
+using GuitarDsp.Core.Looping;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 
@@ -23,6 +24,7 @@ public partial class MainWindow
         int oldChannel=ChannelBox.SelectedIndex,oldPeriod=BufferBox.SelectedIndex,oldReserve=SafetyBufferBox.SelectedIndex;
         bool oldLive=LiveResponseBox.IsChecked==true;
         var rows=new List<string>();
+        bool withLooper=Environment.GetEnvironmentVariable("GUITARDSP_UI_LOOPER_AUDIO")=="1";
         void Ensure(bool value,string message){if(!value)throw new InvalidOperationException(message);}
         try {
             InputBox.SelectedItem=InputBox.Items.Cast<DeviceChoice>().Single(d=>d.Id==inputId);
@@ -40,6 +42,7 @@ public partial class MainWindow
             await BeginPresetChange((PresetOption)PresetBox.Items[0]);Ensure(CurrentTone().Muted,"Unmuted test preset");
             using var enumerator=new MMDeviceEnumerator();using var input=enumerator.GetDevice(inputId);using var output=enumerator.GetDevice(outputId);
             using var formatClient=output.CreateAudioClient();
+            if(withLooper){int loopRate=formatClient.MixFormat.SampleRate;_looper=await Task.Run(()=>new FourTrackLooper(loopRate));_loopOutput=new LooperOutput(_looper,outputId,testMuted:true);}
             var recorder=new WasapiRecorderBuilder().WithDevice(input).WithSharedMode().WithLowLatency().Build();
             var player=new WasapiPlayerBuilder().WithDevice(output).WithSharedMode().WithLowLatency().Build();
             long observedBytes=0;recorder.DataAvailable+=(ReadOnlySpan<byte> data,AudioClientBufferFlags flags,long pos,long qpc)=>Interlocked.Add(ref observedBytes,data.Length);
@@ -54,8 +57,12 @@ public partial class MainWindow
                     rows.Add($"{step}: {CurrentPresetText.Text}; {_monitorReport!.InputSampleRate}->{_monitorReport.SampleRate}->{_monitorReport.OutputSampleRate}; live {LiveResponseBox.IsChecked==true}; pitch samples {s.PitchWindowSamples}; captured {s.CapturedFrames}; rendered {s.RenderedFrames}; output {s.OutputPeak}; empty {s.RenderStarvations}; underflow {s.UnderflowFrames}; dropped {s.DroppedFrames}; second capture bytes {Interlocked.Read(ref observedBytes)}");
                 }
                 await CheckAudio("start A");var first=_engine;
+                if(withLooper){Ensure(_looper!.BeginRecording(0,false),"Looper did not arm");await Task.Delay(700);_looper.EndRecording();await Task.Delay(120);Ensure(_looper.State().Tracks[0].Frames>0,"Looper did not capture wet silence");rows.Add($"LOOPER recorded wet silence: {_looper.State().Tracks[0].Frames} frames; missing {_looper.State().InputMissing}; dropped {_looper.State().InputDropped}");}
+                var persistentLoopOutput=_loopOutput;long loopFramesBefore=_loopOutput?.RenderedFrames ?? 0;
                 await NavigatePresetAsync(1);Ensure(_engine!=first && CurrentTone()==b,"AMP/IR/profile switch did not restart and apply B");
+                if(withLooper)Ensure(_loopOutput==persistentLoopOutput && _loopOutput!.RenderedFrames>loopFramesBefore,"Preset replacement interrupted loop renderer");
                 await CheckAudio("A to B restart");var second=_engine;
+                if(withLooper){Ensure(_looper!.BeginRecording(1,true),"Second synchronized track did not arm");await Task.Delay(2000);Ensure(!_looper.RecordingRequested && _looper.State().Tracks[1].Frames==_looper.State().CycleFrames,"Synchronized track did not finalize");rows.Add($"LOOPER synchronized second track: {_looper.State().Tracks[1].Frames}; missing {_looper.State().InputMissing}; dropped {_looper.State().InputDropped}");}
                 await NavigatePresetAsync(1);Ensure(_engine==second && CurrentTone()==c,"Controls-only preset restarted or missed values");
                 await CheckAudio("B to C live controls");
                 var beforeBrowse=CurrentTone();var browser=new ToneBrowserWindow("Presets durante monitor",_presetEntries,_activePresetName,ToneItemKind.Preset){Owner=this,Width=700,Height=620};
@@ -66,10 +73,12 @@ public partial class MainWindow
                 await CheckAudio("invalid NAM rollback to C");
                 await BeginPresetChange((PresetOption)PresetBox.Items[0]);Ensure(CurrentTone()==a,"Return to A failed");
                 await CheckAudio("return A");
+                if(withLooper){long rendered=_loopOutput!.RenderedFrames;var trackFrames=_looper!.State().Tracks[0].Frames;await StopMonitor(false);await Task.Delay(400);Ensure(_loopOutput.RenderedFrames>rendered && _looper.State().Tracks[0].Frames==trackFrames && _looper.State().Tracks[0].Playing,"Loop failed without monitor");rows.Add($"LOOPER renderer persisted across preset reloads and monitor stop: {_loopOutput.RenderedFrames} frames; error {_loopOutput.Error ?? "none"}");}
             } finally {player.Stop();recorder.StopRecording();player.Dispose();recorder.Dispose();}
             rows.Add("PASS muted UI preset restart/live controls/invalid NAM rollback with second shared capture/render; no audio saved.");
         } finally {
             await StopMonitor(false);
+            if(withLooper){if(_loopOutput!=null){await _loopOutput.DisposeAsync();_loopOutput=null;}_looper=null;}
             _state.Presets=oldPresets;ReloadPresets();ApplyTone(oldTone);_activePresetName=oldName;_loadedPresetTone=oldSnapshot;
             InputBox.SelectedItem=oldInput;OutputBox.SelectedItem=oldOutput;ChannelBox.SelectedIndex=oldChannel;
             BufferBox.SelectedIndex=oldPeriod;SafetyBufferBox.SelectedIndex=oldReserve;LiveResponseBox.IsChecked=oldLive;Persist();UpdatePresetDisplay();

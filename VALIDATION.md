@@ -1,3 +1,23 @@
+# Validação 0.18 — Recorder / looper de quatro pistas
+
+Data: **19 de dezembro de 2026**. Implementação própria com cópia opcional do WET final e saída WASAPI compartilhada separada. A reprodução não é reprocessada pelo novo preset e a instância do looper permanece aberta durante as recargas do monitor. Não altera os algoritmos DSP, períodos ou planejamento das filas da guitarra.
+
+**Build/regressão:** build Release sem avisos/erros (`v0.18-build.txt`). Regressão completa: **125 aprovados, 0 falhas** (`v0.18-tests.txt`). Após finalizar o cabeçalho WAV e a validação antecipada dos metadados, os nove grupos do recorder foram reexecutados: **9 aprovados, 0 falhas** (`v0.18-looper-tests.txt`). Cobrem estéreo wet sem realimentação das outras pistas, quatro canais, mute/volume/one-shot, ciclo sincronizado/espera, parada antecipada com silêncio, capacidade, perda de fonte, reutilização sem áudio antigo, incompatibilidade de taxa, blocos 73/128 equivalentes, limite do mix e nenhuma alocação gerenciada no trecho aquecido de captura/render. Arquivos .gdloop e WAV validam roundtrip/ciclo/ganhos, leitura interoperável por NAudio e rejeição de metadados inválidos/comprimentos excessivos antes de alocar áudio.
+
+**Custo offline do mixer:** quatro pistas estéreo, 48 kHz, blocos de 128; 6000 blocos após aquecimento. Média **0,004245 ms**, p95 **0,004200 ms**, maior bloco **0,035500 ms**, **0 bytes gerenciados** no trecho medido (`v0.18-looper-profile.txt`). Não inclui o encoder, WASAPI, DSP da guitarra, interface gráfica ou custo de salvar arquivos; não é medida de latência física nem CPU total.
+
+**Interface WPF:** passou em 1920×1040, 960×1040 e 560×860, incluindo regressão dos 50 knobs, reflow/rolagem, biblioteca, presets e atalhos. O popup foi exercitado em 540×620 e 820×790, com quatro pistas sintéticas, volume/mute/loop e bloqueio de gravação sem monitor; fechar preservou as pistas e o preset. Logs `v0.18-ui-*.txt`. Nenhuma alteração no perfil pessoal. Diálogos nativos de escolha de arquivo não foram automatizados; os formatos e operações de arquivo foram testados diretamente.
+
+**USB compartilhado:** USBAudio2.0, entrada/saída 48 kHz; monitor e segundo capturador/reprodutor compartilhados, além do novo renderer do looper. Teste explicitamente mudo, sem áudio salvo. Primeira pista: **32342 frames**, segunda sincronizada: **32342 frames**; captura do recorder com **0 faltas/0 descartes**. A mesma instância de saída do looper avançou por **494016 frames** durante mudanças de preset, busca/categorias, falha de NAM com restauração e parada do monitor, sem erro reportado. Todos os pontos observados do monitor registraram **0 faltas, 0 descartes e 0 esvaziamentos** (`v0.18-looper-shared.txt`). Isso verifica continuidade de entrega e independência do reprodutor; não mede audibilidade de cortes, alinhamento físico das camadas, underruns internos do novo renderer ou estabilidade longa. Não foi executada uma sessão real do BandLab nem medida latência física.
+
+**Limites:** 60 s/pista, buffers em RAM (~88 MiB a 48 kHz), uma captura por vez, sem overdub/undo/BPM/MIDI/time-stretch. A sessão exige saída na mesma taxa. Preset durante captura finaliza a pista; a reprodução pronta continua. Não há autosave ou compensação de latência calibrada. Salvamento/exportação ocorre fora do áudio, podendo gerar carga de CPU/GC. Instruções completas em [RECORDER.md](RECORDER.md).
+
+**Conteúdo preservado:** 45 NAMs, 40 IRs, 61 presets, mesmas licenças e bytes de fábrica; nenhuma nova captura ou dependência. NAM SHA256 `d46229152e951e8458a5f61df1338adc6628074be8048cba2e07c87947213a38`; Pitch ABI 3 `92dacd3ea456fe970a3fadbbd0e7ebc68588c089ecd17b1f83353ef58bb9271d2`. O main engine só recebe o tap opcional para a fila de gravação; loops entram pelo mixer compartilhado do Windows.
+
+**Pacote local:** publicação Windows x64 dependente do Desktop Runtime 10, testada em 960×1040 com perfil isolado e sem áudio (`v0.18-package-smoke.txt`). Os 98 arquivos de fábrica foram comparados por SHA256 com a fonte, sem divergências. Guias, imagem do recorder e licenças acompanham a distribuição.
+
+---
+
 # Validação 0.17 — Biblioteca visual e alto ganho
 
 Data: **19 de dezembro de 2026**. Seletores maiores para AMP, Caixa/IR e Presets, com categorias, busca sem distinção de acentos/caixa, detalhes, confirmação/cancelamento e ícones vetoriais próprios. Listas virtualizadas e desenhos congelados em cache; metadados preparados ao recarregar a biblioteca. A navegação não abre um NAM ou IR para exibir uma linha. Filtros de presets e navegação por setas preservados. Categorias dos IRs indicam combinações e podem se sobrepor; Multi dos presets conserva o significado anterior.

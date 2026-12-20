@@ -1,4 +1,6 @@
-# GuitarDSP 0.17 — Windows x64
+# GuitarDSP 0.18 — Windows x64
+
+A **0.18** acrescenta **RECORDER / LOOPER de quatro pistas** em janela própria: grave a guitarra com o timbre atual, reproduza em loop, troque o preset e toque por cima. Novas pistas podem seguir o ciclo da primeira base. Volume/mute/loop por pista, sessão local `.gdloop` e exportação WAV por pista ou mix. Até 60 segundos por pista; fechamento da janela mantém a base tocando. O reprodutor compartilhado separado continua durante as recargas de preset. Guia: [RECORDER.md](RECORDER.md). A latência física e a precisão musical precisam de teste com sua interface.
 
 A **0.17** troca os dropdowns de AMP, Caixa/IR e Presets por seletores maiores com **categorias, busca, ícones vetoriais e detalhes de origem/licença**. A janela se adapta à largura; confirme para aplicar ou cancele para manter a escolha anterior. Os filtros de presets e a navegação por setas continuam valendo. Acrescenta **10 NAMs de alto ganho, 6 Match IRs e 10 presets HG**: total de **45 NAMs, 40 IRs e 61 presets**. Match IR não atesta uma caixa física e não cria distorção. O motor de áudio e a opção Ao vivo da 0.16 foram preservados. Guia: [LIBRARY.md](LIBRARY.md); resultados: [VALIDATION.md](VALIDATION.md).
 
@@ -32,7 +34,9 @@ A versão **0.10.1** reduz a margem fixa da entrada e entrega a saída em pacote
 
 ![Seletor de presets com categorias](GuitarDSP-library.png)
 
-Monitor de guitarra independente: entrada física → detector dry do gate / conversão de taxa → Compressor → Afinação digital → Pitch up → Pitch drop → Wah → Filter Lab → Gain → AMP NAM/drive básico → EQ do app → Volume → atenuação do gate → Phaser → Tremolo → Chorus → Delay → Reverb → CAB IR → Master → saída física. O CAB fica sempre no final dos efeitos; a interface segue essa mesma ordem. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O GuitarDSP não grava arquivos, não cria dispositivo de áudio e não envia o wet ao BandLab.
+![Recorder com quatro pistas sintéticas de demonstração](GuitarDSP-recorder.png)
+
+Monitor de guitarra independente: entrada física → detector dry do gate / conversão de taxa → Compressor → Afinação digital → Pitch up → Pitch drop → Wah → Filter Lab → Gain → AMP NAM/drive básico → EQ do app → Volume → atenuação do gate → Phaser → Tremolo → Chorus → Delay → Reverb → CAB IR → Master → saída física. O CAB fica sempre no final dos efeitos; a interface segue essa mesma ordem. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O recorder opcional grava a guitarra WET e reproduz bases pela mesma saída física. O GuitarDSP não cria dispositivo de áudio nem envia o wet à entrada dry do BandLab.
 
 A versão **0.10** inclui WAH · CLASSIC antes do AMP, com tecla local independente (W por padrão), modos segurar/alternar, botão de mouse e LED vermelho. HEEL/TOE, Q, Subida, Retorno e Mix ficam no preset. Pitch e wah podem ser acionados juntos; os seletores evitam teclas iguais e preservam a preferência antiga do pitch. Filtro próprio inspirado em wahs clássicos, sem alegar réplica do circuito Cry Baby. Guia em [WAH.md](WAH.md).
 

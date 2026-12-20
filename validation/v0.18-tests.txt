@@ -1,0 +1,310 @@
+PASS Driver periods respect minimum, maximum and fundamental
+PASS Sample codecs PCM16/24/32 + float32 and non-finite input
+PASS Bounded queue drops oldest and never grows indefinitely
+PASS Native CAB short FIR / stereo matches reference convolution
+PASS Native partitioned FFT IR matches direct oracle across blocks
+PASS IR sample-rate adaptation produces finite reproducible output
+PASS Real NAM LSTM, WaveNet A1 and A2 load and process
+PASS NAM rate mismatch / invalid models rejected with managed error
+PASS Independent AMP/CAB bypass, gain/master, output guard
+PASS Library hash import, duplicate detection, Unicode and preset persistence
+PASS Malformed WAV and oversized IR rejected during import
+  Factory verified: Fender Twin clean - Tim R
+  Factory verified: Vox AC15 Top Boost - Phillipe P
+  Factory verified: Marshall JCM2000 crunch - Tim R
+  Factory verified: 5150 high gain - Helga B
+  Factory verified: Jester Brutal 4x12 - Patch 1
+  Factory verified: Jester Brutal 4x12 - Patch 2
+  Factory verified: Jester Brutal 4x12 - Blend 6
+  Factory verified: Jester Emerald 4x12 - Patch 1
+  Factory verified: Marshall JCM900 crunch - Tim R
+  Factory verified: Marshall JVM OD2 red - Phillipe P
+  Factory verified: Marshall JVM clean - Phillipe P
+  Factory verified: Orange Rockerverb via Axe-Fx II - Tom C
+  Factory verified: ENGL Savage via Axe-Fx II - Tom C
+  Factory verified: ENGL e530 840 DS1 - Tom C
+  Factory verified: Mesa Mark IV origem LT - Roman A
+  Factory verified: Friedman Dirty Shirley clean - Sascha S
+  Factory verified: Friedman Dirty Shirley crunch - Sascha S
+  Factory verified: Laney GH100S mid gain - Phillipe P
+  Factory verified: Sovtek MIG50 - Mikhail K
+  Factory verified: Magnatone Super59 driven - Tim R
+  Factory verified: Ceriatone King Kong 60s - George B
+  Factory verified: Splawn Pro Mod gear3 - Tim R
+  Factory verified: Driftwood Nightmare low gain - Tudor N
+  Factory verified: Bugera 333 lead - Phillipe P
+  Factory verified: MATCHIR - Engl Retro Tube
+  Factory verified: MATCHIR - Engl Special Edition
+  Factory verified: MATCHIR - Mesa Boogie Mark V
+  Factory verified: MATCHIR - Marshall JMP 2203 Jose Arredondo mod
+  Factory verified: MATCHIR - EVH 5150 III
+  Factory verified: MATCHIR - Laney ironheart
+  Factory verified: Jester Emerald - lower dynamic
+  Factory verified: Jester Emerald - upper dynamic 2
+  Factory verified: Jester Emerald - upper e606
+  Factory verified: Jester Brutal - dark60 dynamic
+  Factory verified: Jester Brutal - dark60 e606
+  Factory verified: Jester Brutal - dark bright blend
+  Factory verified: Jester Brutal - 75W dynamic 3
+  Factory verified: EXP American Clean
+  Factory verified: EXP British Crunch
+  Factory verified: EXP Brasil Solid Drive
+  Factory verified: EXP Modern Tight
+  Factory verified: EXP Desert Fuzz
+  Factory verified: EXP 1x12 Open Bright
+  Factory verified: EXP 2x12 Alnico Warm
+  Factory verified: EXP 4x12 Vintage Mid
+  Factory verified: EXP 4x12 Modern Tight
+  Factory verified: EXP 4x12 Dark Doom
+  Factory verified: EXP 1x10 Small Bright
+  Factory verified: EXP 2x12 Stereo Wide
+  Factory verified: Fender Twin vibrato clean - Tim R
+  Factory verified: Marshall JCM2000 clean - Tim R
+  Factory verified: Bugera 333 clean - Phillipe P
+  Factory verified: 5152 clean-ish - Tim R
+  Factory verified: Friedman DSM low drive - Sascha S
+  Factory verified: Laney GH100S low crunch - Phillipe P
+  Factory verified: Peavey JSX crunch - Helga B
+  Factory verified: 6534+ high gain - Helga B
+  Factory verified: 5152 lead - Tim R
+  Factory verified: Peavey JSX Ultra - Helga B
+  Factory verified: Jester Brutal 4x12 - Patch 7
+  Factory verified: Jester Brutal 4x12 - Patch 5
+  Factory verified: Jester Brutal 4x12 - Patch 4
+  Factory verified: Jester Brutal 4x12 - Patch 10
+  Factory verified: Jester Brutal 4x12 - Patch 15
+  Factory verified: Jester Brutal 4x12 - Patch 12
+  Factory verified: Jester Brutal 4x12 - Patch 14
+  Factory verified: Jester Brutal 4x12 - Patch 9
+  Factory verified: Jester Emerald 4x12 - Patch 3
+  Factory verified: Jester Emerald 4x12 - Patch 6
+  Factory verified: Peavey 6505+ red MXR - Helga B
+  Factory verified: Peavey XXX KT77 OD808 - Helga B
+  Factory verified: Marshall JVM OD1 M77 - Phillipe P
+  Factory verified: Marshall JCM2000 lead G8 - Tim R
+  Factory verified: Laney GH100S high gain - Phillipe P
+  Factory verified: Bugera 6262 lead M77 - Phillipe P
+  Factory verified: Splawn Pro Mod gear2 OD2 - Tim R
+  Factory verified: Ceriatone King Kong 80s - George B
+  Factory verified: Driftwood Nightmare high HM2 - Tudor N
+  Factory verified: Peavey 5150 boosted - Helga B
+  Factory verified: MATCHIR - Fortin Natas
+  Factory verified: MATCHIR - Randall Satan
+  Factory verified: MATCHIR - Krank Krankenstein
+  Factory verified: MATCHIR - DV Mark Triple 6
+  Factory verified: MATCHIR - Splawn Nitro
+  Factory verified: MATCHIR - Randall thrasher
+PASS Factory pack: hashes, native compatibility, stereo IRs and idempotent menus
+PASS Tone pack presets preserve personal state, collisions and deletion across restarts
+  Dynamics high/low: clean 14,48, fuzz 2,91
+PASS Tone pack experiments have explicit provenance, quiet silence and distinct dynamics
+PASS Tone pack synthetic IRs have the specified band limiting and cabinet variety
+PASS FX off preserves stereo dry samples exactly, with zero block delay
+PASS Delay echoes occur at selected time with geometric feedback
+PASS Chorus has immediate dry signal and modulated stereo wet signal
+PASS Room reverb has a finite decaying diffuse tail at 44.1/48/96 kHz
+PASS FX output is invariant across partial block sizes
+PASS Realtime FX processing allocates no managed memory after warmup
+PASS FX preset persistence, legacy v0.1 migration and invalid controls
+PASS Amp EQ neutral and bypass preserve samples
+PASS Bass/Mid/Treble/Presence/Depth match independent sine/RMS expectations
+PASS EQ changes are partition-independent, bounded and allocate no hot-path memory
+PASS Builtin Bright and Sag act on audio and neutral drive is backwards compatible
+PASS NAM ignores unsupported Bright/Sag; bypass ignores amp EQ and volume
+PASS Control capabilities and preset migration are explicit and persisted
+PASS Tuning catalogue: standard, drops, open and seven-string targets
+PASS Tuner cents, manual string, calibration and octave handling
+  Worst pure-sine pitch error: 1,477 cents (synthetic, not hardware accuracy)
+PASS Pitch detector covers all open strings and cents offsets at decimated rates
+PASS Pitch detector handles guitar-like harmonics, decay and DC offset
+PASS Pitch detector rejects silence, DC, weak input and aperiodic noise
+PASS Live dry tuner decimates capture rates and requires fresh data on re-enable
+PASS Capture tap and repeated pitch analysis allocate no hot-path memory
+PASS Tuner preferences persist separately from old timbre presets
+PASS Chorus circular interpolation survives float rounding at the buffer boundary
+PASS Streaming FIR preserves pitch/amplitude and rejects downsampling aliases
+PASS FIR conversion and gate processing allocate no steady-state memory
+  44100->48000 drift -1000 ppm: correction -1000, queue 90, missing 0, dropped 0
+  44100->48000 drift 1000 ppm: correction 1000, queue 88, missing 0, dropped 0
+  48000->44100 drift -1000 ppm: correction -1000, queue 127, missing 0, dropped 0
+  48000->44100 drift 1000 ppm: correction 1000, queue 126, missing 0, dropped 0
+  48000->48000 drift -1000 ppm: correction -1000, queue 96, missing 0, dropped 0
+  48000->48000 drift 1000 ppm: correction 1000, queue 95, missing 0, dropped 0
+PASS Buffer independent device clocks +/-1000 ppm stay bounded for 180 simulated seconds
+PASS Startup waits for an entire render buffer including converter lookahead
+  20 ms capture scheduling delay: missing frames reserve 0 ms = 671, reserve 20 ms = 0
+PASS Additional app reserve absorbs a delayed capture packet independently of driver periods
+PASS Native audio floating-point mode is thread-local and restored
+PASS Audio reserve persists and older configurations default to 10 ms
+PASS Noise gate closes quiet hum, opens on notes, holds, releases and bypasses exactly
+PASS Gate stays independent of AMP/CAB bypass and preserves delay tails
+PASS Gate presets round-trip; legacy presets remain bypassed
+PASS Buffer plans preserve reserve and distinguish period from capacity
+PASS Buffer FIR pull prediction covers phase changes, drift and partial blocks
+PASS Buffer pipeline waits for capture without consuming silence and resumes continuously
+PASS Buffer clock tracking and audio are invariant when one service is split into small packets
+PASS Buffer protection grows for slow work and late wakes without shrinking or exceeding capacity
+  Queue (48000, 48000, 0, 0, 0, 0): impulse old/new 30,771/26,583 ms; improvement 4,188; missing IN/OUT 0/0; dropped 0
+  Queue (48000, 48000, 10, 3, 10, 0): impulse old/new 51,104/46,583 ms; improvement 4,521; missing IN/OUT 0/0; dropped 0
+  Queue (48000, 48000, 20, 3, 20, 0): impulse old/new 61,292/56,583 ms; improvement 4,708; missing IN/OUT 0/0; dropped 0
+  Queue (44100, 48000, 10, 3, 10, 0,001): impulse old/new 48,938/39,125 ms; improvement 9,812; missing IN/OUT 0/0; dropped 0
+  Queue (48000, 44100, 20, 0, 20, -0,001): impulse old/new 53,515/55,011 ms; improvement -1,497; missing IN/OUT 0/0; dropped 0
+PASS Buffer simulation reduces matched-clock delay and preserves jitter/drift continuity
+PASS Catalog all assets have curated usage, correct IR wording and unchanged file references
+PASS Catalog unknown imports are not classified by filename and known content aliases inherit usage
+PASS Catalog Vol.1 upgrades install only new presets, respect personal collisions and preserve deletions
+PASS Catalog legacy manifests remain readable; invalid categories and multi-collection updates reject atomically
+PASS Pedal Pedal validation and legacy state migration / transient gesture excluded
+PASS Pedal Pitch disabled is sample exact; rise and return follow milliseconds
+  Pitch 44100 Hz: 82,41 / -12 st -> 41,19 Hz (target 41,20)
+  Pitch 44100 Hz: 82,41 / -5 st -> 61,72 Hz (target 61,74)
+  Pitch 44100 Hz: 82,41 / +7 st -> 123,45 Hz (target 123,47)
+  Pitch 44100 Hz: 82,41 / +12 st -> 164,82 Hz (target 164,81)
+  Pitch 44100 Hz: 440,00 / -12 st -> 220,01 Hz (target 220,00)
+  Pitch 44100 Hz: 440,00 / -5 st -> 329,62 Hz (target 329,63)
+  Pitch 44100 Hz: 440,00 / +7 st -> 659,24 Hz (target 659,26)
+  Pitch 44100 Hz: 440,00 / +12 st -> 879,99 Hz (target 880,00)
+  Pitch 48000 Hz: 82,41 / -12 st -> 41,22 Hz (target 41,20)
+  Pitch 48000 Hz: 82,41 / -5 st -> 61,75 Hz (target 61,74)
+  Pitch 48000 Hz: 82,41 / +7 st -> 123,49 Hz (target 123,47)
+  Pitch 48000 Hz: 82,41 / +12 st -> 164,81 Hz (target 164,81)
+  Pitch 48000 Hz: 440,00 / -12 st -> 220,02 Hz (target 220,00)
+  Pitch 48000 Hz: 440,00 / -5 st -> 329,63 Hz (target 329,63)
+  Pitch 48000 Hz: 440,00 / +7 st -> 659,26 Hz (target 659,26)
+  Pitch 48000 Hz: 440,00 / +12 st -> 879,98 Hz (target 880,00)
+PASS Pedal Pitch spectrum reaches positive/negative intervals on low E and A4
+PASS Pedal Pitch arbitrary block boundaries and parameter transitions remain finite
+PASS Pedal Compressor static ratio and neutral bypass
+PASS Pedal Filter bank eight distinct modes / parameter extremes / silence
+PASS Pedal Filter live mode changes and effect toggles stay bounded
+PASS Pedal Filter envelope responds to playing level
+PASS Pedal Phaser changes spectrum; tremolo stereo phase; neutral bypass
+PASS Pedal Fixed final CAB processes all stereo effects, bypass and legacy settings
+PASS Pedal New pedals bypass matches legacy pipeline reference and allocates no processing memory
+PASS Pedal Wah validation, legacy key migration and local preset persistence
+PASS Pedal Wah bypass, zero mix and release return exact dry without buffering
+PASS Pedal Wah rise/fall positions follow sample counts and log sweep
+PASS Pedal Wah steady response matches independent bilinear bandpass oracle
+PASS Pedal Wah block partition invariance and live extremes remain finite
+PASS Pedal Wah allocates no audio-loop memory and rejects DC / decays to silence
+PASS Pedal Wah chain placement precedes nonlinear AMP against external-stage oracle
+PASS Pedal Pitch and wah have independent audio commands and can operate together
+PASS Pedal Drop and digital tuning migrate old state and persist without gestures
+PASS Pedal Digital tuning checks each string; standard is not Drop D or Drop C
+PASS Pedal Digital tuning and separate drop reach low-string target frequencies through actual chain
+PASS Pedal Drop and up keep independent ramps in one shared graph; latency follows wet tails
+PASS Pedal All fourteen modules count correctly and allocate zero audio-loop memory
+PASS Pedal DSP processing meter updates during real pipeline reads
+  Chord 82,41 -> target 73,42; peak 73,43; error 0,3 cents; power 2,197E-004
+  Chord 110,00 -> target 98,00; peak 98,04; error 0,7 cents; power 1,589E-004
+  Chord 138,59 -> target 123,47; peak 123,50; error 0,4 cents; power 1,948E-004
+PASS Pedal Digital tuning transposes a simultaneous chord and is invariant to partial blocks
+PASS Buffer Duplex reserve moves to prepared audio without increasing ordinary endpoint inventory
+PASS Buffer Duplex SPSC wrap, ownership, saturation and zero-allocation transfers
+PASS Buffer Duplex SPSC simultaneous producer and consumer keep every stereo frame
+  Duplex simulation 44100->48000, imposed 500 ppm, tracked 499,9, empty 0, source 529, wet 512
+  Duplex simulation 48000->44100, imposed -500 ppm, tracked -499,5, empty 0, source 607, wet 471
+  Duplex simulation 48000->48000, imposed 0 ppm, tracked 0,0, empty 0, source 576, wet 512
+PASS Buffer Duplex clock tracks total capture plus wet inventory despite asynchronous DSP delivery
+PASS Pedal Rack native neutral delay agrees with report and preserves arbitrary blocks
+  Partial mix amplitudes: dry 0,01467, up 0,00645, down 0,00754
+PASS Pedal Rack independent rise/return timing, exact idle dry and aligned partial mixes
+PASS Pedal Rack combines full-wet offsets with one latency and preserves chord tuning
+PASS Pedal Rack transitions at extreme parameters and sample rates stay finite without hot allocations
+  Software envelope up: v0.12 1639 samples (34,15 ms); new 1332 (27,75 ms)
+  Software envelope tuning: v0.12 3020 samples (62,92 ms); new 2346 (48,88 ms)
+  Software envelope stack: v0.12 7237 samples (150,77 ms); new 2346 (48,88 ms)
+PASS Pedal Rack short synthesis reduces software attack lag against v0.12 reference
+PASS Pedal Tuning response preserves legacy quality and persists explicit fast presets
+PASS Pedal Tuning native response delay is exact at every supported rate
+  Fast response 44100 Hz, -1 st, single: worst 0,42 cents
+  Fast response 44100 Hz, -1 st, chord: worst 0,94 cents
+  Fast response 44100 Hz, -2 st, single: worst 0,23 cents
+  Fast response 44100 Hz, -2 st, chord: worst 0,55 cents
+  Fast response 44100 Hz, -4 st, single: worst 0,43 cents
+  Fast response 44100 Hz, -4 st, chord: worst 0,43 cents
+  Fast response 48000 Hz, -1 st, single: worst 0,25 cents
+  Fast response 48000 Hz, -1 st, chord: worst 1,03 cents
+  Fast response 48000 Hz, -2 st, single: worst 0,32 cents
+  Fast response 48000 Hz, -2 st, chord: worst 1,46 cents
+  Fast response 48000 Hz, -4 st, single: worst 0,58 cents
+  Fast response 48000 Hz, -4 st, chord: worst 0,58 cents
+PASS Pedal Tuning fast response keeps low-note and simultaneous chord frequencies with arbitrary blocks
+  Fast attack 82,41 Hz, -2 st: quality 50,48 ms; fast 26,71 ms (software RMS criterion)
+  Fast attack 82,41 Hz, -4 st: quality 52,98 ms; fast 26,75 ms (software RMS criterion)
+  Fast attack 440,00 Hz, -2 st: quality 48,88 ms; fast 27,46 ms (software RMS criterion)
+  Fast attack 440,00 Hz, -4 st: quality 49,23 ms; fast 28,02 ms (software RMS criterion)
+PASS Pedal Tuning fast response reduces synthetic attack delay without excessive transient gain
+PASS Pedal Tuning fast shared rack keeps transitions finite and performs no hot managed allocations
+PASS Pedal Tuning response reaches the actual chain and keeps the chosen session profile
+PASS Live response is opt-in, persists in audio settings and leaves tones intact
+PASS Live USB pairing refuses ambiguous and conflicting device identities
+PASS Live native buffering matches delayed impulse at all supported rates
+  Live 44100 Hz, -12 st, single: 0,75 cents; peak 0,038
+  Live 44100 Hz, -12 st, chord: 7,14 cents; peak 0,172
+  Live 44100 Hz, -4 st, single: 0,43 cents; peak 0,037
+  Live 44100 Hz, -4 st, chord: 0,36 cents; peak 0,205
+  Live 44100 Hz, -2 st, single: 0,23 cents; peak 0,033
+  Live 44100 Hz, -2 st, chord: 2,83 cents; peak 0,198
+  Live 44100 Hz, 7 st, single: 0,30 cents; peak 0,034
+  Live 44100 Hz, 7 st, chord: 0,30 cents; peak 0,190
+  Live 44100 Hz, 12 st, single: 0,08 cents; peak 0,036
+  Live 44100 Hz, 12 st, chord: 0,08 cents; peak 0,176
+  Live 48000 Hz, -12 st, single: 0,61 cents; peak 0,035
+  Live 48000 Hz, -12 st, chord: 6,00 cents; peak 0,165
+  Live 48000 Hz, -4 st, single: 0,58 cents; peak 0,034
+  Live 48000 Hz, -4 st, chord: 0,57 cents; peak 0,179
+  Live 48000 Hz, -2 st, single: 0,32 cents; peak 0,033
+  Live 48000 Hz, -2 st, chord: 2,08 cents; peak 0,183
+  Live 48000 Hz, 7 st, single: 0,33 cents; peak 0,034
+  Live 48000 Hz, 7 st, chord: 0,33 cents; peak 0,199
+  Live 48000 Hz, 12 st, single: 0,03 cents; peak 0,035
+  Live 48000 Hz, 12 st, chord: 0,16 cents; peak 0,187
+PASS Live response retains low notes and chords with arbitrary input partitions
+  Live attack 82,41 Hz, -4 st: previous fast 26,75 ms; live 20,44 ms (software RMS peak)
+  Live attack 82,41 Hz, -2 st: previous fast 26,71 ms; live 21,19 ms (software RMS peak)
+  Live attack 82,41 Hz, 12 st: previous fast 28,33 ms; live 16,96 ms (software RMS peak)
+  Live attack 440,00 Hz, -4 st: previous fast 28,02 ms; live 17,42 ms (software RMS peak)
+  Live attack 440,00 Hz, -2 st: previous fast 27,46 ms; live 16,77 ms (software RMS peak)
+  Live attack 440,00 Hz, 12 st: previous fast 27,35 ms; live 16,94 ms (software RMS peak)
+PASS Live response reduces actual synthetic attack delay against previous fast tuning
+PASS Live shared rack and actual chain stay finite, allocation-free and session-fixed
+  Filter Lab amplitude-step settling: previous 47,81 ms; live 15,08 ms (synthetic output RMS)
+PASS Live Filter Lab reacts earlier to level changes without adding audio buffering
+PASS Preset navigation wraps in both directions and handles empty/single/unselected lists
+PASS Preset restart plan distinguishes session resources from live controls and legacy defaults
+PASS Preset last selection persists separately without replacing stored tones or losing legacy state
+PASS Preset filters keep single categories, Multi and unclassified separate and combine selections with OR
+PASS Preset explicit category overrides AMP inference, keeps unknown imports unknown and persists notes
+PASS Preset band upgrade is idempotent and preserves collisions, deleted presets, current tone and filters
+PASS Preset invalid metadata rejects a whole collection before mutating personal presets
+  BAND 01 | Metallica - Clean,Clean,0.123090,-31.156,0,0
+  BAND 02 | Metallica - Distorcao Ritmo,Distortion,0.102508,-27.916,0,0
+  BAND 03 | Metallica - Solo Wah,Distortion,0.115875,-27.984,0,0
+  BAND 04 | Pantera - Clean,Clean,0.162159,-29.382,0,0
+  BAND 05 | Pantera - Distorcao Ritmo,Distortion,0.113552,-28.065,0,0
+  BAND 06 | Pantera - Solo,Distortion,0.104107,-28.076,0,0
+  BAND 07 | Green Day - Crunch,Overdrive,0.140719,-28.886,0,0
+  BAND 08 | Green Day - Distorcao,Distortion,0.135385,-28.609,0,0
+  BAND 09 | Offspring - Crunch,Overdrive,0.161004,-27.533,0,0
+  BAND 10 | Offspring - Distorcao,Distortion,0.133468,-28.271,0,0
+  BAND 11 | Nirvana - Clean Chorus,Clean,0.164425,-28.376,0,0
+  BAND 12 | Nirvana - Distorcao,Distortion,0.135934,-27.546,0,0
+  BAND 13 | AC DC - Crunch,Overdrive,0.159676,-28.280,0,0
+  BAND 14 | Alice in Chains - Clean,Clean,0.147281,-28.112,0,0
+  BAND 15 | Alice in Chains - Distorcao,Distortion,0.090192,-28.104,0,0
+  BAND 16 | Linkin Park - Distorcao,Distortion,0.099189,-29.762,0,0
+PASS Preset sixteen band starters resolve licensed assets and process finite non-silent audio without pitch buffering
+PASS Browser category and accent-insensitive word search preserve identity and source data
+PASS Browser high-gain upgrade adds licensed unique assets and ten presets without replacing personal state
+PASS Browser ten high-gain starters render finite non-silent unclipped audio
+PASS Looper wet capture preserves stereo and does not record existing loop playback
+PASS Looper four channels mix with independent volume mute loop and one-shot playback
+PASS Looper synchronized recording waits for cycle and pads an early stop with silence
+PASS Looper recording limit and source interruption finalize safely without losing other tracks
+PASS Looper clear reuse does not reveal old audio and rate mismatch is not captured
+PASS Looper sample partition invariance headroom and allocation-free render and capture
+PASS Looper session roundtrip and WAV interoperability preserve data and settings
+PASS Looper small capture packets prime sync recording without starvation and allocate no hot memory
+PASS Looper malformed metadata and oversized session tracks reject before audio allocation
+RESULT: 125 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\c3ad46e402624c9aaaf927d42d135f07
