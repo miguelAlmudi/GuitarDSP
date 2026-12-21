@@ -1,0 +1,12 @@
+LOOPER empty session auto-adapted 44100->48000; real endpoint rate used despite stale dropdown 44100
+LOOPER nonempty session auto-adapted; preserved fourth track 12000 frames, cycle 12000, capture ready
+start A: PRESET 01/04 · 01 A; 48000->48000->48000; live True; pitch samples 0; captured 36480; rendered 35164; output 0; empty 0; underflow 0; dropped 0; second capture bytes 503040
+LOOPER recorded wet silence: 33071 frames; missing 0; dropped 0
+A to B restart: PRESET 02/04 · 02 B; 48000->48000->48000; live True; pitch samples 783; captured 36480; rendered 35136; output 0; empty 0; underflow 0; dropped 0; second capture bytes 1221120
+LOOPER synchronized second track: 12000; missing 0; dropped 0
+B to C live controls: PRESET 03/04 · 03 C; 48000->48000->48000; live True; pitch samples 783; captured 166560; rendered 165216; output 0; empty 0; underflow 0; dropped 0; second capture bytes 2261760
+browse categories and search while running: PRESET 03/04 · 03 C; 48000->48000->48000; live True; pitch samples 783; captured 266400; rendered 265365; output 0; empty 0; underflow 0; dropped 0; second capture bytes 3060480
+invalid NAM rollback to C: PRESET 03/04 · 03 C; 48000->48000->48000; live True; pitch samples 783; captured 36480; rendered 35332; output 0; empty 0; underflow 0; dropped 0; second capture bytes 3471360
+return A: PRESET 01/04 · 01 A; 48000->48000->48000; live True; pitch samples 0; captured 36000; rendered 35136; output 0; empty 0; underflow 0; dropped 0; second capture bytes 3859200
+LOOPER renderer persisted across preset reloads and monitor stop: 502176 frames; error none
+PASS muted UI preset restart/live controls/invalid NAM rollback with second shared capture/render; no audio saved.

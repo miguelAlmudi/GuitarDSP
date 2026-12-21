@@ -20,11 +20,13 @@ public partial class MainWindow
         string inputId=Environment.GetEnvironmentVariable("GUITARDSP_TEST_INPUT_ID") ?? WasapiEngine.Devices(DataFlow.Capture).First(d=>d.Name.Contains(Environment.GetEnvironmentVariable("GUITARDSP_TEST_INPUT") ?? "__required__",StringComparison.OrdinalIgnoreCase)).Id;
         string outputId=Environment.GetEnvironmentVariable("GUITARDSP_TEST_OUTPUT_ID") ?? WasapiEngine.Devices(DataFlow.Render).First(d=>d.Name.Contains(Environment.GetEnvironmentVariable("GUITARDSP_TEST_OUTPUT") ?? "__required__",StringComparison.OrdinalIgnoreCase)).Id;
         var oldTone=CurrentTone();var oldPresets=_state.Presets;string? oldName=_activePresetName;var oldSnapshot=_loadedPresetTone;
-        var oldInput=InputBox.SelectedItem;var oldOutput=OutputBox.SelectedItem;
+        var oldInput=InputBox.SelectedItem;var oldOutput=OutputBox.SelectedItem;var oldOutputs=OutputBox.ItemsSource;
         int oldChannel=ChannelBox.SelectedIndex,oldPeriod=BufferBox.SelectedIndex,oldReserve=SafetyBufferBox.SelectedIndex;
         bool oldLive=LiveResponseBox.IsChecked==true;
         var rows=new List<string>();
         bool withLooper=Environment.GetEnvironmentVariable("GUITARDSP_UI_LOOPER_AUDIO")=="1";
+        string? oldLoopTestMuted=Environment.GetEnvironmentVariable("GUITARDSP_RECORDER_TEST_MUTED");
+        if(withLooper)Environment.SetEnvironmentVariable("GUITARDSP_RECORDER_TEST_MUTED","1");
         void Ensure(bool value,string message){if(!value)throw new InvalidOperationException(message);}
         try {
             InputBox.SelectedItem=InputBox.Items.Cast<DeviceChoice>().Single(d=>d.Id==inputId);
@@ -42,13 +44,28 @@ public partial class MainWindow
             await BeginPresetChange((PresetOption)PresetBox.Items[0]);Ensure(CurrentTone().Muted,"Unmuted test preset");
             using var enumerator=new MMDeviceEnumerator();using var input=enumerator.GetDevice(inputId);using var output=enumerator.GetDevice(outputId);
             using var formatClient=output.CreateAudioClient();
-            if(withLooper){int loopRate=formatClient.MixFormat.SampleRate;_looper=await Task.Run(()=>new FourTrackLooper(loopRate));_loopOutput=new LooperOutput(_looper,outputId,testMuted:true);}
+            if(withLooper){
+                int loopRate=formatClient.MixFormat.SampleRate,otherRate=loopRate==48000?44100:48000;
+                // A stale dropdown must not override the endpoint's current mix format.
+                OutputBox.ItemsSource=OutputBox.Items.Cast<DeviceChoice>().Select(d=>d.Id==outputId?d with{SampleRate=otherRate}:d).ToArray();
+                OutputBox.SelectedItem=OutputBox.Items.Cast<DeviceChoice>().Single(d=>d.Id==outputId);
+                _looper=await Task.Run(()=>new FourTrackLooper(otherRate));await EnsureLoopOutputAsync();
+                Ensure(_looper.SampleRate==loopRate && _loopOutput?.SampleRate==loopRate && _looper.State().Tracks.All(t=>t.Frames==0),"Empty session rate mismatch not recovered");
+                rows.Add($"LOOPER empty session auto-adapted {otherRate}->{loopRate}; real endpoint rate used despite stale dropdown {((DeviceChoice)OutputBox.SelectedItem).SampleRate}");
+                await _loopOutput!.DisposeAsync();_loopOutput=null;
+                _looper=await Task.Run(()=>FourTrackLooper.FromSnapshot(new(otherRate,[new([],0),new([],0),new([],0),new(new float[(otherRate/4)*2],otherRate/4)],CycleFrames:otherRate/4)));
+                _looper.Play(3);_looper.Render([],[],0);
+            }
             var recorder=new WasapiRecorderBuilder().WithDevice(input).WithSharedMode().WithLowLatency().Build();
             var player=new WasapiPlayerBuilder().WithDevice(output).WithSharedMode().WithLowLatency().Build();
             long observedBytes=0;recorder.DataAvailable+=(ReadOnlySpan<byte> data,AudioClientBufferFlags flags,long pos,long qpc)=>Interlocked.Add(ref observedBytes,data.Length);
             try {
                 recorder.StartRecording();player.Init(new PresetSmokeSilence(formatClient.MixFormat));player.Play();
                 SetBusy(true);await StartMonitorAsync();SetBusy(false);
+                if(withLooper){
+                    Ensure(_looper!.SampleRate==formatClient.MixFormat.SampleRate && _looper.State().Tracks[3].Frames==formatClient.MixFormat.SampleRate/4 && _looper.State().Tracks[3].Playing && _looper.SourceAvailable,"Saved loop rate mismatch not recovered for capture/playback");
+                    rows.Add($"LOOPER nonempty session auto-adapted; preserved fourth track {_looper.State().Tracks[3].Frames} frames, cycle {_looper.State().CycleFrames}, capture ready");
+                }
                 async Task CheckAudio(string step){
                     long before=Interlocked.Read(ref observedBytes);await Task.Delay(700);
                     Ensure(_engine!=null && _engine.FatalError==null,"Monitor not running after "+step);
@@ -79,8 +96,9 @@ public partial class MainWindow
         } finally {
             await StopMonitor(false);
             if(withLooper){if(_loopOutput!=null){await _loopOutput.DisposeAsync();_loopOutput=null;}_looper=null;}
+            Environment.SetEnvironmentVariable("GUITARDSP_RECORDER_TEST_MUTED",oldLoopTestMuted);
             _state.Presets=oldPresets;ReloadPresets();ApplyTone(oldTone);_activePresetName=oldName;_loadedPresetTone=oldSnapshot;
-            InputBox.SelectedItem=oldInput;OutputBox.SelectedItem=oldOutput;ChannelBox.SelectedIndex=oldChannel;
+            InputBox.SelectedItem=oldInput;OutputBox.ItemsSource=oldOutputs;OutputBox.SelectedItem=oldOutput;ChannelBox.SelectedIndex=oldChannel;
             BufferBox.SelectedIndex=oldPeriod;SafetyBufferBox.SelectedIndex=oldReserve;LiveResponseBox.IsChecked=oldLive;Persist();UpdatePresetDisplay();
             string report=Environment.GetEnvironmentVariable("GUITARDSP_UI_PRESET_AUDIO_REPORT") ?? Path.Combine(_store.Root,"preset-audio-smoke.txt");
             File.WriteAllLines(report,rows);

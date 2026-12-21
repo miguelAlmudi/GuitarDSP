@@ -166,7 +166,7 @@ public partial class MainWindow : Window
     private async Task StartMonitorAsync()
     {
         var settings = CurrentAudio() ?? throw new InvalidOperationException("Selecione entrada, saída e canal.");
-        if(_looper!=null && _loopOutput?.DeviceId!=settings.OutputId){try{await EnsureLoopOutputAsync();}catch(Exception ex){_recorderWindow?.SetMessage(ex.Message);}}
+        if(_looper!=null){try{await EnsureLoopOutputAsync();}catch(Exception ex){_recorderWindow?.SetMessage("Saída do recorder indisponível: "+ex.Message);}}
         var tone = CurrentTone(); Persist();
         Log($"START input={(InputBox.SelectedItem as DeviceChoice)}; output={(OutputBox.SelectedItem as DeviceChoice)}; requested={settings.RequestedFrames}; reserve={settings.SafetyBufferMs}ms; liveResponse={settings.LiveResponse}; model={tone.Model}; ir={tone.Ir}");
         StatusText.Text = "Preparando o motor e o driver…";
@@ -204,13 +204,13 @@ public partial class MainWindow : Window
     }
     private void SetBusy(bool busy)
     {
-        _busy = busy; bool editing = !busy && _engine == null;
+        _busy = busy; bool editing = !busy && !_recorderOutputBusy && _engine == null;
         AudioPanel.IsEnabled = RefreshButton.IsEnabled = ModelBox.IsEnabled = IrBox.IsEnabled =
             ImportModelButton.IsEnabled = ImportIrButton.IsEnabled = editing;
         AmpBrowseButton.IsEnabled=CabBrowseButton.IsEnabled=editing;
         PresetBox.IsEnabled=PresetName.IsEnabled=PresetCategoryBox.IsEnabled=PresetFilterPanel.IsEnabled=!busy;
         UpdatePresetDisplay();
-        StartButton.IsEnabled = !busy && !_closing;
+        StartButton.IsEnabled = !busy && !_recorderOutputBusy && !_closing;
         TunerToggleButton.IsEnabled = TunerPanel.IsEnabled = !busy && !_closing;
         SavePresetButton.IsEnabled = DeletePresetButton.IsEnabled = !busy;
         GainSlider.IsEnabled = MasterSlider.IsEnabled = AmpBypass.IsEnabled = CabBypass.IsEnabled = MuteBox.IsEnabled = !busy;

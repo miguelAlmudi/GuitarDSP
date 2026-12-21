@@ -1,5 +1,7 @@
 # Componentes e licenças
 
+Na 0.18.1, a adaptação da sessão do looper reutiliza o conversor FIR próprio MIT já presente no GuitarDSP. Não há nova dependência, algoritmo de terceiros, captura/IR ou alteração nas DLLs nativas e nas licenças do pack.
+
 Na 0.18, o recorder, o mixer de quatro pistas e o formato de sessão são código próprio MIT. O reprodutor usa as APIs reais WasapiPlayer/WasapiPlayerBuilder e IWaveProvider do NAudio 3.3.0 já fixado no projeto; sem nova dependência ou driver. Os 45 NAMs, 40 IRs, 61 presets e ambas as DLLs nativas conservam seus arquivos e licenças anteriores.
 
 Na 0.17, o seletor de biblioteca, a busca e os ícones vetoriais são código/desenhos próprios MIT, sem nova dependência ou imagem de fabricante. Dez NAMs adicionais vêm do acervo pelennor2170/NAM_models, revisão `944ca6718581c60cc5365586d2f378d740e181f3`, GPL-3.0, com os créditos individuais e URLs em `assets/factory/manifest.json`. Seis WAVs de correspondência espectral de David Fau Casquel / BestPlugins vêm de Guitarix, revisão `c18479644306d148985196336f1c291bcfaac632`, `trunk/IR/BestPlugins_Amps`, GPL-2.0-or-later. Não são anunciados como caixas físicas documentadas nem foram incorporados programas Guitarix. As licenças integrais já incluídas em `assets/factory/licenses/` acompanham também esses arquivos. Os dez presets HG são ajustes próprios MIT. Dados anteriores e DLLs NAM/Pitch permanecem intactos; não há driver novo ou compatibilidade Tank-G proprietária.

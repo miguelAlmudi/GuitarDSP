@@ -24,6 +24,38 @@ static class LooperChecks
     }
     public static void Run(Action<string,Action> test,string scratch)
     {
+        test("Looper rate conversion adapts empty sessions and preserves four tracks duration pitch stereo and controls",()=>{
+            foreach(var rates in new[]{(48000,44100),(44100,48000),(96000,8000),(8000,96000)}){
+                int from=rates.Item1,to=rates.Item2,frames=from/4;
+                var clips=Enumerable.Range(0,4).Select(i=>new LoopClip(Enumerable.Range(0,frames).SelectMany(n=>new[]{(float)(.2*Math.Sin(2*Math.PI*(220+i*110)*n/from)),(float)(-.1*Math.Sin(2*Math.PI*(220+i*110)*n/from))}).ToArray(),frames,Loop:i!=2,Muted:i==3,VolumeDb:-3-i)).ToArray();
+                var source=FourTrackLooper.FromSnapshot(new(from,clips,-9,frames),1);source.PlayAll();source.Render(new float[128],new float[128],128);source.Pause(2);Apply(source);
+                var before=source.State();var converted=source.ChangeSampleRate(to);var after=converted.State();var snapshot=converted.Snapshot();
+                Check(after.SampleRate==to && after.CycleFrames==to/4 && converted.MasterDb==-9 && Math.Abs(after.Position/(double)to-before.Position/(double)from)<=1.0/to,"Rate/cycle/transport/master");
+                for(int i=0;i<4;i++){
+                    var old=before.Tracks[i];var now=after.Tracks[i];var samples=snapshot.Tracks[i].Samples;
+                    Check(now.Frames==to/4 && now.Playing==old.Playing && now.Muted==old.Muted && now.Loop==old.Loop && now.VolumeDb==old.VolumeDb && now.Revision==old.Revision,"Track state changed");
+                    double error=0,stereo=0;for(int n=64;n<to/4-64;n++){double expected=.2*Math.Sin(2*Math.PI*(220+i*110)*n/to);error+=Math.Pow(samples[n*2]-expected,2);stereo+=Math.Abs(samples[n*2]+2*samples[n*2+1]);}
+                    Check(Math.Sqrt(error/Math.Max(1,to/4-128))<.003 && stereo<.001,"Pitch/amplitude/stereo changed");
+                }
+                Check(source.SampleRate==from && source.Snapshot().Tracks[0].Samples.SequenceEqual(clips[0].Samples),"Original modified");
+                var empty=new FourTrackLooper(from,1).ChangeSampleRate(to);Check(empty.CapacityFrames==to && empty.State().Tracks.All(t=>t.Frames==0),"Empty session did not adapt");
+                converted.SetSourceAvailable(true);Check(converted.BeginRecording(0)==false,"Occupied track overwritten");converted.Clear(3);Apply(converted);Record(converted,3,1024,.2f,-.2f);Check(converted.State().Tracks[3].Frames==1024,"Converted session cannot record");
+            }
+        });
+        test("Looper rate conversion rejects active capture and unsupported rates without losing original",()=>{
+            var s=new FourTrackLooper(48000,1);s.SetSourceAvailable(true);Check(s.BeginRecording(0,false),"Arm");Apply(s);
+            var x=Enumerable.Repeat(.2f,512).ToArray();s.PushWet(x,x,512,48000);s.Render(new float[512],new float[512],512);
+            foreach(int rate in new[]{44100,0,192000}){bool rejected=false;try{s.ChangeSampleRate(rate);}catch(ArgumentOutOfRangeException){rejected=true;}catch(InvalidOperationException){rejected=true;}Check(rejected,"Unsafe conversion allowed");}
+            s.SetSourceAvailable(false);Apply(s);var c=s.ChangeSampleRate(44100);Check(c.State().Tracks[0].Frames==470 && s.State().Tracks[0].Frames==512,"Interrupted recording not preserved");
+            Check(ReferenceEquals(c,c.ChangeSampleRate(44100)),"Same rate copied buffers");
+        });
+        test("Looper rate conversion filters aliasing and keeps full capacity cycle and session export",()=>{
+            int frames=96000;var audio=Enumerable.Range(0,frames).SelectMany(n=>new[]{(float)(.2*Math.Sin(2*Math.PI*30000*n/96000)),0f}).ToArray();
+            var source=FourTrackLooper.FromSnapshot(new(96000,[new(audio,frames),new([],0),new([],0),new([],0)],CycleFrames:frames),1);
+            var converted=source.ChangeSampleRate(48000);var snap=converted.Snapshot();Check(snap.Tracks[0].Frames==48000 && snap.CycleFrames==48000,"Capacity truncated");
+            double rms=Math.Sqrt(snap.Tracks[0].Samples.Skip(256).Take(95000).Select(v=>(double)v*v).Average());Check(rms<.001,"Aliasing not suppressed");
+            string path=Path.Combine(scratch,"converted.gdloop");LoopFiles.SaveSession(path,snap);var reopened=LoopFiles.LoadSession(path);Check(reopened.SampleRate==48000 && reopened.CycleFrames==48000 && reopened.Tracks[0].Samples.SequenceEqual(snap.Tracks[0].Samples),"Converted session did not roundtrip");
+        });
         test("Looper wet capture preserves stereo and does not record existing loop playback",()=>{
             var s=new FourTrackLooper(8000,2);Record(s,0,1024,.2f,-.3f);Record(s,1,1024,.1f,.15f,true);
             var snap=s.Snapshot();Check(snap.Tracks[0].Frames==1024 && snap.Tracks[1].Frames==1024,"Lengths");

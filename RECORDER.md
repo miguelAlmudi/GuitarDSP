@@ -1,4 +1,4 @@
-# Recorder / looper de quatro pistas — 0.18
+# Recorder / looper de quatro pistas — 0.18.1
 
 Abra **RECORDER** no topo do GuitarDSP. A janela é independente do pedalboard: pode ficar aberta ou ser fechada sem apagar as pistas ou interromper sua reprodução.
 
@@ -36,7 +36,11 @@ O BandLab continua podendo abrir a mesma entrada física em modo compartilhado, 
 
 Até **60 segundos por pista**, com término automático no limite. Quatro buffers estéreo são reservados ao abrir o recorder: aproximadamente **88 MiB a 48 kHz**, além do aplicativo; salvar/carregar usa memória temporária adicional. O recorder não é inicializado enquanto não for aberto.
 
-Uma sessão usa a taxa da saída escolhida ao criá-la, entre 8 e 96 kHz. Para trocar de saída, mantenha a mesma taxa. Se a taxa mudar, o recorder conserva as pistas em memória e informa a incompatibilidade; salve e volte a uma saída compatível ou crie uma nova sessão. Não há conversão automática das pistas de uma sessão entre taxas.
+Uma sessão acompanha a taxa real da saída escolhida, entre 8 e 96 kHz. A partir da **0.18.1**, sessões vazias, pistas existentes e sessões abertas em outra taxa são adaptadas automaticamente ao preparar a saída. O app consulta o dispositivo novamente, mesmo se o menu estiver desatualizado. Não é preciso mudar a taxa no Windows nem apagar as gravações para combinar 44,1 e 48 kHz.
+
+A conversão usa o filtro FIR do aplicativo, fora da thread de áudio, preservando duração, afinação, estéreo, ciclo, volumes, mutes e Loop, com arredondamento de até uma amostra nos comprimentos/posições. Mantém quais pistas estavam tocando; a troca de taxa interrompe brevemente a base enquanto converte e reabre a saída. Durante a conversão os controles de gravação/arquivos ficam bloqueados, sem inserir conversor permanente na reprodução ou no monitor. Usa memória temporária para uma segunda sessão; as pistas originais só são substituídas depois de concluir a conversão. Contadores de captura/mix são reiniciados na nova instância. Salve novamente para guardar a sessão na nova taxa.
+
+Se a saída estiver desconectada ou indisponível, a janela continua acessível e informa o erro; as pistas existentes podem ser salvas/exportadas. Reconecte a saída, selecione-a e tente Play ou reinicie o monitor. Se mudar o formato no Windows com o monitor já aberto, pare e inicie o monitor para reabrir seus fluxos na nova taxa.
 
 A cópia opcional de captura usa fila limitada sem espera; captura e reprodução não gravam em disco, não fazem alocações gerenciadas por bloco nem bloqueiam esperando a interface gráfica. Isso não adiciona uma fila ao percurso de monitoramento da guitarra. O looper tem seu próprio fluxo compartilhado e custo de mixagem. A janela mostra faltas/descartes na captura; esses contadores não medem todos os possíveis cortes do driver. Exportar/carregar pode gerar trabalho de CPU e coleta de memória fora da thread de áudio.
 

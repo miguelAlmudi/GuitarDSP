@@ -1,4 +1,6 @@
-# GuitarDSP 0.18 — Windows x64
+# GuitarDSP 0.18.1 — Windows x64
+
+A **0.18.1** corrige o bloqueio do recorder quando a sessão estava em 48 kHz e a saída em outra taxa. Consulta a taxa atual do dispositivo, adapta automaticamente sessões vazias ou gravadas e preserva duração, afinação, estéreo e controles das pistas. A conversão acontece uma vez, fora da thread de áudio, ao preparar a saída; não acrescenta conversão contínua à guitarra. Trocar a taxa pode pausar brevemente a base. Se o dispositivo falhar, a janela permanece acessível para salvar a sessão. Guia: [RECORDER.md](RECORDER.md).
 
 A **0.18** acrescenta **RECORDER / LOOPER de quatro pistas** em janela própria: grave a guitarra com o timbre atual, reproduza em loop, troque o preset e toque por cima. Novas pistas podem seguir o ciclo da primeira base. Volume/mute/loop por pista, sessão local `.gdloop` e exportação WAV por pista ou mix. Até 60 segundos por pista; fechamento da janela mantém a base tocando. O reprodutor compartilhado separado continua durante as recargas de preset. Guia: [RECORDER.md](RECORDER.md). A latência física e a precisão musical precisam de teste com sua interface.
 

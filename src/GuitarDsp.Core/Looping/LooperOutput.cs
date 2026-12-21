@@ -11,6 +11,12 @@ public sealed class LooperOutput : IAsyncDisposable
     private readonly WasapiPlayer _player;
     private readonly Source _source;
     public string DeviceId {get;}
+    public int SampleRate=>_source.WaveFormat.SampleRate;
+    public static int ReadSampleRate(string deviceId)
+    {
+        using var enumerator=new MMDeviceEnumerator();using var device=enumerator.GetDevice(deviceId);
+        using var client=device.CreateAudioClient();return client.MixFormat.SampleRate;
+    }
     public string? Error {get;private set;}
     public bool LowLatencyActive=>_player.LowLatencyActive;
     public long RenderedFrames=>Interlocked.Read(ref _source.Rendered);

@@ -142,4 +142,34 @@ public sealed class FourTrackLooper
             var t=session._tracks[i];Array.Copy(clip.Samples,t.Samples,clip.Samples.Length);t.Length=t.Valid=clip.Frames;t.Db=clip.VolumeDb;ValidateDb(t.Db);t.Loop=clip.Loop?1:0;t.Muted=clip.Muted?1:0;t.Revision=1;if(session._cycle==0 && t.Length>0)session._cycle=t.Length;
         }if(snapshot.CycleFrames<0 || snapshot.CycleFrames>session.CapacityFrames)throw new InvalidDataException("Ciclo inválido.");if(snapshot.CycleFrames>0)session._cycle=snapshot.CycleFrames;return session;
     }
+
+    // Call only after detaching capture, stopping the renderer and applying queued commands.
+    // Offline conversion keeps pitch/duration; no resampler is added to live playback/capture.
+    public FourTrackLooper ChangeSampleRate(int sampleRate)
+    {
+        if(sampleRate is <8000 or >96000)throw new ArgumentOutOfRangeException(nameof(sampleRate));
+        if(RecordingRequested || SourceAvailable)throw new InvalidOperationException("Pare a captura antes de converter a sessão.");
+        if(sampleRate==SampleRate)return this;
+        var result=new FourTrackLooper(sampleRate,CapacityFrames/SampleRate);
+        double ratio=(double)sampleRate/SampleRate;
+        int Frames(int value)=>value==0?0:Math.Clamp((int)Math.Round(value*ratio,MidpointRounding.AwayFromZero),1,result.CapacityFrames);
+        result._cycle=Frames(_cycle);result._position=(long)Math.Round(_position*ratio);result._active=_active;
+        result._masterDb=_masterDb;result._master=_master;
+        for(int i=0;i<TrackCount;i++){
+            var source=_tracks[i];var target=result._tracks[i];
+            target.Length=target.Valid=Frames(source.Length);target.Cursor=target.Length==0?0:Math.Min(target.Length-1,(int)Math.Round(source.Cursor*ratio));
+            target.Playing=source.Playing;target.Muted=source.Muted;target.Loop=source.Loop;target.Db=source.Db;target.Gain=source.Gain;target.Smoothed=source.Smoothed;target.Revision=source.Revision;
+            if(target.Length==0)continue;
+            int at=0;
+            var converter=new StreamingResampler(SampleRate,sampleRate,(out float l,out float r)=>{
+                l=at<source.Valid?source.Samples[at*2]:0;r=at<source.Valid?source.Samples[at*2+1]:0;at++;
+            });
+            for(int n=0;n<target.Length;n++){
+                converter.Read(out float l,out float r);
+                if(!float.IsFinite(l) || !float.IsFinite(r))throw new InvalidDataException("Áudio inválido na conversão da sessão.");
+                target.Samples[n*2]=l;target.Samples[n*2+1]=r;
+            }
+        }
+        return result;
+    }
 }

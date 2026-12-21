@@ -61,7 +61,7 @@ public sealed class RecorderWindow : Window
     internal void SetMessage(string text)=>_message.Text=text;
     internal void VerifyForSmoke()
     {
-        Refresh();if(_rows.Length!=4 || _rows.Any(r=>r.Record.IsEnabled) || _rows.Any(r=>!r.Play.IsEnabled))throw new InvalidOperationException("Pistas ou bloqueio de captura incorretos.");
+        Refresh();if(_rows.Length!=4 || _rows.Any(r=>r.Record.IsEnabled) || _rows.Any(r=>!r.Play.IsEnabled || !r.Export.IsEnabled))throw new InvalidOperationException("Pistas, exportação ou bloqueio de captura incorretos.");
         _rows[0].Volume.Value=-12;_rows[0].Mute.IsChecked=true;_rows[0].Loop.IsChecked=false;
         var state=_host.RecorderSession!.State();if(state.Tracks[0].VolumeDb!=-12 || !state.Tracks[0].Muted || state.Tracks[0].Loop)throw new InvalidOperationException("Controles de pista não chegaram ao looper.");
         Width=540;Height=620;UpdateLayout();var scroll=(ScrollViewer)Content;if(scroll.ExtentWidth>scroll.ViewportWidth+1)throw new InvalidOperationException("Recorder com rolagem horizontal.");

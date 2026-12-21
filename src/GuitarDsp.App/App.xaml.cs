@@ -26,6 +26,7 @@ public partial class App : Application
             window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(async () => {
                 try {
                     window.VerifyUiForSmoke();
+                    await window.VerifyRecorderRecoveryForSmokeAsync();
                     if(Environment.GetEnvironmentVariable("GUITARDSP_UI_PRESET_AUDIO")=="1")await window.VerifyPresetAudioForSmokeAsync();
                     if(Environment.GetEnvironmentVariable("GUITARDSP_UI_SCROLL")=="end")window.ScrollBoardToEndForSmoke();
                     window.UpdateLayout();

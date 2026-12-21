@@ -1,0 +1,13 @@
+PASS Looper rate conversion adapts empty sessions and preserves four tracks duration pitch stereo and controls
+PASS Looper rate conversion rejects active capture and unsupported rates without losing original
+PASS Looper rate conversion filters aliasing and keeps full capacity cycle and session export
+PASS Looper wet capture preserves stereo and does not record existing loop playback
+PASS Looper four channels mix with independent volume mute loop and one-shot playback
+PASS Looper synchronized recording waits for cycle and pads an early stop with silence
+PASS Looper recording limit and source interruption finalize safely without losing other tracks
+PASS Looper clear reuse does not reveal old audio and rate mismatch is not captured
+PASS Looper sample partition invariance headroom and allocation-free render and capture
+PASS Looper session roundtrip and WAV interoperability preserve data and settings
+PASS Looper small capture packets prime sync recording without starvation and allocate no hot memory
+PASS Looper malformed metadata and oversized session tracks reject before audio allocation
+RESULT: 12 passed, 0 failed. Fixtures: C:\Users\backd\Documents\Codex\2026-12-12\referenced-chatgpt-conversation-this-is-an\outputs\GuitarDSP-checkout\artifacts\test-data\be73bd3a5d3846de803a236485fe6b2c
