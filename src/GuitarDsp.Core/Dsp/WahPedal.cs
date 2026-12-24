@@ -19,13 +19,13 @@ public sealed class WahPedal
         _lowLog=MathF.Log(settings.HeelHz);_highLog=MathF.Log(settings.ToeHz);_q=settings.Resonance;
         SetFilter();
     }
-    public void Process(float[] audio,int count,WahSettings settings,bool pressed)
+    public void Process(float[] audio,int count,WahSettings settings,bool pressed,float amount=1)
     {
         if(count<0 || count>audio.Length)throw new ArgumentOutOfRangeException(nameof(count));
         if(!settings.Enabled && _mix==0){_position=_target=_step=0;_remaining=0;_ic1=_ic2=0;return;}
-        float target=settings.Enabled && pressed?1:0;
+        float target=settings.Enabled && pressed?amount:0;
         if(target!=_target){
-            _target=target;_remaining=Math.Max(1,(int)Math.Round((target==1?settings.RiseMs:settings.FallMs)*_rate/1000));
+            _target=target;_remaining=Math.Max(1,(int)Math.Round((target==1?settings.RiseMs:target>0?6:settings.FallMs)*_rate/1000));
             _step=(_target-_position)/_remaining;
         }
         float low=MathF.Log(settings.HeelHz),high=MathF.Log(settings.ToeHz);

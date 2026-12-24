@@ -8,16 +8,16 @@ namespace GuitarDsp.App;
 public partial class MainWindow
 {
     private bool _wahKeyHeld,_wahMouseHeld,_wahLatched,_updatingPedalKeys;
-    private bool WahPressed=>WahEnabled.IsChecked==true && (_wahMouseHeld || (WahToggleBox.IsChecked==true?_wahLatched:_wahKeyHeld));
+    private bool WahPressed=>WahEnabled.IsChecked==true && (_wahMouseHeld || _levels[1]>0 || (WahToggleBox.IsChecked==true?_wahLatched:_wahKeyHeld));
     private void ApplyPedalKeys(PedalKeySettings keys)
     {
         keys.Validate();_updatingPedalKeys=true;
         try {
-            PitchKeyBox.ItemsSource=PedalKeySettings.AllowedKeys;PitchKeyBox.SelectedItem=keys.PitchKey;
+            PitchKeyBox.ItemsSource=Choices(keys);PitchKeyBox.SelectedItem=keys.PitchKey;
             PitchToggleBox.IsChecked=keys.Toggle;
-            WahKeyBox.ItemsSource=PedalKeySettings.AllowedKeys;WahKeyBox.SelectedItem=keys.EffectiveWahKey;
+            WahKeyBox.ItemsSource=Choices(keys);WahKeyBox.SelectedItem=keys.EffectiveWahKey;
             WahToggleBox.IsChecked=keys.WahToggle;
-            DropKeyBox.ItemsSource=PedalKeySettings.AllowedKeys;DropKeyBox.SelectedItem=keys.EffectiveDropKey;
+            DropKeyBox.ItemsSource=Choices(keys);DropKeyBox.SelectedItem=keys.EffectiveDropKey;
             DropToggleBox.IsChecked=keys.DropToggle;
         } finally {_updatingPedalKeys=false;}
         RefreshPedalKeyChoices();
@@ -28,9 +28,10 @@ public partial class MainWindow
         string pitch=PitchKeyBox.SelectedItem as string ?? "Space",wah=WahKeyBox.SelectedItem as string ?? "W",drop=DropKeyBox.SelectedItem as string ?? "D";
         _updatingPedalKeys=true;
         try {
-            PitchKeyBox.ItemsSource=PedalKeySettings.AllowedKeys.Where(k=>k!=wah && k!=drop).ToArray();PitchKeyBox.SelectedItem=pitch;
-            WahKeyBox.ItemsSource=PedalKeySettings.AllowedKeys.Where(k=>k!=pitch && k!=drop).ToArray();WahKeyBox.SelectedItem=wah;
-            DropKeyBox.ItemsSource=PedalKeySettings.AllowedKeys.Where(k=>k!=pitch && k!=wah).ToArray();DropKeyBox.SelectedItem=drop;
+            PitchKeyBox.ItemsSource=Choices(new(pitch,false,wah,false,drop)).Where(k=>k!=wah && k!=drop).ToArray();PitchKeyBox.SelectedItem=pitch;
+            WahKeyBox.ItemsSource=Choices(new(pitch,false,wah,false,drop)).Where(k=>k!=pitch && k!=drop).ToArray();WahKeyBox.SelectedItem=wah;
+            DropKeyBox.ItemsSource=Choices(new(pitch,false,wah,false,drop)).Where(k=>k!=pitch && k!=wah).ToArray();DropKeyBox.SelectedItem=drop;
+            ShowBindings(pitch,wah,drop);
         } finally {_updatingPedalKeys=false;}
     }
     private WahSettings CurrentWah()=>new(WahEnabled.IsChecked==true,(float)WahHeel.Value,(float)WahToe.Value,
@@ -59,10 +60,10 @@ public partial class MainWindow
     private void WahKeyModeChanged(object sender,RoutedEventArgs e){if(!_loaded || _updatingPedalKeys)return;ResetWahGesture();UpdateControls();}
     internal bool HandleWahKey(Key key,bool down,bool repeat,bool editing,ModifierKeys modifiers,bool foreground)
     {
-        if(key!=Enum.Parse<Key>(CurrentPedalKeys().EffectiveWahKey))return false;
+        if(KeyId(key)!=CurrentPedalKeys().EffectiveWahKey)return false;
         if(!down){if(!_wahKeyHeld)return false;_wahKeyHeld=false;UpdateControls();return true;}
         if(_wahKeyHeld)return true;
-        if(repeat || !foreground || editing || modifiers!=ModifierKeys.None || _busy || _closing || WahEnabled.IsChecked!=true)return false;
+        if(repeat || !foreground || editing || !ModifiersAllowed(key,modifiers) || _busy || _closing || WahEnabled.IsChecked!=true)return false;
         _wahKeyHeld=true;if(WahToggleBox.IsChecked==true)_wahLatched=!_wahLatched;
         UpdateControls();return true;
     }
@@ -76,6 +77,7 @@ public partial class MainWindow
     private void WahMouseLost(object sender,MouseEventArgs e){_wahMouseHeld=false;UpdateControls();}
     private void ResetWahGesture(bool notify=true)
     {
+        _levels[1]=0;
         _wahKeyHeld=_wahMouseHeld=_wahLatched=false;
         if(WahHoldButton?.IsMouseCaptured==true)WahHoldButton.ReleaseMouseCapture();
         if(notify && _loaded && !_applyingTone){_engine?.SetControls(MonitorControls());UpdateWahLabels();}

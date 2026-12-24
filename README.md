@@ -1,4 +1,6 @@
-# GuitarDSP 0.18.1 — Windows x64
+# GuitarDSP 0.19 — Windows x64
+
+[Guia de controles, expressão e segunda saída para BandLab](CONTROLES-E-BANDLAB.md). Clique na tecla do pedal para aprender outro controle ou use o botão direito para um eixo ou MIDI CC. O envio WET opcional requer um destino de áudio separado, como o VB-CABLE.
 
 A **0.18.1** corrige o bloqueio do recorder quando a sessão estava em 48 kHz e a saída em outra taxa. Consulta a taxa atual do dispositivo, adapta automaticamente sessões vazias ou gravadas e preserva duração, afinação, estéreo e controles das pistas. A conversão acontece uma vez, fora da thread de áudio, ao preparar a saída; não acrescenta conversão contínua à guitarra. Trocar a taxa pode pausar brevemente a base. Se o dispositivo falhar, a janela permanece acessível para salvar a sessão. Guia: [RECORDER.md](RECORDER.md).
 
@@ -38,7 +40,7 @@ A versão **0.10.1** reduz a margem fixa da entrada e entrega a saída em pacote
 
 ![Recorder com quatro pistas sintéticas de demonstração](GuitarDSP-recorder.png)
 
-Monitor de guitarra independente: entrada física → detector dry do gate / conversão de taxa → Compressor → Afinação digital → Pitch up → Pitch drop → Wah → Filter Lab → Gain → AMP NAM/drive básico → EQ do app → Volume → atenuação do gate → Phaser → Tremolo → Chorus → Delay → Reverb → CAB IR → Master → saída física. O CAB fica sempre no final dos efeitos; a interface segue essa mesma ordem. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O recorder opcional grava a guitarra WET e reproduz bases pela mesma saída física. O GuitarDSP não cria dispositivo de áudio nem envia o wet à entrada dry do BandLab.
+Monitor de guitarra independente: entrada física → detector dry do gate / conversão de taxa → Compressor → Afinação digital → Pitch up → Pitch drop → Wah → Filter Lab → Gain → AMP NAM/drive básico → EQ do app → Volume → atenuação do gate → Phaser → Tremolo → Chorus → Delay → Reverb → CAB IR → Master → saída física. O CAB fica sempre no final dos efeitos; a interface segue essa mesma ordem. BandLab abre a mesma entrada para gravar dry e reproduz sua backing track pelo mixer do Windows. O recorder opcional grava a guitarra WET e reproduz bases pela mesma saída física. O GuitarDSP não cria dispositivo de áudio e pode enviar o wet separadamente para um cabo virtual.
 
 A versão **0.10** inclui WAH · CLASSIC antes do AMP, com tecla local independente (W por padrão), modos segurar/alternar, botão de mouse e LED vermelho. HEEL/TOE, Q, Subida, Retorno e Mix ficam no preset. Pitch e wah podem ser acionados juntos; os seletores evitam teclas iguais e preservam a preferência antiga do pitch. Filtro próprio inspirado em wahs clássicos, sem alegar réplica do circuito Cry Baby. Guia em [WAH.md](WAH.md).
 

@@ -73,8 +73,8 @@ public sealed class DspChain : IDisposable
         if(!ReferenceEquals(tuning,_tuningSettings)) { _tuningSemitones=tuning.Semitones;_tuningSettings=tuning; }
         Array.Copy(input, _pedal, count);
         _compressor.Process(_pedal, count, pedals.Compressor ?? CompressorSettings.Default);
-        _pitchRack.Process(_pedal,_shifted,count,pedals.Pitch ?? PitchSettings.Default,pedals.Drop ?? PitchSettings.DropDefault,tuning.Enabled,_tuningSemitones,controls.PitchActive,controls.DropActive);
-        _wah.Process(_shifted,count,pedals.Wah ?? WahSettings.Default,controls.WahActive);
+        _pitchRack.Process(_pedal,_shifted,count,pedals.Pitch ?? PitchSettings.Default,pedals.Drop ?? PitchSettings.DropDefault,tuning.Enabled,_tuningSemitones,controls.PitchActive,controls.DropActive,controls.UpAmount,controls.DropAmount);
+        _wah.Process(_shifted,count,pedals.Wah ?? WahSettings.Default,controls.WahActive,controls.WahAmount);
         _filter.Process(_shifted, count, pedals.Filter ?? FilterSettings.Default,_liveResponse);
         var targetGain = MathF.Pow(10, Math.Clamp(controls.GainDb, -24, 36) / 20);
         var targetMaster = MathF.Pow(10, Math.Clamp(controls.MasterDb, -60, 6) / 20);

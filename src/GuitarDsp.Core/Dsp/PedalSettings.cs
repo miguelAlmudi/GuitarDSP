@@ -77,8 +77,9 @@ public sealed record PedalKeySettings(string PitchKey = "Space", bool Toggle = f
     public string EffectiveDropKey=>DropKey ?? (PitchKey!="D" && EffectiveWahKey!="D" ? "D" :
         AllowedKeys.First(k=>k!=PitchKey && k!=EffectiveWahKey));
     public void Validate() {
-        if(!AllowedKeys.Contains(PitchKey,StringComparer.Ordinal) || !AllowedKeys.Contains(EffectiveWahKey,StringComparer.Ordinal) ||
-            !AllowedKeys.Contains(EffectiveDropKey,StringComparer.Ordinal) || PitchKey==EffectiveWahKey || PitchKey==EffectiveDropKey || EffectiveWahKey==EffectiveDropKey)
+        static bool Valid(string? k)=>k!=null && (AllowedKeys.Contains(k) ||
+            System.Text.RegularExpressions.Regex.IsMatch(k,@"\A(?:K[1-9]\d{0,2}|J\d{1,2}-(?:B\d{1,2}|P[0-7]|A[0-5][+-])|M\d{1,2}-\d{1,2}-(?:CC|N)\d{1,3})\z"));
+        if(!Valid(PitchKey) || !Valid(EffectiveWahKey) || !Valid(EffectiveDropKey) || PitchKey==EffectiveWahKey || PitchKey==EffectiveDropKey || EffectiveWahKey==EffectiveDropKey)
             throw new InvalidDataException("Use teclas válidas e diferentes para pitch up, drop e wah.");
     }
 }

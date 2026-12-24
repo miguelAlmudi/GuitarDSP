@@ -9,7 +9,7 @@ namespace GuitarDsp.App;
 public partial class MainWindow
 {
     private bool _dropKeyHeld,_dropMouseHeld,_dropLatched,_updatingDigitalTuning;
-    private bool DropPressed=>DropEnabled.IsChecked==true && (_dropMouseHeld || (DropToggleBox.IsChecked==true?_dropLatched:_dropKeyHeld));
+    private bool DropPressed=>DropEnabled.IsChecked==true && (_dropMouseHeld || _levels[2]>0 || (DropToggleBox.IsChecked==true?_dropLatched:_dropKeyHeld));
     private PitchSettings CurrentDrop()=>new(DropEnabled.IsChecked==true,(float)DropTarget.Value,(float)DropRise.Value,(float)DropFall.Value,(float)DropMix.Value/100);
     private DigitalTuningSettings CurrentDigitalTuning()=>new(DigitalTuningEnabled.IsChecked==true,
         (DigitalSourceBox.SelectedItem as TuningPreset)?.Id ?? "standard",(DigitalTargetBox.SelectedItem as TuningPreset)?.Id ?? "standard",
@@ -59,7 +59,7 @@ public partial class MainWindow
         if(!_updatingDigitalTuning) {
             var t=CurrentDigitalTuning();
             double delay=1000.0*PitchRack.ReportedBufferingSamples(_monitorReport?.SampleRate ?? 48000,true,t.Response==DigitalTuningResponse.Fast,live)/(_monitorReport?.SampleRate ?? 48000);
-            DigitalTuningHint.Text=(t.Enabled?"ATIVO":"BYPASS")+$" · {t.Semitones:+0;-0;0} st · {(live?"AO VIVO · EXP":t.Response==DigitalTuningResponse.Fast?"RÁPIDA · EXP":"QUALIDADE")} · {delay:0.0} ms de referência; BandLab dry.";
+            DigitalTuningHint.Text=(t.Enabled?"ATIVO":"BYPASS")+$" · {t.Semitones:+0;-0;0} st · {(live?"AO VIVO · EXP":t.Response==DigitalTuningResponse.Fast?"RÁPIDA · EXP":"QUALIDADE")} · {delay:0.0} ms de referência.";
         }
     }
     private void DropKeyChanged(object sender,SelectionChangedEventArgs e)
@@ -70,10 +70,10 @@ public partial class MainWindow
     private void DropKeyModeChanged(object sender,RoutedEventArgs e){if(!_loaded || _updatingPedalKeys)return;ResetDropGesture();UpdateControls();}
     internal bool HandleDropKey(Key key,bool down,bool repeat,bool editing,ModifierKeys modifiers,bool foreground)
     {
-        if(key!=Enum.Parse<Key>(CurrentPedalKeys().EffectiveDropKey))return false;
+        if(KeyId(key)!=CurrentPedalKeys().EffectiveDropKey)return false;
         if(!down){if(!_dropKeyHeld)return false;_dropKeyHeld=false;UpdateControls();return true;}
         if(_dropKeyHeld)return true;
-        if(repeat || !foreground || editing || modifiers!=ModifierKeys.None || _busy || _closing || DropEnabled.IsChecked!=true)return false;
+        if(repeat || !foreground || editing || !ModifiersAllowed(key,modifiers) || _busy || _closing || DropEnabled.IsChecked!=true)return false;
         _dropKeyHeld=true;if(DropToggleBox.IsChecked==true)_dropLatched=!_dropLatched;
         UpdateControls();return true;
     }
@@ -87,6 +87,7 @@ public partial class MainWindow
     private void DropMouseLost(object sender,MouseEventArgs e){_dropMouseHeld=false;UpdateControls();}
     private void ResetDropGesture(bool notify=true)
     {
+        _levels[2]=0;
         _dropKeyHeld=_dropMouseHeld=_dropLatched=false;
         if(DropHoldButton?.IsMouseCaptured==true)DropHoldButton.ReleaseMouseCapture();
         if(notify && _loaded && !_applyingTone){_engine?.SetControls(MonitorControls());UpdateDropLabels();}

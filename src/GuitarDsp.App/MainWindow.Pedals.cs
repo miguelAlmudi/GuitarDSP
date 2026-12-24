@@ -48,7 +48,7 @@ public partial class MainWindow
         PhaserMix.Value=m.PhaserMix*100;PhaserFeedback.Value=m.PhaserFeedback*100;
         TremoloEnabled.IsChecked=m.TremoloEnabled;TremoloRate.Value=m.TremoloRateHz;TremoloDepth.Value=m.TremoloDepth*100;TremoloStereo.Value=m.TremoloStereo*100;
     }
-    private bool PitchPressed=>PitchEnabled.IsChecked==true && (_pitchMouseHeld || (PitchToggleBox.IsChecked==true?_pitchLatched:_pitchKeyHeld));
+    private bool PitchPressed=>PitchEnabled.IsChecked==true && (_pitchMouseHeld || _levels[0]>0 || (PitchToggleBox.IsChecked==true?_pitchLatched:_pitchKeyHeld));
     private void UpdatePedalLabels()
     {
         if(PitchEnabled.IsChecked!=true)ResetPitchGesture(false);
@@ -99,25 +99,31 @@ public partial class MainWindow
     // Shared by routed events and deterministic UI checks. Never registers a system hotkey.
     internal bool HandlePitchKey(Key key,bool down,bool repeat,bool editing,ModifierKeys modifiers,bool foreground)
     {
-        if(key!=Enum.Parse<Key>(CurrentPedalKeys().PitchKey))return false;
+        if(KeyId(key)!=CurrentPedalKeys().PitchKey)return false;
         if(!down){if(!_pitchKeyHeld)return false;_pitchKeyHeld=false;UpdateControls();return true;}
         if(_pitchKeyHeld)return true; // Consume repeats, including ones after focus changes.
-        if(repeat || !foreground || editing || modifiers!=ModifierKeys.None || _busy || _closing || PitchEnabled.IsChecked!=true)return false;
+        if(repeat || !foreground || editing || !ModifiersAllowed(key,modifiers) || _busy || _closing || PitchEnabled.IsChecked!=true)return false;
         _pitchKeyHeld=true;
         if(PitchToggleBox.IsChecked==true){_pitchLatched=!_pitchLatched;}
         UpdateControls();return true;
     }
     private void PitchKeyDown(object sender,KeyEventArgs e)
     {
-        if(e.Key==Key.Escape && CloseBoardOverlay()){e.Handled=true;return;}
-        if(HandlePresetKey(e.Key,e.IsRepeat,IsPresetEditor(e.OriginalSource as DependencyObject),Keyboard.Modifiers,IsActive)){e.Handled=true;return;}
-        if(HandlePitchKey(e.Key,true,e.IsRepeat,IsPitchEditor(e.OriginalSource as DependencyObject),Keyboard.Modifiers,IsActive) ||
-            HandleWahKey(e.Key,true,e.IsRepeat,IsPitchEditor(e.OriginalSource as DependencyObject),Keyboard.Modifiers,IsActive) ||
-            HandleDropKey(e.Key,true,e.IsRepeat,IsPitchEditor(e.OriginalSource as DependencyObject),Keyboard.Modifiers,IsActive))e.Handled=true;
+
+        Key key=ActualKey(e);
+        if(CaptureKey(key,e)){e.Handled=true;return;}
+        if(key==Key.Escape && CloseBoardOverlay()){e.Handled=true;return;}
+        bool editing=IsPitchEditor(e.OriginalSource as DependencyObject);
+        if(HandlePitchKey(key,true,e.IsRepeat,editing,Keyboard.Modifiers,IsActive) ||
+           HandleWahKey(key,true,e.IsRepeat,editing,Keyboard.Modifiers,IsActive) ||
+           HandleDropKey(key,true,e.IsRepeat,editing,Keyboard.Modifiers,IsActive) ||
+           HandlePresetKey(key,e.IsRepeat,IsPresetEditor(e.OriginalSource as DependencyObject),Keyboard.Modifiers,IsActive))e.Handled=true;
     }
     private void PitchKeyUp(object sender,KeyEventArgs e)
     {
-        if(HandlePitchKey(e.Key,false,e.IsRepeat,false,Keyboard.Modifiers,IsActive) || HandleWahKey(e.Key,false,e.IsRepeat,false,Keyboard.Modifiers,IsActive) || HandleDropKey(e.Key,false,e.IsRepeat,false,Keyboard.Modifiers,IsActive))e.Handled=true;
+        var key=ActualKey(e);
+        if(_learning>=0 && !_axisOnly && key==Key.LeftCtrl){Bind(KeyId(key));e.Handled=true;return;}
+        if(HandlePitchKey(key,false,false,false,Keyboard.Modifiers,IsActive) || HandleWahKey(key,false,false,false,Keyboard.Modifiers,IsActive) || HandleDropKey(key,false,false,false,Keyboard.Modifiers,IsActive))e.Handled=true;
     }
     private void PitchMouseDown(object sender,MouseButtonEventArgs e)
     {
@@ -127,9 +133,10 @@ public partial class MainWindow
     }
     private void PitchMouseUp(object sender,MouseButtonEventArgs e){_pitchMouseHeld=false;PitchHoldButton.ReleaseMouseCapture();e.Handled=true;UpdateControls();}
     private void PitchMouseLost(object sender,MouseEventArgs e){_pitchMouseHeld=false;UpdateControls();}
-    private void PitchWindowDeactivated(object? sender,EventArgs e){ResetPitchGesture();ResetWahGesture();ResetDropGesture();}
+    private void PitchWindowDeactivated(object? sender,EventArgs e){CancelLearn();ResetPitchGesture();ResetWahGesture();ResetDropGesture();}
     private void ResetPitchGesture(bool notify=true)
     {
+        _levels[0]=0;
         _pitchKeyHeld=_pitchMouseHeld=_pitchLatched=false;
         if(PitchHoldButton?.IsMouseCaptured==true)PitchHoldButton.ReleaseMouseCapture();
         if(notify && _loaded && !_applyingTone){_engine?.SetControls(MonitorControls());UpdatePedalLabels();}

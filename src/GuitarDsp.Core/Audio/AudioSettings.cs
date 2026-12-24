@@ -4,7 +4,7 @@ public sealed record AudioSettings(string InputId, string OutputId, int InputCha
 public sealed record DspControls(float GainDb = 0, float MasterDb = -18, bool AmpBypass = false, bool CabBypass = false, bool Muted = false,
     GuitarDsp.Core.Dsp.EffectSettings? Effects = null, GuitarDsp.Core.Dsp.AmpSettings? Amp = null,
     GuitarDsp.Core.Dsp.NoiseGateSettings? Gate = null, GuitarDsp.Core.Dsp.PedalSettings? Pedals = null, bool PitchActive = false, bool WahActive = false,
-    bool DropActive = false, bool LiveResponse = false);
+    bool DropActive = false, bool LiveResponse = false, float UpAmount=1, float DropAmount=1, float WahAmount=1);
 public sealed record DeviceChoice(string Id, string Name, int Channels, int SampleRate, string? InterfaceName = null, string? ContainerId = null,
     int MinPeriodFrames = 0, int DefaultPeriodFrames = 0, int MaxPeriodFrames = 0, int PeriodStepFrames = 0)
 {

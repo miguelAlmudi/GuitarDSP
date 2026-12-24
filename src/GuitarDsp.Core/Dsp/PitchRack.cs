@@ -38,11 +38,11 @@ public sealed class PitchRack : IDisposable
         _shortLatency=_short.LatencySamples+Quantum;_longLatency=_long.LatencySamples+Quantum;
     }
     public void Process(float[] input,float[] output,int count,PitchSettings up,PitchSettings down,
-        bool tuningEnabled,int tuningSemitones,bool upPressed,bool downPressed)
+        bool tuningEnabled,int tuningSemitones,bool upPressed,bool downPressed,float upAmount=1,float downAmount=1)
     {
         if(count<0 || count>input.Length || count>output.Length)throw new ArgumentOutOfRangeException(nameof(count));
-        _up.Target(up.Enabled && upPressed?up.Semitones:0,up.RiseMs,up.FallMs,_rate);
-        _down.Target(down.Enabled && downPressed?down.Semitones:0,down.RiseMs,down.FallMs,_rate);
+        _up.Target(up.Enabled && upPressed?up.Semitones*upAmount:0,upAmount<1?6:up.RiseMs,up.FallMs,_rate);
+        _down.Target(down.Enabled && downPressed?down.Semitones*downAmount:0,downAmount<1?6:down.RiseMs,down.FallMs,_rate);
         _tune.Target(tuningEnabled?tuningSemitones:0,40,40,_rate);
         for(int n=0;n<count;n++) {
             _up.Advance(up.Mix,_fadeStep);_down.Advance(down.Mix,_fadeStep);_tune.Advance(1,_fadeStep);

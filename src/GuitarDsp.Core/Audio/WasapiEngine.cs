@@ -18,6 +18,8 @@ public sealed partial class WasapiEngine : IAsyncDisposable
     private DspControls _controls = new();
     private GuitarDsp.Core.Looping.FourTrackLooper? _looper;
     public void SetLooper(GuitarDsp.Core.Looping.FourTrackLooper? looper)=>Volatile.Write(ref _looper,looper);
+    private volatile WetSend? _send;
+    public void SetSend(WetSend? send)=>_send=send;
     private Thread? _thread;
     private float _inputPeak, _outputPeak;
     private long _underflows, _dropped, _discontinuities, _clipped;
@@ -174,6 +176,7 @@ public sealed partial class WasapiEngine : IAsyncDisposable
                         else {Array.Clear(left,0,count);Array.Clear(right,0,count);}
                         // Optional nonblocking copy, before Windows mixes the separate loop output.
                         // Loops never feed back into their own recording or the NAM/CAB chain.
+                        _send?.Push(left,right,count);
                         Volatile.Read(ref _looper)?.PushWet(left,right,count,outFormat.SampleRate);
                         if(outputStarted && output.Client.CurrentPadding==0 && !empty){
                             if(_renderStarvations==0)_firstRenderStarvationMs=Stopwatch.GetElapsedTime(started).TotalMilliseconds;

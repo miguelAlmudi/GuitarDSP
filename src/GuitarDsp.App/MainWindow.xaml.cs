@@ -42,7 +42,7 @@ public partial class MainWindow : Window
             _store.SeedCab(Path.Combine(AppContext.BaseDirectory, "assets", "GuitarDSP-Cab-Demo.wav"));
             _store.SeedFactory(Path.Combine(AppContext.BaseDirectory, "assets", "factory"));
             _state = _store.Load();
-            InitializePedals();InitializePresetFilters();
+            InitializeInputs();InitializePedals();InitializePresetFilters();
             _store.SeedFactoryPresets(_state, Path.Combine(AppContext.BaseDirectory, "assets", "factory"));
             var tuner = _state.Tuner ?? new TunerPreferences();
             TuningBox.ItemsSource = TuningCatalog.All;
@@ -74,6 +74,7 @@ public partial class MainWindow : Window
         if (!_loaded && _state.LastAudio != null)
             SafetyBufferBox.SelectedItem = SafetyBufferBox.Items.Cast<ComboBoxItem>().FirstOrDefault(x => int.Parse((string)x.Tag, CultureInfo.InvariantCulture) == _state.LastAudio.SafetyBufferMs) ?? SafetyBufferBox.Items[1];
         if(!_loaded)LiveResponseBox.IsChecked=_state.LastAudio?.LiveResponse==true;
+        ReloadSend();
         UpdateDeviceHints();
         if (InputBox.Items.Count == 0 || OutputBox.Items.Count == 0)
             StatusText.Text = "Nenhum dispositivo disponível. Conecte sua interface e clique em Atualizar.";
@@ -177,6 +178,7 @@ public partial class MainWindow : Window
             tone.Ir == null ? null : _store.Resolve(tone.Ir, true), MonitorControls());
         if (_closing) return;
         _monitorReport=report;
+        StartSend(settings,report);
         AttachLooperToMonitor();
         StatusText.Text = $"● MONITOR ATIVO · {report.InputSampleRate} → DSP {report.SampleRate} → {report.OutputSampleRate} Hz · reserva {report.SafetyBufferMs} ms · {report.ModelNote}";
         ActualBufferText.Text = $"Período real: entrada {report.Input.PeriodFrames} frames ({1000.0*report.Input.PeriodFrames/report.InputSampleRate:0.##} ms) · saída {report.Output.PeriodFrames} frames ({1000.0*report.Output.PeriodFrames/report.OutputSampleRate:0.##} ms) · reserva adicional do app {report.SafetyBufferMs} ms.";
@@ -196,7 +198,9 @@ public partial class MainWindow : Window
         _engine?.SetLooper(null);_looper?.SetSourceAvailable(false);
         ResetPitchGesture();ResetWahGesture();ResetDropGesture();
         SetBusy(true); var engine = _engine; _engine = null; _monitorReport=null;
+        engine?.SetSend(null);
         if (engine != null) await engine.DisposeAsync();
+        await StopSend();
         InputMeter.Value = OutputMeter.Value = 0; InputDb.Text = OutputDb.Text = "−∞ dBFS";
         GateStateText.Text = GateEnabled.IsChecked == true ? "PRONTO" : "BYPASS";
         if (showStatus) { StatusText.Text = "Monitor parado pelo botão."; Log("STOP solicitado pelo botão; " + StatsText.Text + "; " + PerformanceText.Text); }
@@ -204,7 +208,7 @@ public partial class MainWindow : Window
     }
     private void SetBusy(bool busy)
     {
-        _busy = busy; bool editing = !busy && !_recorderOutputBusy && _engine == null;
+        _busy = busy; SendEnabled.IsEnabled=SendBox.IsEnabled=!busy && _engine==null; bool editing = !busy && !_recorderOutputBusy && _engine == null;
         AudioPanel.IsEnabled = RefreshButton.IsEnabled = ModelBox.IsEnabled = IrBox.IsEnabled =
             ImportModelButton.IsEnabled = ImportIrButton.IsEnabled = editing;
         AmpBrowseButton.IsEnabled=CabBrowseButton.IsEnabled=editing;
@@ -259,6 +263,7 @@ public partial class MainWindow : Window
     {
         if (_closing || _busy) return;
         if (_engine is { } engine) {
+            RefreshSend();
             var stats = engine.GetStats();
             UpdateProcessingDisplay(stats);
             SetMeter(InputMeter, InputDb, stats.InputPeak); SetMeter(OutputMeter, OutputDb, stats.OutputPeak);
@@ -331,6 +336,7 @@ public partial class MainWindow : Window
         _state.PresetFilters=CurrentPresetFilters();
         _state.LastPresetName=_activePresetName;
         _state.Tuner = CurrentTunerPreferences();
+        _state.WetDeviceId=SendEnabled.IsChecked==true ? (SendBox.SelectedItem as DeviceChoice)?.Id ?? _state.WetDeviceId : null;
         _state.PedalKeys = CurrentPedalKeys();
         _state.LastTone = CurrentTone(); _state.LastAudio = CurrentAudio(); _store.Save(_state);
         _dirty = false; _lastSave = DateTime.UtcNow;
@@ -340,7 +346,7 @@ public partial class MainWindow : Window
     private void ShowError(Exception ex) { StatusText.Text = "Erro: " + ex.Message; Log("ERROR " + ex); }
     private TunerPreferences CurrentTunerPreferences() => new((TuningBox.SelectedItem as TuningPreset)?.Id ?? "standard",
         TunerA4Box.SelectedItem is int hz ? hz : 440, TunerMuteBox.IsChecked == true);
-    private DspControls MonitorControls() => TunerMonitorControls(CurrentTone().Controls with { PitchActive = PitchPressed, WahActive = WahPressed, DropActive = DropPressed,LiveResponse=LiveResponseBox.IsChecked==true }, _tunerActive, TunerMuteBox.IsChecked == true);
+    private DspControls MonitorControls() => TunerMonitorControls(CurrentTone().Controls with { UpAmount=Amount(0),DropAmount=Amount(2),WahAmount=Amount(1),PitchActive = PitchPressed, WahActive = WahPressed, DropActive = DropPressed,LiveResponse=LiveResponseBox.IsChecked==true }, _tunerActive, TunerMuteBox.IsChecked == true);
     internal static DspControls TunerMonitorControls(DspControls controls, bool active, bool silent) => controls with { Muted = controls.Muted || active && silent };
     private void ToggleTuner(object sender, RoutedEventArgs e) => SetTunerActive(!_tunerActive);
     private void SetTunerActive(bool enabled)
@@ -417,6 +423,8 @@ public partial class MainWindow : Window
             PresetBox.Items.Cast<PresetOption>().Any(p => p.SuggestedUse == ToneUse.Unspecified))
             throw new InvalidOperationException("Etiquetas de uso ausentes nos menus.");
         var original = CurrentTone();
+        if(InputBox.Items.Count==0){InputBox.ItemsSource=new[]{new DeviceChoice("smoke","Entrada simulada",2,48000)};InputBox.SelectedIndex=0;}
+        VerifyInputs();
         VerifyAudioOptionsForSmoke();
         if (CurrentAudio()?.SafetyBufferMs != 10) throw new InvalidOperationException("Reserva padrão inesperada.");
         SafetyBufferBox.SelectedIndex = 2; Persist();
@@ -537,7 +545,7 @@ public partial class MainWindow : Window
         e.Cancel = true;
         if (_closing) return;
         if(UnsavedLoops && MessageBox.Show(this,"Há pistas do looper não salvas. Sair e descartar essas gravações?","Gravações não salvas",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
-        _closing = true; _timer.Stop();
+        _closing = true; _timer.Stop();_inputs.Dispose();
         await _presetChangeTask;
         if (_engine != null) Log("STOP fechamento da janela; " + StatsText.Text);
         await StopMonitor(false);

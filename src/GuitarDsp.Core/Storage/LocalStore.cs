@@ -39,6 +39,7 @@ public sealed class AppState
 {
     public int Version { get; set; } = 1;
     public Tone LastTone { get; set; } = new();
+    public string? WetDeviceId {get;set;}
     public AudioSettings? LastAudio { get; set; }
     public string? LastPresetName { get; set; }
     public PresetFilterSettings? PresetFilters { get; set; }

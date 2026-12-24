@@ -18,6 +18,7 @@ int passed = 0, failed = 0;
 void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
 void Near(float actual, double expected, double tolerance = 2e-5) => Check(Math.Abs(actual - expected) <= tolerance, $"{actual} != {expected}");
 void Test(string name, Action body, bool hardware = false, bool performance = false, bool pack = false) {
+    if (args.Contains("--send-only") && !name.StartsWith("Live dual")) return;
     if (args.Contains("--pack-profile")) return;
     if (args.Contains("--duplex-only") && !name.StartsWith("Buffer Duplex",StringComparison.Ordinal)) return;
     if (args.Contains("--presets-only") && !name.StartsWith("Preset ",StringComparison.Ordinal)) return;
@@ -53,6 +54,7 @@ float[] Convolve(float[] input, float[] impulse) {
     for (int n = 0; n < result.Length; n++) for (int k = 0; k <= n && k < impulse.Length; k++) result[n] += input[n-k] * impulse[k];
     return result;
 }
+Test("Live dual stereo output, overload recovery and pedal expression",SendChecks.Run);
 Test("Driver periods respect minimum, maximum and fundamental", () => {
     Check(PeriodSelection.Choose(48, 448, 4, 448, 0) == 48, "min");
     Check(PeriodSelection.Choose(48, 448, 4, 448, 98) == 100, "round up");
